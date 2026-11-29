@@ -77,7 +77,7 @@
                         <div class="dashboard-chart-column">
                             <span>{{ number_format($amount, 2) }}</span>
                             <div class="dashboard-chart-track">
-                                <div class="dashboard-chart-bar" style="--bar-height: {{ round($amount / $peakRevenue * 100, 2) }}%"></div>
+                                <div class="dashboard-chart-bar" data-bar-height="{{ round($amount / $peakRevenue * 100, 2) }}"></div>
                             </div>
                             <strong>{{ $day->format('D') }}</strong>
                             <small>{{ $day->format('d M') }}</small>
@@ -167,3 +167,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/admin-dashboard.js') }}" defer></script>
+@endpush

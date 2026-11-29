@@ -1,5 +1,5 @@
 const management = document.querySelector('#management');
-const { singular, columns, fields, filter } = window.adminTable;
+const { singular, columns, fields, filter } = JSON.parse(management.dataset.table);
 const { endpoint, resource } = management.dataset;
 const search = management.querySelector('[data-search]');
 const filterInput = management.querySelector('[data-filter]');

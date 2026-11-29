@@ -18,6 +18,7 @@
 
 @section('content')
     <section class="management-card" id="management" data-resource="{{ $resource }}"
+             data-table="{{ json_encode(compact('singular', 'columns', 'fields', 'filter'), JSON_THROW_ON_ERROR) }}"
              data-endpoint="{{ url('api/admin/'.$resource) }}" data-lookups="{{ url('api/admin/lookups') }}"
              data-categories="{{ url('api/admin/categories') }}" data-csrf="{{ csrf_token() }}">
         <div class="management-toolbar">
@@ -76,6 +77,5 @@
 @endsection
 
 @push('scripts')
-    <script>window.adminTable = {{ Illuminate\Support\Js::from(compact('singular', 'columns', 'fields', 'filter')) }};</script>
     <script src="{{ asset('js/admin-management.js') }}" defer></script>
 @endpush
