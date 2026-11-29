@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\ForeignKeyConstraintViolationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -35,7 +35,17 @@ abstract class AdminResourceController extends Controller
     {
         try {
             $model->delete();
-        } catch (ForeignKeyConstraintViolationException) {
+        } catch (QueryException $exception) {
+            [$state, $code, $detail] = array_pad($exception->errorInfo ?? [], 3, null);
+            $foreignKeyConflict = $state === '23000' && (
+                in_array((int) $code, [1217, 1451, 787], true)
+                || ((int) $code === 19 && str_contains((string) $detail, 'FOREIGN KEY constraint failed'))
+            );
+
+            if (! $foreignKeyConflict) {
+                throw $exception;
+            }
+
             return response()->json(['message' => 'This record is linked to other records and cannot be deleted.'], 409);
         }
 
