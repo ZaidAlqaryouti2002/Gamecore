@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use Illuminate\Support\Facades\Route;
@@ -38,7 +39,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->middleware('auth')
         ->name('logout');
 
-    Route::view('/dashboard', 'admin.dashboard')
+    Route::get('/dashboard', DashboardController::class)
         ->middleware(['auth', 'admin'])
         ->name('dashboard');
 
