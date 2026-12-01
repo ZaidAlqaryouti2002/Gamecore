@@ -19,7 +19,7 @@
 @section('content')
     <section class="management-card" id="management" data-resource="{{ $resource }}"
              data-table="{{ json_encode(compact('singular', 'columns', 'fields', 'filter'), JSON_THROW_ON_ERROR) }}"
-             data-endpoint="{{ url('api/admin/'.$resource) }}" data-lookups="{{ url('api/admin/lookups') }}"
+             data-view-base="{{ url('admin/'.$resource) }}" data-endpoint="{{ url('api/admin/'.$resource) }}" data-lookups="{{ url('api/admin/lookups') }}"
              data-categories="{{ url('api/admin/categories') }}" data-csrf="{{ csrf_token() }}">
         <div class="management-toolbar">
             <label class="management-search">
@@ -36,7 +36,7 @@
                 </button>
             @endif
         </div>
-        <p class="management-status" role="status" data-status>Loading {{ strtolower($title) }}…</p>
+        <p role="status" data-status>Loading {{ strtolower($title) }}…</p>
         <div class="management-table-wrap" tabindex="0" role="region" aria-label="{{ $title }} table">
             <table>
                 <thead>
@@ -69,6 +69,19 @@
                     <footer>
                         <button type="button" data-cancel>Cancel</button>
                         <button type="submit" class="management-primary" data-save>Save</button>
+                    </footer>
+                </form>
+            </dialog>
+            <dialog class="management-dialog management-delete" aria-labelledby="management-delete-title" aria-describedby="management-delete-copy">
+                <header class="management-dialog-header">
+                    <h2 id="management-delete-title">Delete {{ $singular }}?</h2>
+                </header>
+                <p id="management-delete-copy">This action permanently removes the record.</p>
+                <p class="management-error" role="alert" data-delete-error hidden></p>
+                <form method="dialog">
+                    <footer>
+                        <button value="cancel" autofocus>Cancel</button>
+                        <button value="delete" class="management-danger">Delete {{ $singular }}</button>
                     </footer>
                 </form>
             </dialog>

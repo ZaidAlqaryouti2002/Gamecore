@@ -47,9 +47,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->middleware(['auth', 'admin'])
         ->name('profile');
 
+    Route::patch('/profile', \App\Http\Controllers\Admin\ProfileController::class)
+        ->middleware(['auth', 'admin'])
+        ->name('profile.update');
+
     Route::view('/categories', 'admin.categories.index')
         ->middleware(['auth', 'admin'])
         ->name('categories.index');
+
+    Route::get('/{resource}/{id}', \App\Http\Controllers\Admin\RecordController::class)
+        ->whereIn('resource', ['orders', 'users', 'products'])->whereNumber('id')
+        ->middleware(['auth', 'admin'])->name('records.show');
 
     foreach (['products', 'users', 'orders', 'reviews'] as $resource) {
         Route::view('/'.$resource, 'admin.resources.index', ['resource' => $resource])

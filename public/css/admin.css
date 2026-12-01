@@ -217,3 +217,27 @@ button { font: inherit; }
 .admin-profile dt { font-weight: 700; }
 .admin-profile dd { margin: 0 0 8px; overflow-wrap: anywhere; }
 .admin-profile dd:last-child { margin-bottom: 0; }
+
+.management-card .management-primary,
+.dashboard-recent-heading .dashboard-tool,
+.dashboard-revenue-filter-form button {
+    color: #000;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+@media (hover: hover) {
+    .management-card .management-primary:enabled:hover,
+    .dashboard-recent-heading .dashboard-tool:hover,
+    .dashboard-revenue-filter-form button:enabled:hover {
+        background-color: #ff8732;
+        border-color: transparent;
+        transition-delay: 60ms;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .management-card .management-primary,
+    .dashboard-recent-heading .dashboard-tool,
+    .dashboard-revenue-filter-form button {
+        transition-duration: 0s;
+        transition-delay: 0s !important;
+    }
+}

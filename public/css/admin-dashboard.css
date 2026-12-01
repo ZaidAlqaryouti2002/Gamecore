@@ -121,13 +121,8 @@ body:has(.dashboard) {
     background: var(--gamecore-orange);
     color: #000;
     text-decoration: none;
-    transition: background-color 150ms ease;
 }
 .dashboard-recent-heading .dashboard-tool i { color: inherit; }
-.dashboard-recent-heading .dashboard-tool:hover {
-    border-color: transparent;
-    background: rgb(255 107 0 / 8%);
-}
 .dashboard-recent-table { min-width: 480px; }
 .dashboard-recent-table small,
 .dashboard-activity time { display: block; font-size: 12px; color: var(--dashboard-muted); }
@@ -332,7 +327,6 @@ body:has(.dashboard) {
     color: var(--gamecore-dark);
     font: inherit;
 }
-.dashboard-revenue-filter-form button { cursor: pointer; background: var(--gamecore-orange); font-weight: 700; }
-.dashboard-revenue-filter-form button:hover { background: #fff3ea; border-color: var(--filter-focus); }
+.dashboard-revenue-filter-form button { cursor: pointer; background: var(--gamecore-orange); color: #000; font-weight: 700; }
 
 .dashboard-filter-error { color: #a52a17; }

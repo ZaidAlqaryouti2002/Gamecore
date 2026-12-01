@@ -74,16 +74,33 @@ function renderRow(record) {
     for (const [key] of columns) {
         const cell = row.insertCell();
         const value = key.split('.').reduce((item, part) => item?.[part], record);
-        cell.textContent = ['is_active', 'is_visible'].includes(key)
-            ? (Number(value) ? 'Yes' : 'No')
-            : value ?? '—';
+        if (value != null && ['status', 'is_active', 'is_visible'].includes(key)) {
+            const badge = document.createElement('span');
+            const enabled = Boolean(Number(value));
+            const state = key === 'status' ? String(value)
+                : enabled ? (key === 'is_visible' ? 'visible' : 'active')
+                    : (resource === 'users' ? 'inactive' : 'hidden');
+            badge.className = 'management-status';
+            badge.dataset.state = state;
+            badge.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+            cell.append(badge);
+            continue;
+        }
+        if (key === 'updated_at' && value) {
+            cell.textContent = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
+            continue;
+        }
+        cell.textContent = value ?? '—';
     }
     if (fields.length) {
         const actions = document.createElement('div');
         actions.className = 'management-row-actions';
+        if (['orders', 'users', 'products'].includes(resource)) {
+            actions.append(rowButton('View ' + singular, 'eye', () => location.assign(management.dataset.viewBase + '/' + record.id)));
+        }
         actions.append(
-            rowButton('Edit ' + singular, 'pencil-square', () => openEditor(record.id)),
-            rowButton('Delete ' + singular, 'trash', () => deleteRecord(record.id)),
+            rowButton('Edit ' + singular, 'pencil', () => openEditor(record.id)),
+            rowButton('Delete ' + singular, 'trash3', () => deleteRecord(record.id)),
         );
         row.insertCell().append(actions);
     }
@@ -105,7 +122,7 @@ async function load(page = 1, message = '') {
         if (!result.data.length && page > 1) return load(page - 1, message);
         currentPage = result.current_page ?? 1;
         const data = resource === 'categories'
-            ? result.data.filter(item => [item.name, item.description].some(value =>
+            ? result.data.filter(item => [item.name, item.description, item.slug].some(value =>
                 String(value ?? '').toLowerCase().includes(search.value.trim().toLowerCase())))
             : result.data;
         rows.replaceChildren();
@@ -129,8 +146,8 @@ function formField(field, value, options, editing) {
     if (choices || type === 'boolean') {
         input = document.createElement('select');
         if (type === 'boolean') {
-            input.add(new Option('Yes', '1'));
-            input.add(new Option('No', '0'));
+            input.add(new Option(resource === 'categories' ? 'Active' : 'Yes', '1'));
+            input.add(new Option(resource === 'categories' ? 'Hidden' : 'No', '0'));
             value = value == null ? '1' : String(Number(value));
         } else {
             fillSelect(input, choices, 'Choose ' + title.toLowerCase());
@@ -146,6 +163,9 @@ function formField(field, value, options, editing) {
             if (name === 'rating') input.max = '5';
         }
         if (type === 'password') input.autocomplete = 'new-password';
+    }
+    if (resource === 'categories' && name === 'slug') {
+        input.placeholder = editing ? 'Leave blank to keep the current slug' : 'Leave blank to generate from the name';
     }
     input.name = name;
     input.required = !(String(type).startsWith('optional') || (type === 'password' && editing));
@@ -221,14 +241,33 @@ async function openEditor(id = null) {
     }
 }
 
-async function deleteRecord(id) {
-    if (!window.confirm('Delete this ' + singular + '?')) return;
-    try {
-        await request(endpoint + '/' + id, 'DELETE');
-        await load(currentPage, 'Record deleted.');
-    } catch (error) {
-        status.textContent = error.message;
-    }
+function deleteRecord(id) {
+    const confirmation = management.querySelector('.management-delete');
+    const form = confirmation.querySelector('form');
+    const errorBox = confirmation.querySelector('[data-delete-error]');
+    const confirm = form.querySelector('[value="delete"]');
+    errorBox.hidden = true;
+    form.onsubmit = async event => {
+        if (event.submitter !== confirm) return;
+        event.preventDefault();
+        if (confirm.disabled) return;
+        for (const button of form.querySelectorAll('button')) button.disabled = true;
+        errorBox.hidden = true;
+        try {
+            await request(endpoint + '/' + id, 'DELETE');
+            confirmation.close();
+            await load(currentPage, 'Record deleted.');
+        } catch (error) {
+            errorBox.textContent = error.message;
+            errorBox.hidden = false;
+        } finally {
+            for (const button of form.querySelectorAll('button')) button.disabled = false;
+        }
+    };
+    confirmation.oncancel = event => {
+        if (confirm.disabled) event.preventDefault();
+    };
+    confirmation.showModal();
 }
 
 if (dialog) {
