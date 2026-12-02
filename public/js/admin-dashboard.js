@@ -123,3 +123,130 @@ document.addEventListener('change', event => {
     syncDates(form);
 });
 refreshDashboard();
+
+const dashboardMenus = document.querySelectorAll('.dashboard-header-tools > details');
+document.addEventListener('click', event => {
+    for (const menu of dashboardMenus) {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
+    }
+});
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    for (const menu of dashboardMenus) {
+        if (!menu.open) continue;
+        const restoreFocus = menu.contains(document.activeElement);
+        menu.open = false;
+        if (restoreFocus) menu.querySelector('summary').focus();
+    }
+});
+
+for (const input of document.querySelectorAll('[data-custom-dates] input[type="date"]')) {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'dashboard-calendar-trigger';
+    trigger.setAttribute('aria-expanded', 'false');
+    const panel = document.createElement('div');
+    panel.className = 'dashboard-calendar';
+    panel.hidden = true;
+    const dateAt = value => new Date(value + 'T12:00:00');
+    const dayLabel = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
+    const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
+    const iso = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    let month;
+
+    function updateLabel() {
+        const label = input.labels[0].textContent.trim();
+        trigger.textContent = input.value ? dayLabel.format(dateAt(input.value)) : 'Choose date';
+        trigger.setAttribute('aria-label', label + ': ' + trigger.textContent);
+    }
+
+    function render() {
+        const year = month.getFullYear();
+        const index = month.getMonth();
+        const heading = document.createElement('div');
+        heading.className = 'dashboard-calendar-heading';
+        for (const offset of [-1, 0, 1]) {
+            if (!offset) {
+                const title = document.createElement('strong');
+                title.textContent = monthLabel.format(month);
+                title.setAttribute('aria-live', 'polite');
+                heading.append(title);
+                continue;
+            }
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.innerHTML = offset < 0 ? '<i class="bi bi-chevron-left" aria-hidden="true"></i>' : '<i class="bi bi-chevron-right" aria-hidden="true"></i>';
+            button.setAttribute('aria-label', offset < 0 ? 'Previous month' : 'Next month');
+            const next = new Date(year, index + offset, 1, 12);
+            button.disabled = offset > 0 && iso(next) > input.max;
+            button.addEventListener('click', () => {
+                month = next;
+                render();
+                const buttons = panel.querySelectorAll('.dashboard-calendar-heading button');
+                const target = buttons[offset < 0 ? 0 : 1];
+                (target.disabled ? buttons[0] : target).focus();
+            });
+            heading.append(button);
+        }
+        const days = document.createElement('div');
+        days.className = 'dashboard-calendar-days';
+        for (const name of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']) {
+            const label = document.createElement('span');
+            label.textContent = name;
+            days.append(label);
+        }
+        for (let blank = 0; blank < month.getDay(); blank++) days.append(document.createElement('span'));
+        for (let day = 1; day <= new Date(year, index + 1, 0).getDate(); day++) {
+            const date = new Date(year, index, day, 12);
+            const value = iso(date);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = day;
+            button.disabled = value > input.max;
+            button.setAttribute('aria-label', dayLabel.format(date));
+            button.setAttribute('aria-pressed', String(value === input.value));
+            button.addEventListener('click', () => {
+                input.value = value;
+                trigger.click();
+                updateLabel();
+                trigger.focus();
+            });
+            days.append(button);
+        }
+        panel.replaceChildren(heading, days);
+    }
+
+    updateLabel();
+    input.after(trigger, panel);
+    input.hidden = true;
+    trigger.addEventListener('click', () => {
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        trigger.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+            for (const other of input.form.querySelectorAll('.dashboard-calendar-trigger[aria-expanded="true"]')) {
+                if (other !== trigger) other.click();
+            }
+            const date = dateAt(input.value || input.max);
+            month = new Date(date.getFullYear(), date.getMonth(), 1, 12);
+            render();
+        }
+    });
+    input.closest('details').addEventListener('toggle', event => {
+        if (!event.currentTarget.open && !panel.hidden) trigger.click();
+    });
+    input.form.addEventListener('change', () => {
+        if (input.disabled && !panel.hidden) trigger.click();
+    });
+    input.form.addEventListener('submit', event => {
+        const start = input.form.elements.start;
+        const end = input.form.elements.end;
+        if (input.name === 'end' && !input.disabled && end.value < start.value) {
+            event.preventDefault();
+            const error = input.form.querySelector('[data-calendar-error]');
+            error.textContent = 'End date must be on or after the start date.';
+            error.hidden = false;
+            trigger.focus();
+        }
+    });
+}

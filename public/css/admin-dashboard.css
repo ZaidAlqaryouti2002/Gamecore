@@ -231,7 +231,19 @@ body:has(.dashboard) {
     list-style: none;
     white-space: nowrap;
 }
-.dashboard-header-tools .dashboard-tool { padding: 8px 13px; font-size: 13px; }
+.dashboard-header-tools .dashboard-tool {
+    padding: 8px 13px;
+    font-size: 13px;
+    border-radius: var(--dashboard-radius, 10px);
+    background: var(--gamecore-white);
+    box-shadow: 0 4px 16px rgb(36 39 41 / 4%);
+}
+.dashboard-quick-actions { position: relative; }
+.dashboard-quick-actions > .dashboard-tool-panel {
+    inset-inline: 0 auto;
+    width: max-content;
+    max-width: min(240px, 55vw);
+}
 .dashboard-tool::-webkit-details-marker { display: none; }
 .dashboard-tool i { color: #a83e00; }
 .dashboard-tool-panel {
@@ -304,7 +316,23 @@ body:has(.dashboard) {
     border-radius: 6px;
     cursor: pointer;
 }
-.dashboard-period-options input { margin: 0; accent-color: var(--filter-focus); }
+.dashboard-period-options input {
+    appearance: none;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    border: 1px solid #8b9094;
+    border-radius: 50%;
+}
+.dashboard-period-options input:checked {
+    border-color: var(--filter-focus);
+    background: radial-gradient(circle, var(--filter-focus) 46%, transparent 52%);
+}
+.dashboard-period-options input:focus-visible { outline: none; }
+@media (forced-colors: active) {
+    .dashboard-period-options input { appearance: auto; }
+}
 .dashboard-period-options label:is(:hover, :has(:checked)) { background: #fff3ea; }
 .dashboard-period-options label:has(:checked) { border-color: #f4d4bb; }
 .dashboard-period-options label:focus-within,
@@ -330,3 +358,49 @@ body:has(.dashboard) {
 .dashboard-revenue-filter-form button { cursor: pointer; background: var(--gamecore-orange); color: #000; font-weight: 700; }
 
 .dashboard-filter-error { color: #a52a17; }
+.dashboard-calendar-trigger { text-align: start; }
+.dashboard-calendar {
+    padding: 6px;
+    border: 1px solid var(--gamecore-border);
+    border-radius: 8px;
+    background: var(--gamecore-white);
+}
+.dashboard-calendar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    color: #a83e00;
+}
+.dashboard-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+    gap: 2px;
+}
+.dashboard-calendar-days span { font-size: 11px; color: #62676c; }
+.dashboard-calendar button {
+    min-height: 26px;
+    padding: 2px;
+    background: transparent;
+    border-color: transparent;
+    font-weight: 500;
+}
+.dashboard-calendar button:disabled { opacity: .4; cursor: default; }
+.dashboard-calendar button:enabled:hover { background: #fff3ea; }
+.dashboard-calendar button[aria-pressed="true"] { background: var(--gamecore-orange); font-weight: 700; }
+.dashboard-revenue-filter-form { width: min(300px, calc(100vw - 32px)); }
+.dashboard-period-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-period-options label { padding: 3px 5px; }
+.dashboard-custom-dates:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    align-items: center;
+}
+.dashboard-custom-dates label[for="report-start"] { grid-area: 1 / 1; }
+.dashboard-custom-dates label[for="report-end"] { grid-area: 1 / 2; }
+#report-start + .dashboard-calendar-trigger { grid-area: 2 / 1; }
+#report-end + .dashboard-calendar-trigger { grid-area: 2 / 2; }
+.dashboard-custom-dates .dashboard-calendar { grid-column: 1 / -1; }
+.dashboard-revenue-filter-form .dashboard-calendar button { min-height: 26px; padding: 2px; }
+.dashboard-revenue-filter-form .dashboard-calendar-trigger { font-size: 13px; }

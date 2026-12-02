@@ -20,7 +20,7 @@
 
 @section('topbar-end')
     <div class="dashboard-header-tools">
-        <details>
+        <details class="dashboard-quick-actions" name="dashboard-tools">
             <summary class="dashboard-tool"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Quick Actions</summary>
             <nav class="dashboard-tool-panel" aria-label="Quick Actions">
                 @foreach ($actions as [$label, $icon, $route])
@@ -30,7 +30,7 @@
                 @endforeach
             </nav>
         </details>
-        <details @if ($errors->any()) open @endif>
+        <details name="dashboard-tools" @if ($errors->any()) open @endif>
             <summary class="dashboard-tool">
                 <i class="bi bi-calendar3" aria-hidden="true"></i>
                 <span>Filter: {{ $periods[$period] }}</span>
@@ -55,6 +55,7 @@
                 @if ($errors->any())
                     <p class="dashboard-filter-error" role="alert">{{ $errors->first() }}</p>
                 @endif
+                <p class="dashboard-filter-error" role="alert" data-calendar-error hidden></p>
                 <button type="submit">Apply Filter</button>
             </form>
         </details>
