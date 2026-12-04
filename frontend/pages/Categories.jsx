@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
+import CategoryForm from '../components/CategoryForm.jsx';
 import DataTable from '../components/DataTable.jsx';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
@@ -24,6 +25,9 @@ const columns = [
 ];
 
 export default function Categories() {
+    const [action, setAction] = useState(null);
+    const [message, setMessage] = useState('');
+    const [search, setSearch] = useState('');
     const [result, setResult] = useState(null);
     const [attempt, setAttempt] = useState(0);
 
@@ -44,6 +48,24 @@ export default function Categories() {
         return () => controller.abort();
     }, [attempt]);
 
+    const query = search.trim().toLowerCase();
+    const visibleRows = (result?.categories ?? []).filter(category =>
+        [category.name, category.description, category.slug].some(value => String(value ?? '').toLowerCase().includes(query)));
+    const tableColumns = [...columns, {
+        key: 'actions',
+        label: 'Actions',
+        render: category => (
+            <div className="management-row-actions">
+                <button type="button" title="Edit category" aria-label="Edit category" onClick={() => setAction({ mode: 'edit', category })}>
+                    <i className="bi bi-pencil" aria-hidden="true" />
+                </button>
+                <button type="button" title="Delete category" aria-label="Delete category" onClick={() => setAction({ mode: 'delete', category })}>
+                    <i className="bi bi-trash3" aria-hidden="true" />
+                </button>
+            </div>
+        ),
+    }];
+
     return (
         <AdminLayout title="Categories" description="Organize the categories in your GameCore catalog.">
             <section className="management-card" aria-label="Category list">
@@ -51,10 +73,25 @@ export default function Categories() {
                 {result?.signIn && <p>Please <a href="http://127.0.0.1:8000/admin/login" target="_blank" rel="noopener">sign in as admin</a>, then return here and retry.</p>}
                 {result?.error && <p role="alert">{result.error}</p>}
                 {(result?.signIn || result?.error) && <button onClick={() => { setResult(null); setAttempt(attempt + 1); }}>Retry</button>}
-                {result?.categories?.length === 0 && <p>No categories yet.</p>}
-                {result?.categories?.length > 0 && (
-                    <DataTable label="Categories" columns={columns} rows={result.categories} />
-                )}
+                {result?.categories && <>
+                    <div className="management-toolbar">
+                        <label className="management-search">
+                            <i className="bi bi-search" aria-hidden="true" />
+                            <input type="search" maxLength={100} aria-label="Search categories" placeholder="Search categories…" value={search} onChange={event => setSearch(event.target.value)} />
+                        </label>
+                        <button type="button" className="management-primary" data-add onClick={() => setAction({ mode: 'add' })}>
+                            <i className="bi bi-plus-lg" aria-hidden="true" /> Add category
+                        </button>
+                    </div>
+                    <p role="status" data-status>{message || (!visibleRows.length ? 'No categories found.' : '')}</p>
+                    <DataTable label="Categories" columns={tableColumns} rows={visibleRows} />
+                </>}
+                {action && <CategoryForm action={action} onClose={() => setAction(null)} onSaved={notice => {
+                    if (action.mode === 'add') setSearch('');
+                    setAction(null);
+                    setMessage(notice);
+                    setAttempt(current => current + 1);
+                }} />}
             </section>
         </AdminLayout>
     );

@@ -10,6 +10,7 @@ use App\Models\Review;
 use App\Models\User;
 use App\Models\WishlistItem;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -18,7 +19,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View|RedirectResponse
+    public function __invoke(Request $request): View|RedirectResponse|JsonResponse
     {
         $today = CarbonImmutable::today('Asia/Amman');
         $periods = [
@@ -36,6 +37,10 @@ class DashboardController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $validator->errors()->first()], 422);
+            }
+
             return to_route('admin.dashboard')->withErrors($validator)->withInput();
         }
 
@@ -52,7 +57,12 @@ class DashboardController extends Controller
         $end = $period === 'custom' ? CarbonImmutable::parse($query['end'], $today->timezone) : $today;
         $length = (int) $start->diffInDays($end) + 1;
         if ($length > 366) {
-            return to_route('admin.dashboard')->withErrors(['end' => 'Choose a range of up to 366 days.'])->withInput();
+            $message = 'Choose a range of up to 366 days.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return to_route('admin.dashboard')->withErrors(['end' => $message])->withInput();
         }
 
         $daily = [];
@@ -157,6 +167,41 @@ class DashboardController extends Controller
         $activeProducts = Product::query()->where('is_active', true);
         $lowStock = (clone $activeProducts)->whereBetween('stock', [1, 5])->count();
         $outOfStock = $activeProducts->where('stock', 0)->count();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'period' => $period,
+                'start' => $start->toDateString(),
+                'end' => $end->toDateString(),
+                'today' => $today->toDateString(),
+                'range' => $start->format('d M Y').' – '.$end->format('d M Y'),
+                'chart' => $chart,
+                'metrics' => $dashboardMetrics,
+                'revenue' => $revenueTotal,
+                'orders' => array_sum($statusCounts),
+                'statusCounts' => $statusCounts,
+                'lowStock' => $lowStock,
+                'outOfStock' => $outOfStock,
+                'recentOrders' => $recentOrders->map(fn ($order) => [
+                    'id' => $order->id,
+                    'customer' => $order->user?->name ?? $order->recipient_name,
+                    'email' => $order->user?->email,
+                    'product' => $order->items->first()?->product_name,
+                    'extraItems' => max(0, $order->items_count - 1),
+                    'status' => $order->status,
+                    'total' => $order->total,
+                ]),
+                'activity' => $activity->values()->map(fn ($event) => [
+                    ...$event,
+                    'date' => $event['date']->toAtomString(),
+                    'time' => $event['date']->diffForHumans(),
+                ]),
+                'categorySales' => $categorySales,
+                'peakCategorySales' => $peakCategorySales,
+                'mostWishlisted' => $mostWishlisted,
+                'csrfToken' => csrf_token(),
+            ])->header('Cache-Control', 'no-store');
+        }
 
         return view('admin.dashboard', compact(
             'today', 'periods', 'period', 'start', 'end', 'length', 'chart', 'revenueTotal',

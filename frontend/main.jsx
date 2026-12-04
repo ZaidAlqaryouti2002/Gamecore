@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client';
 import '../public/css/admin.css';
 import '../public/css/admin-management.css';
 import '../public/css/admin-dashboard.css';
-import '../public/vendor/bootstrap-icons/bootstrap-icons.min.css';
+import './vendor/bootstrap-icons/bootstrap-icons.min.css';
 import './navigation.css';
 import Categories from './pages/Categories.jsx';
 import ManagementPage from './pages/ManagementPage.jsx';
-import { Dashboard, Profile } from './pages/Dashboard.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Profile from './pages/Profile.jsx';
 
 const page = window.location.pathname.split('/')[1];
 const screens = {

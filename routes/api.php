@@ -10,6 +10,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () {
+    Route::get('csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store'));
+    Route::get('dashboard', \App\Http\Controllers\Admin\DashboardController::class);
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('products', ProductController::class);
     Route::apiResource('users', CustomerController::class);

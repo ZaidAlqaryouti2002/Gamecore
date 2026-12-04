@@ -5,7 +5,7 @@ const groups = [
     ['Management', [['Users', 'people'], ['Orders', 'receipt'], ['Reviews', 'star']]],
 ];
 
-export default function AdminLayout({ title, description, tools, children }) {
+export default function AdminLayout({ title, description, tools, csrfToken, children }) {
     const [open, setOpen] = useState(false);
     const link = ([name, icon]) => (
         <a key={name} className="admin-nav-item" href={'/' + name.toLowerCase()} aria-current={title === name ? 'page' : undefined}>
@@ -23,7 +23,10 @@ export default function AdminLayout({ title, description, tools, children }) {
                 {groups.map(([name, links]) => <React.Fragment key={name}><h2 className="admin-nav-label">{name}</h2>{links.map(link)}</React.Fragment>)}
             </nav>
             <div className="admin-sidebar-bottom">{link(['Profile', 'person-circle'])}
-                <button className="admin-nav-item admin-logout" type="button" disabled><i className="bi bi-box-arrow-right" />Logout</button>
+                <form action="http://127.0.0.1:8000/admin/logout" method="POST">
+                    <input type="hidden" name="_token" value={csrfToken ?? ''} />
+                    <button className="admin-nav-item admin-logout" type="submit" disabled={!csrfToken}><i className="bi bi-box-arrow-right" />Logout</button>
+                </form>
             </div>
         </aside>
         <div className="admin-backdrop" hidden={!open} onClick={() => setOpen(false)} />

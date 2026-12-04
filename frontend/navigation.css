@@ -1,1 +1,7 @@
 .admin-sidebar[data-react-open="true"] { transform: translateX(0); visibility: visible; }
+@media (max-width: 600px) {
+    .admin-topbar:has(.dashboard-header-tools) { flex-wrap: wrap; }
+    .admin-topbar:has(.dashboard-header-tools) .admin-topbar-heading { flex: 1; }
+    .dashboard-header-tools { flex: 0 0 100%; min-width: 0; }
+    .dashboard-quick-actions > .dashboard-tool-panel { max-width: min(220px, 55vw); }
+}

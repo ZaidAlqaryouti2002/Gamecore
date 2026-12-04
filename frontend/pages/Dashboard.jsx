@@ -1,55 +1,151 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
+import DashboardTools from '../components/DashboardTools.jsx';
 
-export function Profile() {
-    return <AdminLayout title="Profile" description="Manage your administrator account details.">
-        <section className="management-card admin-profile">
-            <h2><i className="bi bi-person-circle" /> Account details</h2>
-            <form className="admin-profile-form">
-                {['Full name', 'Email address', 'Phone number (optional)'].map((label, index) => (
-                    <div key={label}><label htmlFor={'profile-' + index}>{label}</label><input id={'profile-' + index} disabled /></div>
-                ))}
-                <footer><a className="management-back" href="/dashboard">Cancel</a><button className="management-primary" type="button" disabled>Save changes</button></footer>
-            </form>
+const money = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function Status({ value }) {
+    return <span className={'dashboard-status dashboard-status--' + value}>{value[0].toUpperCase() + value.slice(1)}</span>;
+}
+
+function DashboardCard({ id, title, description, icon, action, className = '', children }) {
+    return (
+        <section className={'dashboard-card ' + className} aria-labelledby={id}>
+            <header className={'dashboard-card-heading' + (id === 'recent-orders-title' ? ' dashboard-recent-heading' : '')}>
+                <div><h2 id={id}>{title}</h2><p>{description}</p></div>
+                {action}
+                {icon && <i className={'bi bi-' + icon + ' dashboard-icon'} aria-hidden="true" />}
+            </header>
+            {children}
         </section>
-    </AdminLayout>;
+    );
 }
 
-function DashboardCard({ title, description, children }) {
-    return <section className="dashboard-card">
-        <header className="dashboard-card-heading"><div><h2>{title}</h2>{description && <p>{description}</p>}</div></header>
-        {children}
-    </section>;
+function SummaryTable({ columns, rows }) {
+    return <table className="dashboard-table">
+        <thead><tr><th scope="col">{columns[0]}</th><th scope="col" className="dashboard-number">{columns[1]}</th></tr></thead>
+        <tbody>{rows.map(([key, value, label]) => <tr key={key}><th scope="row">{label ?? key}</th><td className="dashboard-number">{value}</td></tr>)}</tbody>
+    </table>;
 }
 
-export function Dashboard() {
-    const tools = <div className="dashboard-header-tools">
-        <details className="dashboard-quick-actions">
-            <summary className="dashboard-tool"><i className="bi bi-lightning-charge" /> Quick Actions</summary>
-            <nav className="dashboard-tool-panel" aria-label="Quick Actions">
-                {['Categories', 'Products', 'Orders'].map(name => <a key={name} href={'/' + name.toLowerCase()}>Manage {name}</a>)}
-            </nav>
-        </details>
-        <button type="button" className="dashboard-tool" disabled><i className="bi bi-calendar3" /> Filter: Last 7 days</button>
+function Overview({ preview, revenue, orders }) {
+    const tabs = <div className="dashboard-metric-switch" role="group" aria-label="Chart metric">
+        {['Revenue', 'Orders', 'Profit'].map(label => (
+            <button key={label} type="button" data-chart-metric={label.toLowerCase()} aria-pressed={label === 'Revenue'}>{label}</button>
+        ))}
     </div>;
-    return <AdminLayout title="Dashboard" description="A quick overview of your store, orders, and daily tasks." tools={tools}>
+    return <DashboardCard id="revenue-title" className="dashboard-revenue" title="Overview" description={preview.range} action={tabs}>
+        <p className="dashboard-revenue-total" data-chart-total data-orders={orders}>{money.format(revenue)} <small>JOD</small></p>
+        <p className="dashboard-chart-note" data-chart-note>Delivered orders by order date, including delivery fees.</p>
+        <div className="dashboard-chart" data-revenue-chart>
+            <p className="dashboard-chart-empty" data-chart-empty hidden>Profit needs recorded product costs.</p>
+            <svg role="group" aria-label="Revenue trend in JOD" />
+            <ul className="dashboard-chart-values" aria-label="Revenue by date range in JOD">
+                {preview.chart.map(bucket => <li key={bucket.date} data-cents={bucket.cents} data-label={bucket.date} data-axis={bucket.axis} data-orders={bucket.orders}>
+                    {bucket.date}: {money.format(bucket.cents / 100)} JOD
+                </li>)}
+            </ul>
+        </div>
+    </DashboardCard>;
+}
+
+function RecentOrders({ rows }) {
+    return <DashboardCard id="recent-orders-title" title="Recent Orders" description="Latest orders across all dates"
+        action={<a className="dashboard-tool" href="/orders">View all orders <i className="bi bi-arrow-up-right" aria-hidden="true" /></a>}>
+        <div className="dashboard-table-wrap" role="region" aria-labelledby="recent-orders-title" tabIndex={0}>
+            <table className="dashboard-table dashboard-recent-table">
+                <thead><tr>{['Customer', 'Order ID', 'Product', 'Status', 'Amount'].map(label => <th key={label} scope="col" className={label === 'Amount' ? 'dashboard-number' : undefined}>{label}</th>)}</tr></thead>
+                <tbody>{rows.map(({ id, customer, email, product, extraItems, status, total }) => <tr key={id}>
+                    <th scope="row"><div className="dashboard-customer"><span className="dashboard-customer-avatar" aria-hidden="true">{customer[0]}</span><div>{customer}<small>{email}</small></div></div></th>
+                    <td className="dashboard-nowrap">#GC-{id}</td><td>{product ?? '—'}{extraItems > 0 && <small>+{extraItems} more</small>}</td><td><Status value={status} /></td>
+                    <td className="dashboard-number dashboard-nowrap"><strong>{money.format(total)}</strong> JOD</td>
+                </tr>)}{!rows.length && <tr><td colSpan={5}>No orders yet.</td></tr>}</tbody>
+            </table>
+        </div>
+    </DashboardCard>;
+}
+
+export default function Dashboard() {
+    const [data, setData] = useState(null);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        async function load() {
+            try {
+                const response = await fetch('/api/admin/dashboard' + window.location.search, {
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal,
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    setError({ status: response.status, message: payload.message });
+                    return;
+                }
+                setData(payload);
+            } catch (failure) {
+                if (failure.name !== 'AbortError') setError({ message: 'Could not load the dashboard.' });
+            }
+        }
+        load();
+        return () => controller.abort();
+    }, []);
+
+    useEffect(() => {
+        if (data) import('../../public/js/admin-dashboard.js');
+    }, [data]);
+
+    const description = 'A quick overview of your store, orders, and daily tasks.';
+    if (!data) {
+        return <AdminLayout title="Dashboard" description={description}>
+            {!error ? <p role="status">Loading dashboard…</p> : <div role="alert">
+                <p>{error.message}</p>
+                {error.status === 401
+                    ? <a href="http://127.0.0.1:8000/admin/login">Sign in as admin</a>
+                    : <a href="/dashboard">Return to the default reporting period</a>}
+            </div>}
+        </AdminLayout>;
+    }
+
+    return <AdminLayout title="Dashboard" description={description} tools={<DashboardTools {...data} />} csrfToken={data.csrfToken}>
         <div className="dashboard">
-            <dl className="dashboard-metrics">
-                {[['Total Revenue', 'cash-stack'], ['Total Orders', 'bag'], ['Customers Who Ordered', 'people'], ['Average Order Value', 'cash']].map(([name, icon]) => (
-                    <div key={name} className="dashboard-card dashboard-metric"><dt>{name}</dt><dd>&mdash;</dd><i className={'dashboard-icon bi bi-' + icon} aria-hidden="true" /></div>
-                ))}
+            <dl className="dashboard-metrics" aria-label="Store performance for the selected period">
+                {data.metrics.map(([label, value, icon, description]) => <div key={label} className="dashboard-card dashboard-metric">
+                    <dt>{label}</dt><dd>{value}</dd><dd className="dashboard-metric-description">{description}</dd>
+                    <i className={'bi bi-' + icon + ' dashboard-icon'} aria-hidden="true" />
+                </div>)}
             </dl>
             <div className="dashboard-grid">
-                <DashboardCard title="Overview">
-                    <div className="dashboard-metric-switch">{['Revenue', 'Orders', 'Profit'].map(name => <button key={name} type="button" disabled>{name}</button>)}</div>
-                    <div className="dashboard-chart" />
+                <Overview preview={data} revenue={data.revenue} orders={data.orders} />
+                <DashboardCard id="operations-title" title="Orders & Inventory" description="Orders by period · current stock" icon="boxes">
+                    <div className="dashboard-table-wrap" role="region" aria-labelledby="operations-title" tabIndex={0}>
+                        <SummaryTable columns={['Order status', 'Orders']} rows={Object.entries(data.statusCounts).map(([key, count]) => [key, count, <Status value={key} />])} />
+                        <SummaryTable columns={['Inventory', 'Products']} rows={ [['Low stock (1–5 units)', data.lowStock], ['Out of stock', data.outOfStock]] } />
+                    </div>
                 </DashboardCard>
-                <DashboardCard title="Orders & Inventory" description="Orders by period · current stock" />
-                <DashboardCard title="Recent Orders" description="Latest orders across all dates" />
-                <DashboardCard title="Recent Activity" description="Latest orders, registrations, and reviews" />
+                <RecentOrders rows={data.recentOrders} />
+                <DashboardCard id="recent-activity-title" title="Recent Activity" description="Latest orders, registrations, and reviews" icon="activity">
+                    <ul className="dashboard-activity" role="list">{data.activity.map(({ title, detail, icon, type, time, date }, index) => (
+                        <li key={index}><i className={'bi bi-' + icon + ' dashboard-icon dashboard-event-' + type} aria-hidden="true" />
+                            <div><strong>{title}</strong><p>{detail}</p><time dateTime={date}>{time}</time></div>
+                        </li>
+                    ))}{!data.activity.length && <li>No store activity yet.</li>}</ul>
+                </DashboardCard>
                 <div className="dashboard-catalog-grid">
-                    <DashboardCard title="Sales by Category" />
-                    <DashboardCard title="Most Wishlisted" />
+                    <DashboardCard id="category-sales-title" title="Sales by Category" description="Item revenue in period · delivered orders only" icon="tags">
+                        <ul className="dashboard-insight-list" role="list">
+                            {data.categorySales.map(category => <li key={category.name}>
+                                <div className="dashboard-insight-row"><span>{category.name}</span><strong>{money.format(category.revenue)} JOD</strong></div>
+                                <meter className="dashboard-category-meter" min="0" max={data.peakCategorySales || 1} value={category.revenue} aria-hidden="true" />
+                            </li>)}
+                            {!data.categorySales.length && <li>No delivered sales in this period.</li>}
+                        </ul>
+                    </DashboardCard>
+                    <DashboardCard id="wishlisted-title" title="Most Wishlisted" description="Top 3 products by current wishlist saves" icon="heart">
+                        <ul className="dashboard-insight-list" role="list">{data.mostWishlisted.map(product => <li className="dashboard-insight-row" key={product.name}>
+                            <span>{product.name}</span><strong>{product.customers} {Number(product.customers) === 1 ? 'customer' : 'customers'}</strong>
+                        </li>)}{!data.mostWishlisted.length && <li>No products saved to wishlists yet.</li>}</ul>
+                    </DashboardCard>
                 </div>
             </div>
         </div>
