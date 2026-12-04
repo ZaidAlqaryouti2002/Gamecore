@@ -5,10 +5,10 @@ const groups = [
     ['Management', [['Users', 'people'], ['Orders', 'receipt'], ['Reviews', 'star']]],
 ];
 
-export default function AdminLayout({ title, description, tools, csrfToken, children }) {
+export default function AdminLayout({ title, description, tools, csrfToken, activePage = title, children }) {
     const [open, setOpen] = useState(false);
     const link = ([name, icon]) => (
-        <a key={name} className="admin-nav-item" href={'/' + name.toLowerCase()} aria-current={title === name ? 'page' : undefined}>
+        <a key={name} className="admin-nav-item" href={'/' + name.toLowerCase()} aria-current={activePage === name ? 'page' : undefined}>
             <i className={'bi bi-' + icon} aria-hidden="true" />{name}
         </a>
     );
