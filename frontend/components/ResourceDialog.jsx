@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export default function ResourceDialog({ resource, singular, action, onClose, onSaved, children }) {
+export default function ResourceDialog({ resource, singular, action, onClose, onSaved, prepareValues = values => values, children }) {
     const dialog = useRef(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
@@ -26,7 +26,7 @@ export default function ResourceDialog({ resource, singular, action, onClose, on
             const response = await fetch(endpoint, {
                 method: { add: 'POST', edit: 'PATCH', delete: 'DELETE' }[mode],
                 headers: { ...headers, 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-                body: deleting ? undefined : JSON.stringify(values),
+                body: deleting ? undefined : JSON.stringify(prepareValues(values)),
             });
 
             if (!response.ok) {
