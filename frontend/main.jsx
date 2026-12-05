@@ -5,6 +5,7 @@ import '../public/css/admin-management.css';
 import '../public/css/admin-dashboard.css';
 import './vendor/bootstrap-icons/bootstrap-icons.min.css';
 import './navigation.css';
+import Users from './pages/Users.jsx';
 import Products from './pages/Products.jsx';
 import Categories from './pages/Categories.jsx';
 import ManagementPage from './pages/ManagementPage.jsx';
@@ -18,7 +19,7 @@ const screens = {
     profile: <Profile />,
     products: <Products detailId={window.location.pathname.split('/')[2]} />,
     orders: <ManagementPage resource="orders" />,
-    users: <ManagementPage resource="users" />,
+    users: <Users detailId={window.location.pathname.split('/')[2]} />,
     reviews: <ManagementPage resource="reviews" />,
 };
 
