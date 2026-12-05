@@ -20,7 +20,30 @@ body {
 
 a { color: inherit; }
 button { font: inherit; }
-:focus-visible { outline: 2px solid var(--gamecore-orange); outline-offset: 3px; }
+.admin-main, .admin-sidebar, .admin-skip-link {
+    --admin-focus-color: #bd4700;
+    --admin-focus-glow: rgb(255 107 0 / 12%);
+}
+
+:is(.admin-main, .admin-sidebar) :focus-visible, .admin-skip-link:focus-visible {
+    outline: 1px solid var(--admin-focus-color);
+    outline-offset: 0;
+    box-shadow: 0 0 0 2px var(--admin-focus-glow);
+}
+
+.admin-main :is(select, textarea, input:not(:where([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"], [type="image"]))):focus,
+.dashboard-period-options label:focus-within {
+    border-color: var(--admin-focus-color);
+    outline: 2px solid transparent;
+    outline-offset: 0;
+    box-shadow: 0 0 0 2px var(--admin-focus-glow);
+}
+
+@media (forced-colors: active) {
+    :is(.admin-main, .admin-sidebar) :focus-visible, .admin-skip-link:focus-visible,
+    .admin-main :is(select, textarea, input):focus,
+    .dashboard-period-options label:focus-within { outline-color: Highlight; }
+}
 
 .admin-skip-link {
     position: fixed;
@@ -220,6 +243,7 @@ button { font: inherit; }
 
 .management-card .management-primary,
 .dashboard-recent-heading .dashboard-tool,
+.dashboard-insights-button,
 .dashboard-revenue-filter-form button {
     color: #000;
     transition: background-color 160ms ease, border-color 160ms ease;
@@ -227,6 +251,7 @@ button { font: inherit; }
 @media (hover: hover) {
     .management-card .management-primary:enabled:hover,
     .dashboard-recent-heading .dashboard-tool:hover,
+    .dashboard-insights-button:hover,
     .dashboard-revenue-filter-form button:enabled:hover {
         background-color: #ff8732;
         border-color: transparent;
@@ -236,6 +261,7 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
     .management-card .management-primary,
     .dashboard-recent-heading .dashboard-tool,
+    .dashboard-insights-button,
     .dashboard-revenue-filter-form button {
         transition-duration: 0s;
         transition-delay: 0s !important;

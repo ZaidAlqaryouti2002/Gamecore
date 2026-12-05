@@ -27,16 +27,6 @@
     color: var(--gamecore-dark);
     font: inherit;
 }
-.management-toolbar :is(input[type="search"], [data-filter]):focus {
-    border-color: #bd4700;
-    outline: 2px solid transparent;
-    box-shadow: 0 0 0 2px rgb(255 107 0 / 12%);
-}
-
-@media (forced-colors: active) {
-    .management-toolbar :is(input[type="search"], [data-filter]):focus { outline-color: Highlight; }
-}
-
 .management-card button { cursor: pointer; }
 .management-card button:hover { background: #fff2e8; }
 .management-card button:disabled { opacity: .55; cursor: default; }
@@ -70,21 +60,21 @@
 .management-row-actions button:has(.bi-trash3):hover { background: #ffece7; }
 .management-pagination { justify-content: flex-end; margin-top: 12px; }
 .management-dialog {
-    width: min(560px, calc(100% - 24px));
+    width: min(640px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
-    padding: 16px;
+    padding: 10px 16px 14px;
     border: 1px solid var(--gamecore-border);
     border-radius: 12px;
     color: var(--gamecore-dark);
 }
 .management-dialog::backdrop { background: rgb(36 39 41 / 55%); }
-.management-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-.management-dialog h2 { margin: 0; }
-.management-dialog [data-fields] { display: grid; gap: 10px; }
+.management-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+.management-dialog h2 { margin: 0; line-height: 1.2; }
+.management-dialog [data-fields] { display: grid; gap: 8px 10px; }
 .management-dialog label { display: grid; gap: 4px; font-weight: 600; }
 .management-dialog label :is(input, select, textarea) { width: 100%; }
 .management-dialog textarea { min-height: 70px; resize: vertical; }
-.management-dialog footer { justify-content: flex-end; margin-top: 14px; }
+.management-dialog footer { justify-content: flex-end; margin-top: 10px; }
 .management-error { color: #a52a17; white-space: pre-line; }
 .management-items { display: grid; gap: 8px; margin: 0; padding: 8px; border: 1px solid var(--gamecore-border); }
 .management-line { display: grid; grid-template-columns: minmax(0, 1fr) 75px auto; gap: 6px; align-items: end; }
@@ -112,11 +102,24 @@
 .management-status[data-state="pending"] { background: #fff2d8; color: #7d5000; }
 .management-status:is([data-state="processing"], [data-state="shipped"]) { background: #e9f2fe; color: #2d527c; }
 .management-status[data-state="cancelled"] { background: #fff1ec; color: #9f472a; }
-.management-dialog { width: min(640px, calc(100% - 24px)); padding: 20px; }
-.management-dialog-header { padding-bottom: 10px; border-bottom: 1px solid var(--gamecore-border); }
+
+.management-dialog .management-dialog-header { padding-bottom: 10px; border-bottom: 1px solid var(--gamecore-border); }
+.management-dialog-header > button[aria-label="Close"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-color: #f1d2cc;
+    background: #fff1ee;
+    color: #a52a17;
+    font-size: 12px;
+}
+.management-dialog-header > button[aria-label="Close"]:hover { background: #ffe5df; }
 .management-dialog [data-fields] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .management-dialog [data-fields] > :is(label:has(textarea), fieldset) { grid-column: 1 / -1; }
-.management-dialog footer { padding-top: 12px; border-top: 1px solid var(--gamecore-border); }
+.management-dialog footer { padding-top: 8px; border-top: 1px solid var(--gamecore-border); }
 .management-delete { width: min(420px, calc(100% - 24px)); }
 .management-card .management-danger { background: #a52a17; border-color: transparent; color: #fff; font-weight: 700; }
 .management-card .management-danger:hover { background: #842111; }
@@ -135,11 +138,6 @@
 .admin-profile-form { display: grid; gap: 12px; }
 .admin-profile-form label { display: block; margin-bottom: 4px; font-weight: 600; }
 .admin-profile-form input { display: block; width: 100%; }
-.admin-profile-form input:focus {
-    border-color: #bd4700;
-    outline-offset: 1px;
-    box-shadow: 0 0 0 2px rgb(255 107 0 / 12%);
-}
 .admin-profile-form footer {
     display: flex;
     align-items: center;

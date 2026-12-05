@@ -292,7 +292,6 @@ body:has(.dashboard) {
 
 .dashboard-revenue-filter-form {
     --filter-focus: #ff6b00;
-    --filter-glow: rgb(255 107 0 / 16%);
     display: grid;
     gap: 8px;
     font-size: 14px;
@@ -335,16 +334,6 @@ body:has(.dashboard) {
 }
 .dashboard-period-options label:is(:hover, :has(:checked)) { background: #fff3ea; }
 .dashboard-period-options label:has(:checked) { border-color: #f4d4bb; }
-.dashboard-period-options label:focus-within,
-.dashboard-revenue-filter-form input[type="date"]:focus {
-    border-color: var(--filter-focus);
-    outline: 2px solid transparent;
-    box-shadow: 0 0 0 2px var(--filter-glow);
-}
-@media (forced-colors: active) {
-    .dashboard-period-options label:focus-within,
-    .dashboard-revenue-filter-form input[type="date"]:focus { outline-color: Highlight; }
-}
 .dashboard-revenue-filter-form :is(input[type="date"], button) {
     min-width: 0;
     min-height: 36px;
