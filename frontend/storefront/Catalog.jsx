@@ -1,0 +1,99 @@
+import React, { useState } from 'react';
+import CatalogFilters from './CatalogFilters.jsx';
+import { ProductGrid } from './ProductCard.jsx';
+import { Breadcrumb, Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
+import { discount, productOptions } from './storefrontData.js';
+import hero from './assets/home-hero.png';
+import accessories from './assets/auth-gaming.png';
+
+const options = {
+    consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', fields: [['brand', 'Brand']], image: hero },
+    games: { title: 'Games', description: 'Find your next game by genre or platform.', fields: [['platform', 'Platform'], ['genre', 'Genre']] },
+    accessories: { title: 'Accessories', description: 'Find gear that fits the way you play.', fields: [['type', 'Type'], ['brand', 'Brand'], ['platform', 'Platform']], image: accessories },
+    deals: { title: 'Deals', description: 'Current deals on games, consoles, and gear.', fields: [['category', 'Category'], ['brand', 'Brand']] },
+    catalog: { title: 'Shop', description: 'Browse consoles, games, and accessories.', fields: [['category', 'Category'], ['brand', 'Brand'], ['platform', 'Platform']] },
+};
+const platforms = { PlayStation: /playstation|ps[345]|sony/i, Xbox: /xbox|microsoft/i, Nintendo: /nintendo|switch/i, PC: /\bpc\b/i };
+const sorts = {
+    'price-low': (a, b) => Number(a.price) - Number(b.price),
+    'price-high': (a, b) => Number(b.price) - Number(a.price),
+    name: (a, b) => a.name.localeCompare(b.name),
+    discount: (a, b) => discount(b) - discount(a),
+};
+const perPage = 6;
+
+export default function Catalog({ page, catalog, cart }) {
+    const { title, description, fields, image } = options[page];
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get('q')?.trim() ?? '';
+    const platform = params.get('platform');
+    const platformPattern = Object.hasOwn(platforms, platform) ? platforms[platform] : null;
+    const [filters, setFilters] = useState(() => ({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) }));
+    const [sort, setSort] = useState('featured');
+    const [open, setOpen] = useState(false);
+    const [resultPage, setResultPage] = useState(1);
+
+    const products = catalog.products.filter(product => {
+        if (page === 'deals' && discount(product) <= 0) return false;
+        if (page !== 'deals' && page !== 'catalog' && product.category !== page) return false;
+        if (platformPattern && !platformPattern.test([product.name, product.brand, ...productOptions(product, 'platform')].join(' '))) return false;
+        return [product.name, product.brand, product.category].some(value => String(value ?? '').toLowerCase().includes(query.toLowerCase()));
+    });
+    const min = Number(filters.min);
+    const max = filters.max === '' ? Infinity : Number(filters.max);
+    const invalid = min > max;
+    const results = products.filter(product =>
+        (invalid || (Number(product.price) >= min && Number(product.price) <= max)) &&
+        discount(product) >= Number(filters.discount ?? 0) &&
+        fields.every(([key]) => !filters[key]?.length || productOptions(product, key).some(value => filters[key].includes(value))) &&
+        (!filters.availability?.length || filters.availability.includes(Number(product.stock) > 0 ? 'in' : 'out'))
+    );
+    if (Object.hasOwn(sorts, sort)) results.sort(sorts[sort]);
+    const pageCount = Math.ceil(results.length / perPage);
+    const resultTitle = query ? `Results for “${query}”` : platformPattern ? platform + ' products' : page === 'catalog' ? 'All products' : 'All ' + title;
+
+    function change(key, value) {
+        setFilters(previous => ({ ...previous, [key]: value }));
+        setResultPage(1);
+    }
+    function reset() {
+        setFilters({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) });
+        setResultPage(1);
+    }
+
+    return <>
+        <Breadcrumb>{title}</Breadcrumb>
+        <section className="store-hero store-hero--category">
+            {image && <img className="store-hero-image" src={image} alt="" />}
+            <div className="store-hero-copy"><h1>{title}</h1><p>{description}</p></div>
+        </section>
+        <CatalogStatus catalog={catalog}>
+            <div className="store-catalog-layout">
+                <CatalogFilters {...{ products, fields, selections: filters, change, reset, invalid, open, setOpen }} currency="$" />
+                <section aria-labelledby="store-catalog-heading">
+                    <div className="store-catalog-toolbar">
+                        <div><h2 id="store-catalog-heading">{resultTitle}</h2>
+                            <p role="status">{results.length} {results.length === 1 ? 'product' : 'products'}</p></div>
+                        <div className="store-catalog-actions">
+                            <Button className="store-filter-trigger" variant="outline" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="sliders" /> Filters</Button>
+                            <select aria-label="Sort products" value={sort} onChange={event => { setSort(event.target.value); setResultPage(1); }}>
+                                <option value="featured">Featured</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="name">Name: A to Z</option>
+                                {page === 'deals' && <option value="discount">Biggest Discount</option>}
+                            </select>
+                        </div>
+                    </div>
+                    {results.length ? <ProductGrid products={results.slice((resultPage - 1) * perPage, resultPage * perPage)} cart={cart} />
+                        : <EmptyState title="No products found">Try another search or adjust your filters.</EmptyState>}
+                    {pageCount > 1 && <nav className="store-pagination" aria-label="Catalog pages">
+                        {Array.from({ length: pageCount }, (_, index) => <Button key={index} variant={resultPage === index + 1 ? 'primary' : 'outline'}
+                            aria-label={'Page ' + (index + 1)} aria-current={resultPage === index + 1 ? 'page' : undefined}
+                            onClick={() => setResultPage(index + 1)}>{index + 1}</Button>)}
+                    </nav>}
+                </section>
+            </div>
+        </CatalogStatus>
+    </>;
+}

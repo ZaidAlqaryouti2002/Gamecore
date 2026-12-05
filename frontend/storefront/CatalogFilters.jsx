@@ -1,0 +1,73 @@
+import React, { useEffect, useRef } from 'react';
+import { Button, Icon } from './StoreControls.jsx';
+import { productOptions } from './storefrontData.js';
+
+function FilterFields({ products, fields, selections, change, reset, invalid, currency, children }) {
+    function toggle(key, value) {
+        const current = selections[key] ?? [];
+        change(key, current.includes(value) ? current.filter(option => option !== value) : [...current, value]);
+    }
+    const choices = (label, key, options) => <fieldset key={key}>
+        <legend>{label}</legend>
+        {options.map(([value, text, count]) => <label className="store-filter-choice" key={value}>
+            <input type="checkbox" checked={(selections[key] ?? []).includes(value)} onChange={() => toggle(key, value)} />
+            <span>{text}</span><small>{count}</small>
+        </label>)}
+    </fieldset>;
+
+    return <>
+        <div className="store-filter-title"><h2>Filters</h2><button type="button" onClick={reset}>Reset all</button>{children}</div>
+        {fields.map(([key, label]) => {
+            const counts = new Map();
+            products.forEach(product => new Set(productOptions(product, key)).forEach(value => counts.set(value, (counts.get(value) ?? 0) + 1)));
+            return counts.size > 0 && choices(label, key, Array.from(counts).sort().map(([value, count]) =>
+                [value, key === 'category' ? value[0].toUpperCase() + value.slice(1) : value, count]));
+        })}
+        {selections.discount !== undefined && <fieldset>
+            <legend>Minimum discount</legend>
+            <select aria-label="Minimum discount" value={selections.discount} onChange={event => change('discount', event.target.value)}>
+                {[0, 10, 25, 50].map(value => <option key={value} value={value}>{value ? value + '% or more' : 'All discounts'}</option>)}
+            </select>
+        </fieldset>}
+        <fieldset>
+            <legend>Price range</legend>
+            <div className="store-filter-price">
+                {[['min', 'Min'], ['max', 'Max']].map(([key, label]) => <input key={key} aria-label={label + ' price'}
+                    type="number" min="0" step="0.01" placeholder={label + ' (' + currency + ')'} value={selections[key]}
+                    onChange={event => change(key, event.target.value)} aria-invalid={invalid || undefined} />)}
+            </div>
+            {invalid && <p className="store-error" role="alert">Minimum price must be less than or equal to maximum price.</p>}
+        </fieldset>
+        {choices('Availability', 'availability', [
+            ['in', 'In stock', products.filter(product => Number(product.stock) > 0).length],
+            ['out', 'Out of stock', products.filter(product => Number(product.stock) <= 0).length],
+        ])}
+    </>;
+}
+
+export default function CatalogFilters({ open, setOpen, ...fields }) {
+    const dialog = useRef(null);
+    useEffect(() => {
+        if (open && !dialog.current.open) dialog.current.showModal();
+        else if (!open && dialog.current.open) dialog.current.close();
+    }, [open]);
+
+    useEffect(() => {
+        const desktop = window.matchMedia('(min-width: 841px)');
+        function closeOnDesktop(event) { if (event.matches) setOpen(false); }
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, [setOpen]);
+
+    return <>
+        <aside className="store-panel store-filter-sidebar" aria-label="Catalog filters"><FilterFields {...fields} /></aside>
+        <dialog className="store-filter-drawer" aria-label="Catalog filters" ref={dialog}
+            onClose={() => setOpen(false)}
+            onClick={event => { if (event.target === dialog.current) setOpen(false); }}>
+            <section>
+                <FilterFields {...fields}><button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><Icon name="x-lg" /></button></FilterFields>
+                <Button disabled={fields.invalid} onClick={() => setOpen(false)}>View results</Button>
+            </section>
+        </dialog>
+    </>;
+}

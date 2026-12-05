@@ -1,0 +1,37 @@
+import React from 'react';
+import { Button, Icon, Price, ProductImage } from './StoreControls.jsx';
+import { discount, productOptions, shop } from './storefrontData.js';
+
+export default function ProductCard({ product, cart }) {
+    const percent = discount(product);
+    const stock = Number(product.stock);
+    const quantity = cart.quantityFor(product.id);
+    const href = shop('product/' + encodeURIComponent(product.id));
+    const subtitle = productOptions(product, 'platform').join(' · ') || product.brand;
+
+    return <article className="store-panel store-product-card">
+        <a className="store-card-image" href={href} aria-label={product.name}>
+            <ProductImage key={product.image} product={product} />
+            {percent >= 1 && <span className="store-discount">−{Math.round(percent)}%</span>}
+        </a>
+        <div className="store-card-meta">
+            <span>{subtitle}</span>
+            <span>{stock > 0 ? stock + ' in stock' : 'Out of stock'}</span>
+        </div>
+        <h3><a href={href}>{product.name}</a></h3>
+        <div className="store-card-bottom">
+            <Price product={product} />
+            <Button disabled={quantity === 0 && stock <= 0}
+                aria-label={(quantity ? 'Remove from cart: ' : 'Add to cart: ') + product.name}
+                onClick={() => quantity ? cart.updateQuantity(product.id, 0, stock) : cart.add(product)}>
+                <Icon name={quantity ? 'bag-check' : 'bag'} />
+            </Button>
+        </div>
+    </article>;
+}
+
+export function ProductGrid({ products, cart }) {
+    return <div className="store-product-grid">
+        {products.map(product => <ProductCard key={product.id} product={product} cart={cart} />)}
+    </div>;
+}
