@@ -8,6 +8,9 @@ const periods = [
 export default function DashboardTools({ period, start, end, today }) {
     return (
         <div className="dashboard-header-tools">
+            <a className="dashboard-tool dashboard-insights-link" href="/insights">
+                <i className="bi bi-stars" aria-hidden="true" /> AI Insights
+            </a>
             <details className="dashboard-quick-actions" name="dashboard-tools">
                 <summary className="dashboard-tool"><i className="bi bi-lightning-charge" aria-hidden="true" /> Quick Actions</summary>
                 <nav className="dashboard-tool-panel" aria-label="Quick Actions">

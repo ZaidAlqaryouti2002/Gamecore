@@ -5,3 +5,68 @@
     .dashboard-header-tools { flex: 0 0 100%; min-width: 0; }
     .dashboard-quick-actions > .dashboard-tool-panel { max-width: min(220px, 55vw); }
 }
+
+.dashboard-insights-link { text-decoration: none; }
+.dashboard-header-tools .dashboard-tool:hover { background: #fff3ea; }
+.dashboard-product-insights-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.dashboard-product-insights-lists h3 { margin: 0 0 8px; font-size: 14px; }
+@media (max-width: 600px) {
+    .dashboard-product-insights-lists { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dashboard:has(.dashboard-product-insights) > p { margin-bottom: 9px; }
+
+:is(.dashboard, .product-details) .dashboard-insights-button {
+    display: inline-flex;
+    background-color: var(--gamecore-orange);
+    border-color: transparent;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+    :is(.dashboard, .product-details) .dashboard-insights-button:hover { background-color: #ff8732; }
+}
+
+.dashboard-insights-period {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-inline-start: auto;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.management-card.product-details { padding: 10px 12px 12px; }
+.product-details .management-dialog-header {
+    flex-wrap: wrap;
+    margin: 0 0 8px;
+    padding: 0 0 8px;
+}
+.product-details .management-dialog-header h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+.product-details .management-dialog-header .dashboard-insights-button { min-height: 38px; font-size: inherit; }
+.product-details .management-facts { gap: 10px; }
+.product-details .management-facts > div { padding: 8px 10px; }
+
+.dashboard-insights-summary {
+    margin-block-start: 16px;
+    padding-block-start: 12px;
+    border-top: 1px solid var(--gamecore-border);
+}
+.dashboard-insights-summary .dashboard-card-heading { align-items: center; flex-wrap: wrap; }
+.dashboard-insights-summary h3 { margin: 0; font-size: 16px; }
+.dashboard-insights-summary .dashboard-tool { cursor: pointer; }
+.dashboard-insights-summary .dashboard-tool:disabled { opacity: .65; cursor: wait; }
+.dashboard .dashboard-insights-summary-text {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff3ea;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}

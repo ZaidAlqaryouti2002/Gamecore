@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ResourceDialog from '../components/ResourceDialog.jsx';
+import { adminRequest } from '../adminRequest.js';
 import tables from '../admin-tables.json';
 
 const endpoint = '/api/admin/products';
@@ -16,6 +17,46 @@ async function read(url, signal) {
 }
 
 function ProductFields({ product, categories }) {
+    const [highlights, setHighlights] = useState('');
+    const [generating, setGenerating] = useState(false);
+    const [descriptionError, setDescriptionError] = useState('');
+
+    async function generateDescription(event) {
+        const form = event.currentTarget.form;
+        const name = form.elements.namedItem('name');
+        const description = form.elements.namedItem('description');
+
+        if (!name.value.trim()) {
+            setDescriptionError('Enter the product name first.');
+            name.focus();
+            return;
+        }
+        if (description.value.trim() && !window.confirm('Replace the current description?')) return;
+
+        const previousDescription = description.value;
+        setGenerating(true);
+        setDescriptionError('');
+        try {
+            const result = await adminRequest('products/generate-description', {
+                method: 'POST',
+                data: {
+                    name: name.value.trim(),
+                    highlights: highlights.trim() || null,
+                    category: form.elements.namedItem('category_id').selectedOptions[0]?.value
+                        ? form.elements.namedItem('category_id').selectedOptions[0].text : null,
+                    brand: form.elements.namedItem('brand').value.trim() || null,
+                    platform: form.elements.namedItem('platform').value.trim() || null,
+                },
+            });
+            if (!result?.description?.trim()) throw new Error('No description was returned.');
+            if (description.value === previousDescription) description.value = result.description;
+        } catch (error) {
+            setDescriptionError(error.message);
+        } finally {
+            setGenerating(false);
+        }
+    }
+
     return fields.map(([name, label, type]) => {
         const value = product?.[name] ?? (name === 'stock' ? 0 : '');
         const required = !type?.startsWith('optional');
@@ -29,7 +70,19 @@ function ProductFields({ product, categories }) {
                 <option value="1">Yes</option><option value="0">No</option>
             </select>;
         } else if (type === 'textarea') {
-            control = <textarea name={name} defaultValue={value} required maxLength={10000} />;
+            return <div key={name} className="management-items" style={{ gridColumn: '1 / -1' }}>
+                <label>{label}<textarea name={name} defaultValue={value} required maxLength={10000} /></label>
+                <label htmlFor="description-highlights">Product highlights (optional)
+                    <textarea id="description-highlights" value={highlights} maxLength={1200}
+                        placeholder="Example: 1 TB SSD, disc edition, one controller included"
+                        onChange={event => setHighlights(event.target.value)} />
+                </label>
+                <button type="button" className="management-primary" disabled={generating} onClick={generateDescription}>
+                    <i className="bi bi-stars" aria-hidden="true" />{' '}
+                    {generating ? 'Generating...' : 'Generate description'}
+                </button>
+                {descriptionError && <p className="management-error" role="alert">{descriptionError}</p>}
+            </div>;
         } else {
             const number = type === 'number' || type?.endsWith('money');
             control = <input name={name} defaultValue={value} type={number ? 'number' : 'text'} required={required}
@@ -56,10 +109,10 @@ function ProductDetails({ id }) {
         ['Status', Number(product.is_active) ? 'Active' : 'Hidden'], ['Description', product.description],
     ];
     return <AdminLayout title={product?.name ?? 'Product details'} activePage="Products" description="Catalog, pricing and inventory.">
-        <section className="management-card" aria-labelledby="record-facts">
+        <section className="management-card product-details" aria-labelledby="record-facts">
             <header className="management-dialog-header">
                 <h2 id="record-facts">Details</h2>
-                <a className="management-back" href="/products"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Products</a>
+                <a className="dashboard-tool dashboard-insights-button" href="/products"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Products</a>
             </header>
             {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading product...</p> : (
                 <dl className="management-facts">{facts.map(([label, value]) => <div key={label} className={label === 'Description' ? 'management-fact-wide' : undefined}>

@@ -22,6 +22,9 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
     Route::post('logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy']);
     Route::get('dashboard', \App\Http\Controllers\Admin\DashboardController::class);
     Route::apiResource('categories', CategoryController::class);
+    Route::post('products/generate-description', \App\Http\Controllers\Api\ProductDescriptionController::class);
+    Route::get('products/insights', \App\Http\Controllers\Api\ProductInsightsController::class);
+    Route::post('products/insights/summary', [ \App\Http\Controllers\Api\ProductInsightsController::class, 'summarize'])->middleware('throttle:6,1');
     Route::apiResource('products', ProductController::class);
     Route::apiResource('users', CustomerController::class);
     Route::apiResource('orders', OrderController::class);

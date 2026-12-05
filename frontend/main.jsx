@@ -11,6 +11,7 @@ import Users from './pages/Users.jsx';
 import Products from './pages/Products.jsx';
 import Categories from './pages/Categories.jsx';
 import Reviews from './pages/Reviews.jsx';
+import Insights from './pages/Insights.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Profile from './pages/Profile.jsx';
 
@@ -18,6 +19,7 @@ const page = window.location.pathname.split('/')[1];
 const screens = {
     login: <Login />,
     dashboard: <Dashboard />,
+    insights: <Insights />,
     categories: <Categories />,
     profile: <Profile />,
     products: <Products detailId={window.location.pathname.split('/')[2]} />,
