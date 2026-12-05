@@ -101,13 +101,13 @@ export default function Dashboard() {
             {!error ? <p role="status">Loading dashboard…</p> : <div role="alert">
                 <p>{error.message}</p>
                 {error.status === 401
-                    ? <a href="http://127.0.0.1:8000/admin/login">Sign in as admin</a>
+                    ? <a href="/login">Sign in as admin</a>
                     : <a href="/dashboard">Return to the default reporting period</a>}
             </div>}
         </AdminLayout>;
     }
 
-    return <AdminLayout title="Dashboard" description={description} tools={<DashboardTools {...data} />} csrfToken={data.csrfToken}>
+    return <AdminLayout title="Dashboard" description={description} tools={<DashboardTools {...data} />}>
         <div className="dashboard">
             <dl className="dashboard-metrics" aria-label="Store performance for the selected period">
                 {data.metrics.map(([label, value, icon, description]) => <div key={label} className="dashboard-card dashboard-metric">

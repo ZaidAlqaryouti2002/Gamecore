@@ -134,7 +134,7 @@ function OrderList() {
                 </button>
             </div>
             {actionError && <p role="alert">{actionError}</p>}
-            {(error) && <p role="alert">{error} <a href="http://127.0.0.1:8000/admin/login" target="_blank" rel="noopener">Admin sign-in</a></p>}
+            {(error) && <p role="alert">{error} <a href="/login" target="_blank" rel="noopener">Admin sign-in</a></p>}
             {!error && <p role="status" data-status>{message || (!result ? 'Loading orders...' : !result.data.length ? 'No orders found.' : '')}</p>}
             <DataTable label="Orders" columns={columns} rows={error ? [] : result?.data ?? []} />
             {!error && result?.last_page > 1 && <nav className="management-pagination" aria-label="Table pages">

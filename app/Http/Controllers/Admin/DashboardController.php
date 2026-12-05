@@ -199,7 +199,6 @@ class DashboardController extends Controller
                 'categorySales' => $categorySales,
                 'peakCategorySales' => $peakCategorySales,
                 'mostWishlisted' => $mostWishlisted,
-                'csrfToken' => csrf_token(),
             ])->header('Cache-Control', 'no-store');
         }
 

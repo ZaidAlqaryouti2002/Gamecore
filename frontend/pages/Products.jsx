@@ -142,7 +142,7 @@ function ProductList() {
                     <i className="bi bi-plus-lg" aria-hidden="true" /> Add product
                 </button>
             </div>
-            {(error || optionsError) && <p role="alert">{error || optionsError} <a href="http://127.0.0.1:8000/admin/login">Admin sign-in</a></p>}
+            {(error || optionsError) && <p role="alert">{error || optionsError} <a href="/login">Admin sign-in</a></p>}
             {!optionsError && !categories.length && result && <p role="status">Add a category before creating a product.</p>}
             {!error && <p role="status" data-status>{message || (!result ? 'Loading products...' : !result.data.length ? 'No products found.' : '')}</p>}
             <DataTable label="Products" columns={columns} rows={error ? [] : result?.data ?? []} />

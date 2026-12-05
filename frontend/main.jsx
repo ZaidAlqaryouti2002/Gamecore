@@ -5,6 +5,7 @@ import '../public/css/admin-management.css';
 import '../public/css/admin-dashboard.css';
 import './vendor/bootstrap-icons/bootstrap-icons.min.css';
 import './navigation.css';
+import Login from './pages/Login.jsx';
 import Orders from './pages/Orders.jsx';
 import Users from './pages/Users.jsx';
 import Products from './pages/Products.jsx';
@@ -15,6 +16,7 @@ import Profile from './pages/Profile.jsx';
 
 const page = window.location.pathname.split('/')[1];
 const screens = {
+    login: <Login />,
     dashboard: <Dashboard />,
     categories: <Categories />,
     profile: <Profile />,

@@ -116,7 +116,7 @@ function UserList() {
                     <i className="bi bi-plus-lg" aria-hidden="true" /> Add user
                 </button>
             </div>
-            {(error) && <p role="alert">{error} <a href="http://127.0.0.1:8000/admin/login" target="_blank" rel="noopener">Admin sign-in</a></p>}
+            {(error) && <p role="alert">{error} <a href="/login" target="_blank" rel="noopener">Admin sign-in</a></p>}
             {!error && <p role="status" data-status>{message || (!result ? 'Loading users...' : !result.data.length ? 'No users found.' : '')}</p>}
             <DataTable label="Users" columns={columns} rows={error ? [] : result?.data ?? []} />
             {!error && result?.last_page > 1 && <nav className="management-pagination" aria-label="Table pages">

@@ -70,7 +70,7 @@ export default function Categories() {
         <AdminLayout title="Categories" description="Organize the categories in your GameCore catalog.">
             <section className="management-card" aria-label="Category list">
                 {!result && <p role="status">Loading categories...</p>}
-                {result?.signIn && <p>Please <a href="http://127.0.0.1:8000/admin/login" target="_blank" rel="noopener">sign in as admin</a>, then return here and retry.</p>}
+                {result?.signIn && <p>Please <a href="/login" target="_blank" rel="noopener">sign in as admin</a>, then return here and retry.</p>}
                 {result?.error && <p role="alert">{result.error}</p>}
                 {(result?.signIn || result?.error) && <button onClick={() => { setResult(null); setAttempt(attempt + 1); }}>Retry</button>}
                 {result?.categories && <>

@@ -1,12 +1,32 @@
 import React, { useState } from 'react';
+import { adminRequest } from '../adminRequest.js';
 
 const groups = [
     ['Main menu', [['Dashboard', 'grid'], ['Categories', 'tag'], ['Products', 'box-seam']]],
     ['Management', [['Users', 'people'], ['Orders', 'receipt'], ['Reviews', 'star']]],
 ];
 
-export default function AdminLayout({ title, description, tools, csrfToken, activePage = title, children }) {
+export default function AdminLayout({ title, description, tools, activePage = title, children }) {
     const [open, setOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState('');
+
+    async function logout() {
+        setLoggingOut(true);
+        setLogoutError('');
+        try {
+            await adminRequest('logout', { method: 'POST' });
+            window.location.replace('/login');
+        } catch (error) {
+            if (error.status === 401) {
+                window.location.replace('/login');
+                return;
+            }
+            setLogoutError(error.message);
+            setLoggingOut(false);
+        }
+    }
+
     const link = ([name, icon]) => (
         <a key={name} className="admin-nav-item" href={'/' + name.toLowerCase()} aria-current={activePage === name ? 'page' : undefined}>
             <i className={'bi bi-' + icon} aria-hidden="true" />{name}
@@ -23,10 +43,10 @@ export default function AdminLayout({ title, description, tools, csrfToken, acti
                 {groups.map(([name, links]) => <React.Fragment key={name}><h2 className="admin-nav-label">{name}</h2>{links.map(link)}</React.Fragment>)}
             </nav>
             <div className="admin-sidebar-bottom">{link(['Profile', 'person-circle'])}
-                <form action="http://127.0.0.1:8000/admin/logout" method="POST">
-                    <input type="hidden" name="_token" value={csrfToken ?? ''} />
-                    <button className="admin-nav-item admin-logout" type="submit" disabled={!csrfToken}><i className="bi bi-box-arrow-right" />Logout</button>
-                </form>
+                <button className="admin-nav-item admin-logout" type="button" disabled={loggingOut} onClick={logout}>
+                    <i className="bi bi-box-arrow-right" aria-hidden="true" />Logout
+                </button>
+                {logoutError && <p role="alert">{logoutError}</p>}
             </div>
         </aside>
         <div className="admin-backdrop" hidden={!open} onClick={() => setOpen(false)} />
