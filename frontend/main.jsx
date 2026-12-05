@@ -9,7 +9,7 @@ import Orders from './pages/Orders.jsx';
 import Users from './pages/Users.jsx';
 import Products from './pages/Products.jsx';
 import Categories from './pages/Categories.jsx';
-import ManagementPage from './pages/ManagementPage.jsx';
+import Reviews from './pages/Reviews.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Profile from './pages/Profile.jsx';
 
@@ -21,7 +21,7 @@ const screens = {
     products: <Products detailId={window.location.pathname.split('/')[2]} />,
     orders: <Orders detailId={window.location.pathname.split('/')[2]} />,
     users: <Users detailId={window.location.pathname.split('/')[2]} />,
-    reviews: <ManagementPage resource="reviews" />,
+    reviews: <Reviews />,
 };
 
 createRoot(document.getElementById('root')).render(Object.hasOwn(screens, page) ? screens[page] : <Categories />);
