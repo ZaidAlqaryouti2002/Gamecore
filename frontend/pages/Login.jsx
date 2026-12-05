@@ -10,7 +10,7 @@ export default function Login() {
         let mounted = true;
         document.title = 'Admin Sign In | GameCore';
         document.body.classList.add('auth-theme-soft');
-        import('../../public/css/gamecore-auth.css');
+        import('../../backend/public/css/gamecore-auth.css');
         adminRequest('profile').then(() => {
             if (mounted) window.location.replace('/dashboard');
         }).catch(() => {});

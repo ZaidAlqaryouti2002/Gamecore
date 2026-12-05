@@ -1,8 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '../public/css/admin.css';
-import '../public/css/admin-management.css';
-import '../public/css/admin-dashboard.css';
+import '../backend/public/css/admin.css';
+import '../backend/public/css/admin-management.css';
+import '../backend/public/css/admin-dashboard.css';
 import './vendor/bootstrap-icons/bootstrap-icons.min.css';
 import './navigation.css';
 import Login from './pages/Login.jsx';

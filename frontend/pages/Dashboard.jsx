@@ -92,7 +92,7 @@ export default function Dashboard() {
     }, []);
 
     useEffect(() => {
-        if (data) import('../../public/js/admin-dashboard.js');
+        if (data) import('../../backend/public/js/admin-dashboard.js');
     }, [data]);
 
     const description = 'A quick overview of your store, orders, and daily tasks.';
