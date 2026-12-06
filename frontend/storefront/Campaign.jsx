@@ -51,7 +51,6 @@ export default function Campaign({ products }) {
         </div>
         <div className="campaign-controls">
             <button type="button" className="store-icon-button campaign-previous" aria-label="Previous campaign" onClick={() => step(-1)}><Icon name="arrow-left" /></button>
-            <span className="campaign-count" aria-hidden="true"><strong>{String(active + 1).padStart(2, '0')}</strong><span />03</span>
             <button type="button" className="store-icon-button campaign-next" aria-label="Next campaign" onClick={() => step(1)}><Icon name="arrow-right" /></button>
             <span className="store-sr-only" role="status">{campaigns[active].label}, {active + 1} of {campaigns.length}</span>
         </div>
