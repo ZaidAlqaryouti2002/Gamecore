@@ -9,14 +9,14 @@ export default function Login() {
     useEffect(() => {
         let mounted = true;
         document.title = 'Admin Sign In | GameCore';
-        document.body.classList.add('auth-theme-soft');
+        document.body.classList.add('auth-theme-soft', 'auth-theme-admin');
         import('../../backend/public/css/gamecore-auth.css');
         adminRequest('profile').then(() => {
             if (mounted) window.location.replace('/dashboard');
         }).catch(() => {});
         return () => {
             mounted = false;
-            document.body.classList.remove('auth-theme-soft');
+            document.body.classList.remove('auth-theme-soft', 'auth-theme-admin');
         };
     }, []);
 

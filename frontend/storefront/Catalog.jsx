@@ -3,13 +3,12 @@ import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import { Breadcrumb, Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
 import { discount, productOptions } from './storefrontData.js';
-import hero from './assets/home-hero.png';
-import accessories from './assets/auth-gaming.png';
+import { campaignArt } from './Campaign.jsx';
 
 const options = {
-    consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', fields: [['brand', 'Brand']], image: hero },
-    games: { title: 'Games', description: 'Find your next game by genre or platform.', fields: [['platform', 'Platform'], ['genre', 'Genre']] },
-    accessories: { title: 'Accessories', description: 'Find gear that fits the way you play.', fields: [['type', 'Type'], ['brand', 'Brand'], ['platform', 'Platform']], image: accessories },
+    consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', fields: [['brand', 'Brand']], image: campaignArt.consoles },
+    games: { title: 'Games', description: 'Find your next game by genre or platform.', fields: [['platform', 'Platform'], ['genre', 'Genre']], image: campaignArt.games },
+    accessories: { title: 'Accessories', description: 'Find gear that fits the way you play.', fields: [['type', 'Type'], ['brand', 'Brand'], ['platform', 'Platform']], image: campaignArt.accessories },
     deals: { title: 'Deals', description: 'Current deals on games, consoles, and gear.', fields: [['category', 'Category'], ['brand', 'Brand']] },
     catalog: { title: 'Shop', description: 'Browse consoles, games, and accessories.', fields: [['category', 'Category'], ['brand', 'Brand'], ['platform', 'Platform']] },
 };

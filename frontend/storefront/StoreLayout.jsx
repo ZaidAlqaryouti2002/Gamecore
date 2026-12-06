@@ -1,66 +1,76 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import mark from './assets/gc-ligature.svg';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
 
-const navigation = [['Home', ''], ...categoryLinks, ['Deals', 'deals']];
+const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['About', 'about']];
 
 function Brand() {
     return <a className="store-brand" href={shop()} aria-label="GameCore home">
-        <Icon name="controller" /> <span>Game<span>Core</span></span>
+        <img src={mark} alt="" width="44" height="28" /><span>Game<span>Core</span></span>
     </a>;
 }
 
+function NavigationLinks({ page }) {
+    return navigation.map(([label, path, icon]) => <a key={path} href={shop(path)}
+        aria-current={page === path ? 'page' : undefined}>{icon && <Icon name={icon} />}{label}</a>);
+}
+
 function Header({ page, count, session }) {
-    const [open, setOpen] = useState(false);
+    const menu = useRef(null);
+    const trigger = useRef(null);
+    const accountPath = session === 'signed-in' ? 'profile' : 'login';
+    const accountLabel = session === 'signed-in' ? 'My Account' : 'Sign In';
+
     return <header className="store-header">
         <div className="store-container store-header-inner">
-            <button type="button" className="store-menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'}
-                aria-expanded={open} aria-controls="store-nav" onClick={() => setOpen(!open)}>
-                <Icon name={open ? 'x-lg' : 'list'} />
+            <button ref={trigger} type="button" className="store-icon-button store-menu-toggle" aria-label="Open navigation"
+                aria-haspopup="dialog" aria-controls="store-menu" onClick={() => menu.current.showModal()}>
+                <Icon name="list" />
             </button>
             <Brand />
-            <nav id="store-nav" className="store-nav" data-open={open} aria-label="Main navigation"
-                onKeyDown={event => {
-                    if (event.key === 'Escape') {
-                        setOpen(false);
-                        event.currentTarget.parentElement.querySelector('.store-menu-toggle').focus();
-                    }
-                }}>
-                {navigation.map(([label, path]) => <a key={path} href={shop(path)} aria-current={page === path ? 'page' : undefined}>{label}</a>)}
-            </nav>
             <form className="store-search" role="search" action={shop('catalog')}>
-                <button type="submit" aria-label="Submit product search"><Icon name="search" /></button>
-                <input type="search" name="q" aria-label="Search products" placeholder="Search products..."
+                <input type="search" name="q" aria-label="Search products" placeholder="Search products…"
                     defaultValue={new URLSearchParams(window.location.search).get('q') || ''} />
+                <button type="submit" aria-label="Submit product search"><Icon name="search" /></button>
             </form>
             <div className="store-header-actions">
-                {session === 'signed-in'
-                    ? <a href={shop('profile')}><Icon name="person" /> <span>My Account</span></a>
-                    : <><a href={shop('login')}><Icon name="person" /> <span>Sign In</span></a>
-                        <Button href={shop('register')} variant="outline">Sign Up</Button></>}
-                <a href={shop('cart')} aria-label={`Shopping cart, ${count} items`}><Icon name="bag" /> <span className="store-cart-label">Cart</span><strong>{count}</strong></a>
+                <a className="store-icon-button store-account-link" href={shop(accountPath)} aria-label={accountLabel}><Icon name="person" /></a>
+                <a className="store-icon-button store-cart-link" href={shop('cart')} aria-label={`Shopping cart, ${count} items`}>
+                    <Icon name="bag" />{count > 0 && <strong>{count}</strong>}
+                </a>
             </div>
         </div>
+        <nav className="store-container store-nav" aria-label="Main navigation"><NavigationLinks page={page} /></nav>
+        <dialog id="store-menu" className="store-menu" ref={menu} aria-labelledby="store-menu-title"
+            onClose={() => trigger.current.focus()}
+            onClick={event => { if (event.target === event.currentTarget) menu.current.close(); }}>
+            <div className="store-menu-content">
+                <div className="store-menu-heading">
+                    <h2 id="store-menu-title">Browse GameCore</h2>
+                    <button type="button" className="store-icon-button" aria-label="Close navigation" onClick={() => menu.current.close()}>
+                        <Icon name="x-lg" />
+                    </button>
+                </div>
+                <nav aria-label="Menu navigation">
+                    <NavigationLinks page={page} />
+                    <a href={shop(accountPath)}><Icon name="person" />{accountLabel}</a>
+                    {session !== 'signed-in' && <a href={shop('register')}><Icon name="person-plus" />Sign Up</a>}
+                </nav>
+            </div>
+        </dialog>
     </header>;
 }
 
 function Footer() {
-    const groups = [
-        ['Shop', [...categoryLinks, ['Deals', 'deals']]],
-        ['GameCore', [['About Us', 'about'], ['My Account', 'profile'], ['My Cart', 'cart']]],
-        ['Support', [['Contact Us', 'support#contact'], ['Shipping & Returns', 'support#shipping'], ['FAQs', 'support#faq']]],
-    ];
+    const links = [['Shop', 'catalog'], ['About', 'about'], ['Support', 'support'], ['My Account', 'profile']];
     return <footer className="store-footer">
-        <div className="store-container">
-            <div className="store-footer-grid">
-                <div className="store-footer-brand"><Brand /><p>Consoles, games, and gear for your next session.</p></div>
-                {groups.map(([title, links]) => <nav key={title} aria-label={title + ' footer'}>
-                    <h2>{title}</h2>
-                    {links.map(([label, path]) => <a key={path} href={shop(path)}>{label}</a>)}
-                </nav>)}
-            </div>
-            <small>© {new Date().getFullYear()} GameCore. All rights reserved.</small>
+        <div className="store-container store-footer-inner">
+            <Brand />
+            <nav aria-label="Store links">
+                {links.map(([label, path]) => <a key={path} href={shop(path)}>{label}</a>)}
+            </nav>
         </div>
     </footer>;
 }

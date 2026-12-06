@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
   <link rel="stylesheet" href="{{ asset('css/gamecore-auth.css') }}">
 </head>
-<body class="auth-theme-soft">
+<body class="auth-theme-soft{{ ($adminLogin ?? false) ? ' auth-theme-admin' : '' }}">
   <div class="auth-backdrop" aria-hidden="true">
     <span><i class="bi bi-controller"></i></span>
     <span><i class="bi bi-headset"></i></span>

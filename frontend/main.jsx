@@ -29,7 +29,9 @@ const screens = {
 };
 
 const root = createRoot(document.getElementById('root'));
-if (page === 'shop') {
+if (window.location.pathname === '/') {
+    window.location.replace('/dashboard');
+} else if (page === 'shop') {
     import('./storefront/Storefront.jsx').then(({ default: Storefront }) => root.render(<Storefront />));
 } else {
     root.render(Object.hasOwn(screens, page) ? screens[page] : <Categories />);
