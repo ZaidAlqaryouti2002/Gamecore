@@ -117,8 +117,8 @@ body:has(.dashboard) {
 
 .dashboard-recent-heading { flex-wrap: wrap; }
 .dashboard-recent-heading .dashboard-tool {
-    border-color: var(--gamecore-orange);
-    background: var(--gamecore-orange);
+    border-color: var(--gamecore-primary);
+    background: var(--gamecore-primary);
     color: var(--gamecore-on-primary);
     text-decoration: none;
 }
@@ -282,7 +282,7 @@ body:has(.dashboard) {
     font-size: 12px;
     cursor: pointer;
 }
-.dashboard-metric-switch button[aria-pressed="true"] { background: var(--gamecore-orange); color: var(--gamecore-on-primary); font-weight: 700; }
+.dashboard-metric-switch button[aria-pressed="true"] { background: var(--gamecore-primary); color: var(--gamecore-on-primary); font-weight: 700; }
 .dashboard-chart[data-metric="orders"] { --chart-color: #bfd0ff; }
 .dashboard-chart-line { stroke: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-chart-area, .dashboard-chart-point:is(:hover, :focus) { fill: var(--chart-color, var(--gamecore-orange)); }
@@ -344,7 +344,7 @@ body:has(.dashboard) {
     color: var(--gamecore-dark);
     font: inherit;
 }
-.dashboard-revenue-filter-form button { cursor: pointer; background: var(--gamecore-orange); color: var(--gamecore-on-primary); font-weight: 700; }
+.dashboard-revenue-filter-form button { cursor: pointer; background: var(--gamecore-primary); color: var(--gamecore-on-primary); font-weight: 700; }
 
 .dashboard-filter-error { color: var(--gamecore-danger-text); }
 .dashboard-calendar-trigger { text-align: start; }
@@ -377,7 +377,7 @@ body:has(.dashboard) {
 }
 .dashboard-calendar button:disabled { opacity: .4; cursor: default; }
 .dashboard-calendar button:enabled:hover { background: var(--gamecore-tint); }
-.dashboard-calendar button[aria-pressed="true"] { background: var(--gamecore-orange); color: var(--gamecore-on-primary); font-weight: 700; }
+.dashboard-calendar button[aria-pressed="true"] { background: var(--gamecore-primary); color: var(--gamecore-on-primary); font-weight: 700; }
 .dashboard-revenue-filter-form { width: min(300px, calc(100vw - 32px)); }
 .dashboard-period-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dashboard-period-options label { padding: 3px 5px; }

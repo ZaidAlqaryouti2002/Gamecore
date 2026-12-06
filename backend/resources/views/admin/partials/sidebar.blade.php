@@ -15,7 +15,7 @@
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar">
     <div class="admin-brand">
         <a href="{{ route('admin.dashboard') }}">
-            <span class="admin-brand-icon"><i class="bi bi-controller" aria-hidden="true"></i></span>
+            <img src="{{ asset('assets/gc-ligature.svg') }}" alt="" width="44" height="28">
             <span>Game<span class="admin-brand-accent">Core</span></span>
         </a>
         <button type="button" class="admin-nav-close" aria-label="Close navigation">

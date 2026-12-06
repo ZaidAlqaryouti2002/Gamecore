@@ -22,7 +22,7 @@
 
 :is(.dashboard, .product-details) .dashboard-insights-button {
     display: inline-flex;
-    background-color: var(--gamecore-orange);
+    background-color: var(--gamecore-primary);
     border-color: transparent;
     font-weight: 700;
     text-decoration: none;

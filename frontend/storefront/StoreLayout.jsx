@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import mark from './assets/gc-ligature.svg';
+import mark from '../../backend/public/assets/gc-ligature.svg';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';

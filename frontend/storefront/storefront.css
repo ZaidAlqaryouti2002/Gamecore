@@ -1,12 +1,12 @@
 @font-face {
     font-family: "Space Grotesk";
-    src: url("./assets/display.woff2") format("woff2");
+    src: url("../../backend/public/assets/display.woff2") format("woff2");
     font-weight: 400 700;
     font-display: swap;
 }
 @font-face {
     font-family: Manrope;
-    src: url("./assets/body.woff2") format("woff2");
+    src: url("../../backend/public/assets/body.woff2") format("woff2");
     font-weight: 400 800;
     font-display: swap;
 }
@@ -135,7 +135,7 @@
         padding: 0; color: var(--store-ink); border: 1px solid transparent; border-radius: 50%; background: transparent; font-size: 17px;
     }
     .store-icon-button:hover { background: #c2b9fa20; text-decoration: none; }
-    .store-menu-toggle { background: #251d38; border-color: #413451; font-size: 23px; }
+    .store-menu-toggle { background: #251d38; border-color: #413451; font-size: 23px; margin-inline-end: -6px; }
     .store-menu-toggle:hover { background: #302647; }
     .store-cart-link { position: relative; }
     .store-header-actions strong {

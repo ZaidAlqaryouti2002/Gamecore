@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { adminRequest } from '../adminRequest.js';
+import mark from '../../backend/public/assets/gc-ligature.svg';
 
 const groups = [
     ['Main menu', [['Dashboard', 'grid'], ['Categories', 'tag'], ['Products', 'box-seam']]],
@@ -36,7 +37,7 @@ export default function AdminLayout({ title, description, tools, activePage = ti
         <a className="admin-skip-link" href="#admin-content">Skip to content</a>
         <aside className="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar" data-react-open={open}>
             <div className="admin-brand">
-                <a href="/dashboard"><span className="admin-brand-icon"><i className="bi bi-controller" aria-hidden="true" /></span><span>Game<span className="admin-brand-accent">Core</span></span></a>
+                <a href="/dashboard"><img src={mark} alt="" width="44" height="28" /><span>Game<span className="admin-brand-accent">Core</span></span></a>
                 <button type="button" className="admin-nav-close" aria-label="Close navigation" onClick={() => setOpen(false)}><i className="bi bi-x-lg" /></button>
             </div>
             <nav className="admin-nav" aria-label="Admin navigation">

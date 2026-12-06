@@ -1,3 +1,17 @@
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("../assets/display.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Manrope;
+    src: url("../assets/body.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+}
+
 :root {
   --orange: #ff6b00;
   --action: #bd4700;
@@ -198,7 +212,8 @@ button { cursor: pointer; }
 
 
 .auth-theme-admin {
-  --orange: #ffffff;
+  font-family: Manrope, Arial, sans-serif;
+  --orange: #c4c9ff;
   --action: #c4c9ff;
   --text: #f5f2fc;
   --muted: #c2bad4;
@@ -213,6 +228,7 @@ button { cursor: pointer; }
     radial-gradient(circle at 1px 1px, rgb(196 201 255 / 9%) 1px, transparent 1.5px) 0 0 / 28px 28px,
     #100d1c;
 }
+.auth-theme-admin .auth-heading h1 { font-family: "Space Grotesk", Arial, sans-serif; }
 .auth-theme-admin a:hover { color: var(--text); }
 .auth-theme-admin :is(.skip-link, .auth-panel, .form-field input) { background: var(--auth-admin-surface); border-color: var(--auth-admin-border); }
 .auth-theme-admin .form-field input:is(:hover, :focus) { border-color: var(--action); }
@@ -229,6 +245,6 @@ button { cursor: pointer; }
   box-shadow: 0 10px 32px rgb(6 4 12 / 22%);
 }
 .auth-theme-admin .password-toggle:hover { background: #251d38; }
-.auth-theme-admin .auth-submit { color: #171126; }
+.auth-theme-admin .auth-submit { color: #282829; }
 .auth-theme-admin .auth-submit:hover { background-color: #e9e7f2; }
 .auth-theme-admin .auth-message { background: #402333; color: #ffabab; }

@@ -1,3 +1,10 @@
+@font-face {
+    font-family: Manrope;
+    src: url("../assets/body.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+}
+
 :root {
     --sidebar-width: 240px;
     --topbar-height: 72px;
@@ -12,7 +19,8 @@
     --gamecore-tint: #251d38;
     --gamecore-tint-hover: #302647;
     --gamecore-blue: #243882;
-    --gamecore-on-primary: #171126;
+    --gamecore-primary: #c4c9ff;
+    --gamecore-on-primary: #282829;
     --gamecore-primary-hover: #e9e7f2;
     --gamecore-danger-text: #ffabab;
 }
@@ -25,8 +33,10 @@ body {
     margin: 0;
     background: var(--gamecore-page);
     color: var(--gamecore-dark);
-    font: 400 14px/1.5 "Barlow", Arial, sans-serif;
+    font: 400 14px/1.5 Manrope, Arial, sans-serif;
 }
+
+.admin-main :is(h1, h2, h3, h4, h5, h6) { font-family: "Space Grotesk", Arial, sans-serif; }
 
 a { color: inherit; }
 button { font: inherit; }
@@ -89,27 +99,28 @@ button { font: inherit; }
     border-bottom: 1px solid var(--gamecore-border);
 }
 
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("../assets/display.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
 .admin-brand a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 26px;
-    font-weight: 800;
-    line-height: 1;
+    gap: 1px;
+    font: 700 26px/1 "Space Grotesk", Arial, sans-serif;
+    letter-spacing: -.055em;
+    white-space: nowrap;
     text-decoration: none;
 }
 
-.admin-brand-icon {
-    display: grid;
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--gamecore-blue);
-    color: var(--gamecore-dark);
-    font-size: 21px;
+@media (max-width: 620px) {
+    .admin-brand a { font-size: 22px; }
+    .admin-brand img { width: 36px; height: auto; }
 }
+
 .admin-brand-accent { color: var(--gamecore-accent); }
 
 .admin-nav { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; }
@@ -232,7 +243,7 @@ button { font: inherit; }
 .admin-login button {
     margin-top: 8px;
     border-color: transparent;
-    background: var(--gamecore-orange);
+    background: var(--gamecore-primary);
     color: var(--gamecore-on-primary);
     font-weight: 700;
     cursor: pointer;

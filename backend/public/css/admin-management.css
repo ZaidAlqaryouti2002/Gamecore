@@ -30,7 +30,7 @@
 .management-card button { cursor: pointer; }
 .management-card button:hover { background: var(--gamecore-tint); }
 .management-card button:disabled { opacity: .55; cursor: default; }
-.management-card .management-primary { border-color: transparent; background: var(--gamecore-orange); font-weight: 700; }
+.management-card .management-primary { border-color: transparent; background: var(--gamecore-primary); font-weight: 700; }
 [data-status] { margin: 8px 0; color: var(--gamecore-muted); }
 [data-status]:empty { display: none; }
 .management-table-wrap { overflow-x: auto; margin-top: 12px; border-radius: 8px; }
