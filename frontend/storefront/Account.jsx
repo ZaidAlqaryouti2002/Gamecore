@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import banner from './assets/auth-gaming.png';
-import { Breadcrumb, Button, EmptyState, Icon } from './StoreControls.jsx';
+import { Button, EmptyState, Icon } from './StoreControls.jsx';
 import { SignOut } from './StoreLayout.jsx';
 import { submitAccountForm } from './useCustomerSession.js';
 import { shop } from './storefrontData.js';
@@ -66,9 +65,6 @@ export function AccountForm({ register, session }) {
     }
 
     return <section className="store-panel store-auth">
-        <div className="store-auth-art" style={{ backgroundImage: `linear-gradient(0deg, #17191bcc, transparent 75%), url("${banner}")` }}>
-            <h2>Make it your setup.</h2><p>Consoles, games, and accessories.</p>
-        </div>
         <div className="store-auth-content">
             <h1>{title}</h1>
             <p>{register ? 'Sign up to create your GameCore account.' : 'Sign in to your GameCore account.'}</p>
@@ -95,7 +91,7 @@ export function AccountForm({ register, session }) {
 
 export function CustomerProfile({ session, cart }) {
     return <>
-        <Breadcrumb>My Profile</Breadcrumb><h1>My Profile</h1><p>Manage your account details.</p>
+        <h1>My Profile</h1><p>Manage your account details.</p>
         {session === 'loading' && <p role="status">Checking your session…</p>}
         {session === 'unavailable' && <EmptyState title="Account unavailable">Your session could not be verified. Try refreshing the page.</EmptyState>}
         {session === 'guest' && <EmptyState title="Sign in to view your account" action={<Button href={shop('login')}>Sign In</Button>} />}

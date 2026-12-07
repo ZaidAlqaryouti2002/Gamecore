@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
 import { productOptions } from './storefrontData.js';
 
-function FilterFields({ products, fields, selections, change, reset, invalid, currency, children }) {
+function FilterFields({ products, fields, selections, change, invalid, currency, children }) {
     function toggle(key, value) {
         const current = selections[key] ?? [];
         change(key, current.includes(value) ? current.filter(option => option !== value) : [...current, value]);
@@ -16,7 +16,7 @@ function FilterFields({ products, fields, selections, change, reset, invalid, cu
     </fieldset>;
 
     return <>
-        <div className="store-filter-title"><h2>Filters</h2><button type="button" onClick={reset}>Reset all</button>{children}</div>
+        <div className="store-filter-title"><h2>Filters</h2>{children}</div>
         {fields.map(([key, label]) => {
             const counts = new Map();
             products.forEach(product => new Set(productOptions(product, key)).forEach(value => counts.set(value, (counts.get(value) ?? 0) + 1)));
@@ -36,7 +36,7 @@ function FilterFields({ products, fields, selections, change, reset, invalid, cu
                     type="number" min="0" step="0.01" placeholder={label + ' (' + currency + ')'} value={selections[key]}
                     onChange={event => change(key, event.target.value)} aria-invalid={invalid || undefined} />)}
             </div>
-            {invalid && <p className="store-error" role="alert">Minimum price must be less than or equal to maximum price.</p>}
+            {invalid && <p className="store-error" role="alert">Enter a non-negative minimum price that is no greater than the maximum price.</p>}
         </fieldset>
         {choices('Availability', 'availability', [
             ['in', 'In stock', products.filter(product => Number(product.stock) > 0).length],
@@ -45,7 +45,14 @@ function FilterFields({ products, fields, selections, change, reset, invalid, cu
     </>;
 }
 
-export default function CatalogFilters({ open, setOpen, ...fields }) {
+function FilterActions({ apply, reset, invalid }) {
+    return <div className="store-filter-actions">
+        <Button disabled={invalid} onClick={apply}>Apply Filters</Button>
+        <Button className="store-reset-filters" variant="outline" onClick={reset}>Reset</Button>
+    </div>;
+}
+
+export default function CatalogFilters({ open, setOpen, apply, reset, ...fields }) {
     const dialog = useRef(null);
     useEffect(() => {
         if (open && !dialog.current.open) dialog.current.showModal();
@@ -60,13 +67,13 @@ export default function CatalogFilters({ open, setOpen, ...fields }) {
     }, [setOpen]);
 
     return <>
-        <aside className="store-panel store-filter-sidebar" aria-label="Catalog filters"><FilterFields {...fields} /></aside>
+        <aside className="store-panel store-filter-sidebar" aria-label="Catalog filters"><FilterFields {...fields} /><FilterActions apply={apply} reset={reset} invalid={fields.invalid} /></aside>
         <dialog className="store-filter-drawer" aria-label="Catalog filters" ref={dialog}
             onClose={() => setOpen(false)}
             onClick={event => { if (event.target === dialog.current) setOpen(false); }}>
             <section>
                 <FilterFields {...fields}><button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><Icon name="x-lg" /></button></FilterFields>
-                <Button disabled={fields.invalid} onClick={() => setOpen(false)}>View results</Button>
+                <FilterActions apply={apply} reset={reset} invalid={fields.invalid} />
             </section>
         </dialog>
     </>;

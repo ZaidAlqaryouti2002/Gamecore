@@ -24,7 +24,8 @@ export default function ProductCard({ product, cart }) {
             <Button disabled={quantity === 0 && stock <= 0}
                 aria-label={(quantity ? 'Remove from cart: ' : 'Add to cart: ') + product.name}
                 onClick={() => quantity ? cart.updateQuantity(product.id, 0, stock) : cart.add(product)}>
-                <Icon name={quantity ? 'bag-check' : 'bag'} />
+                <Icon name={quantity ? 'bag-check' : 'plus-lg'} />
+                {quantity ? 'In cart' : 'Add to cart'}
             </Button>
         </div>
     </article>;

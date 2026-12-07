@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Models\Auction;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\User;
@@ -38,4 +39,27 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
             'products' => Product::query()->orderBy('name')->get(['id', 'name']),
         ]);
     });
+});
+
+Route::get('auctions', function () {
+    $now = now();
+
+    return response()->json(['data' => Auction::query()
+        ->where('status', 'open')
+        ->where('starts_at', '<=', $now)
+        ->where('ends_at', '>', $now)
+        ->whereHas('product', fn ($query) => $query->where('is_active', true))
+        ->with(['product.images' => fn ($query) => $query->where('is_primary', true)])
+        ->withMax('bids', 'amount')
+        ->orderBy('ends_at')
+        ->get()
+        ->map(fn (Auction $auction) => [
+            'id' => $auction->id,
+            'name' => $auction->product->name,
+            'condition' => $auction->product->condition,
+            'image' => ($image = $auction->product->images->first()) ? asset($image->image_path) : null,
+            'starting_price' => $auction->starting_price,
+            'highest_bid' => $auction->bids_max_amount,
+            'ends_at' => \Illuminate\Support\Carbon::parse($auction->ends_at)->toIso8601String(),
+        ])]);
 });

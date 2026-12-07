@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { money, discount, shop } from './storefrontData.js';
+import { money, discount } from './storefrontData.js';
 
 export function Icon({ name }) {
     return <i className={'bi bi-' + name} aria-hidden="true" />;
@@ -10,10 +10,6 @@ export function Button({ href, children, variant = 'primary', className = '', ..
     return href
         ? <a href={href} className={classes} {...props}>{children}</a>
         : <button type="button" className={classes} {...props}>{children}</button>;
-}
-
-export function Breadcrumb({ children }) {
-    return <nav className="store-crumb" aria-label="Breadcrumb"><a href={shop()}>Home</a><span aria-hidden="true">/</span>{children}</nav>;
 }
 
 export function EmptyState({ title, children, icon, action }) {

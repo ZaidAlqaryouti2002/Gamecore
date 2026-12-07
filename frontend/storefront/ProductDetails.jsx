@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Breadcrumb, Button, CatalogStatus, EmptyState, Price, ProductImage, Quantity } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, Price, ProductImage, Quantity } from './StoreControls.jsx';
 import { shop, productOptions } from './storefrontData.js';
 
 function Product({ product, cart }) {
@@ -15,7 +15,6 @@ function Product({ product, cart }) {
     ].filter(([, value]) => value);
 
     return <>
-        <Breadcrumb><a href={shop(product.category)}>{category}</a><span aria-hidden="true">/</span>{product.name}</Breadcrumb>
         <div className="store-detail">
             <div className="store-panel store-detail-image"><ProductImage product={product} /></div>
             <div className="store-detail-main">

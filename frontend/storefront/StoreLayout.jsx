@@ -4,7 +4,7 @@ import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
 
-const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['About', 'about']];
+const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['Auctions', 'auctions', 'clock'], ['About', 'about']];
 
 function Brand() {
     return <a className="store-brand" href={shop()} aria-label="GameCore home">
@@ -15,6 +15,49 @@ function Brand() {
 function NavigationLinks({ page }) {
     return navigation.map(([label, path, icon]) => <a key={path} href={shop(path)}
         aria-current={page === path ? 'page' : undefined}>{icon && <Icon name={icon} />}{label}</a>);
+}
+
+const categoryMenus = {
+    consoles: [['PlayStation', 'platform', 'PlayStation', 'playstation'], ['Xbox', 'platform', 'Xbox', 'xbox'], ['Nintendo', 'platform', 'Nintendo', 'nintendo-switch']],
+    games: [['PlayStation games', 'platform', 'PlayStation', 'playstation'], ['Xbox games', 'platform', 'Xbox', 'xbox'], ['PC games', 'platform', 'PC', 'pc-display']],
+    accessories: [['Headsets', 'q', 'headset', 'headphones'], ['Controllers', 'q', 'controller', 'controller'], ['Keyboards', 'q', 'keyboard', 'keyboard']],
+};
+
+function DesktopNavigation({ page }) {
+    const [expanded, setExpanded] = useState(null);
+
+    return <nav className="store-container store-nav" aria-label="Main navigation"
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(null); }}>
+        {navigation.map(([label, path, icon]) => {
+            const entries = categoryMenus[path];
+            const open = expanded === path;
+            return <div className="store-nav-item" key={path}
+                onPointerEnter={event => { if (event.pointerType === 'mouse') setExpanded(entries ? path : null); }}
+                onPointerLeave={event => { if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) setExpanded(null); }}
+                onKeyDown={event => {
+                    if (event.key === 'Escape' && open) {
+                        event.currentTarget.querySelector('button').focus();
+                        setExpanded(null);
+                    }
+                }}>
+                <a className="store-nav-link" href={shop(path)} aria-current={page === path ? 'page' : undefined}>
+                    {icon && <Icon name={icon} />}{label}
+                </a>
+                {entries && <>
+                    <button type="button" className="store-nav-toggle" aria-label={'Browse ' + label}
+                        aria-expanded={open} aria-controls={'store-nav-' + path}
+                        onClick={() => setExpanded(open ? null : path)}><Icon name={open ? 'chevron-up' : 'chevron-down'} /></button>
+                    <div className="store-nav-panel" id={'store-nav-' + path} hidden={!open}>
+                        <ul>{entries.map(([name, key, value, entryIcon]) => <li key={name}>
+                            <a href={shop(path) + '?' + new URLSearchParams({ [key]: value })}>
+                                <Icon name={entryIcon} />{name}<Icon name="arrow-right" />
+                            </a>
+                        </li>)}</ul>
+                    </div>
+                </>}
+            </div>;
+        })}
+    </nav>;
 }
 
 function Header({ page, count, session }) {
@@ -42,7 +85,7 @@ function Header({ page, count, session }) {
                 </a>
             </div>
         </div>
-        <nav className="store-container store-nav" aria-label="Main navigation"><NavigationLinks page={page} /></nav>
+        <DesktopNavigation page={page} />
         <dialog id="store-menu" className="store-menu" ref={menu} aria-labelledby="store-menu-title"
             onClose={() => trigger.current.focus()}
             onClick={event => { if (event.target === event.currentTarget) menu.current.close(); }}>
@@ -64,13 +107,24 @@ function Header({ page, count, session }) {
 }
 
 function Footer() {
-    const links = [['Shop', 'catalog'], ['About', 'about'], ['Support', 'support'], ['My Account', 'profile']];
+    const groups = [
+        ['Shop', [...categoryLinks, ['Deals', 'deals'], ['Auctions', 'auctions']]],
+        ['GameCore', [['About Us', 'about'], ['Support', 'support'], ['My Account', 'profile'], ['My Cart', 'cart']]],
+    ];
+
     return <footer className="store-footer">
-        <div className="store-container store-footer-inner">
-            <Brand />
-            <nav aria-label="Store links">
-                {links.map(([label, path]) => <a key={path} href={shop(path)}>{label}</a>)}
-            </nav>
+        <div className="store-container">
+            <div className="store-footer-inner">
+                <div className="store-footer-brand">
+                    <Brand />
+                    <p>Consoles, games, and accessories for your setup.</p>
+                </div>
+                {groups.map(([title, links]) => <nav key={title} aria-label={title + ' footer links'}>
+                    <h2>{title}</h2>
+                    {links.map(([label, path]) => <a key={path} href={shop(path)}>{label}</a>)}
+                </nav>)}
+            </div>
+            <p className="store-footer-legal">© {new Date().getFullYear()} GameCore. All rights reserved.</p>
         </div>
     </footer>;
 }
@@ -95,10 +149,12 @@ export function SignOut() {
 }
 
 export default function StoreLayout({ page, count, session, children }) {
-    return <div className="gamecore-store">
+    const isAuth = page === "login" || page === "register";
+
+    return <div className={isAuth ? "gamecore-store store-auth-page" : "gamecore-store"}>
         <a className="store-skip" href="#store-main">Skip to main content</a>
         <Header page={page} count={count} session={session} />
-        <main id="store-main" className="store-container store-main" tabIndex={-1}>{children}</main>
-        <Footer />
+        <main id="store-main" className={isAuth ? "store-container store-main store-auth-main" : "store-container store-main"} tabIndex={-1}>{children}</main>
+        {!isAuth && <Footer />}
     </div>;
 }

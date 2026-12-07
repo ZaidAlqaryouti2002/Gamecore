@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import StoreLayout from './StoreLayout.jsx';
 import Home from './Home.jsx';
+import Auctions from './Auctions.jsx';
 import Catalog from './Catalog.jsx';
 import ProductDetails from './ProductDetails.jsx';
 import ShoppingCart from './ShoppingCart.jsx';
@@ -14,7 +15,7 @@ import { useCustomerSession } from './useCustomerSession.js';
 import './storefront.css';
 
 const catalogPages = ['catalog', 'consoles', 'games', 'accessories', 'deals'];
-const titles = { '': 'Shop', catalog: 'Products', consoles: 'Consoles', games: 'Games', accessories: 'Accessories', deals: 'Deals',
+const titles = { '': 'Shop', catalog: 'Products', consoles: 'Consoles', games: 'Games', accessories: 'Accessories', deals: 'Deals', auctions: 'Auctions',
     product: 'Product Details', cart: 'Shopping Cart', login: 'Sign In', register: 'Sign Up', profile: 'My Profile', about: 'About', support: 'Support' };
 
 export default function Storefront() {
@@ -30,6 +31,7 @@ export default function Storefront() {
     if (catalogPages.includes(page)) content = <Catalog page={page} catalog={catalog} cart={cart} />;
     else switch (page) {
         case '': content = <Home catalog={catalog} />; break;
+        case 'auctions': content = <Auctions />; break;
         case 'product': content = <ProductDetails id={id} catalog={catalog} cart={cart} />; break;
         case 'cart': content = <ShoppingCart catalog={catalog} cart={cart} />; break;
         case 'login': content = <AccountForm session={session} />; break;

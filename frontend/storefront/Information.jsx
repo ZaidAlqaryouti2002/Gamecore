@@ -1,6 +1,6 @@
 import React from 'react';
 import hero from './assets/home-hero.png';
-import { Breadcrumb, Button, Icon } from './StoreControls.jsx';
+import { Button, Icon } from './StoreControls.jsx';
 import { CategoryLinks } from './Home.jsx';
 import { shop } from './storefrontData.js';
 
@@ -31,7 +31,6 @@ export function Support() {
         ['faq', 'question-circle', 'FAQs', 'Find answers about browsing and managing your cart.'],
     ];
     return <>
-        <Breadcrumb>Support</Breadcrumb>
         <section className="store-hero store-hero--category"><div className="store-hero-copy"><h1>Support</h1><p>Find help with GameCore.</p></div></section>
         <div className="store-support-grid">
             {sections.map(([id, icon, title, text]) => <section key={id} id={id} className="store-panel">

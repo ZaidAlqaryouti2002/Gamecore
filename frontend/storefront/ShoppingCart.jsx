@@ -1,5 +1,5 @@
 import React from 'react';
-import { Breadcrumb, Button, CatalogStatus, EmptyState, ProductImage, Quantity } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, ProductImage, Quantity } from './StoreControls.jsx';
 import { money, shop } from './storefrontData.js';
 
 export default function ShoppingCart({ catalog, cart }) {
@@ -12,7 +12,6 @@ export default function ShoppingCart({ catalog, cart }) {
         total + Math.min(quantity, Number(product.stock)) * Number(product.price), 0);
 
     return <div className="store-cart-page">
-        <Breadcrumb>Shopping Cart</Breadcrumb>
         <h1>Shopping Cart</h1>
         {!cart.count ? <EmptyState title="Your cart is empty" icon="bag" action={<Button href={shop('catalog')}>Continue Shopping</Button>}>
             Browse the store to find something for your setup.

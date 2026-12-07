@@ -221,29 +221,14 @@ button { cursor: pointer; }
   --auth-admin-surface: #1c172d;
   --auth-admin-border: #3b3452;
   color-scheme: dark;
-  background:
-    radial-gradient(ellipse at 50% 46%, #1c172d 0%, transparent 55%),
-    radial-gradient(ellipse at 12% 22%, rgb(36 56 130 / 38%), transparent 39%),
-    radial-gradient(ellipse at 89% 82%, rgb(89 56 127 / 26%), transparent 42%),
-    radial-gradient(circle at 1px 1px, rgb(196 201 255 / 9%) 1px, transparent 1.5px) 0 0 / 28px 28px,
-    #100d1c;
+  background: radial-gradient(ellipse 920px 650px at 57% 5%, #2a1940, transparent 100%), #100d1c;
 }
 .auth-theme-admin .auth-heading h1 { font-family: "Space Grotesk", Arial, sans-serif; }
 .auth-theme-admin a:hover { color: var(--text); }
 .auth-theme-admin :is(.skip-link, .auth-panel, .form-field input) { background: var(--auth-admin-surface); border-color: var(--auth-admin-border); }
 .auth-theme-admin .form-field input:is(:hover, :focus) { border-color: var(--action); }
 .auth-theme-admin .auth-panel { box-shadow: 0 12px 40px rgb(6 4 12 / 40%); }
-.auth-theme-admin .auth-backdrop::before,
-.auth-theme-admin .auth-backdrop::after {
-  border-color: rgb(196 201 255 / 11%);
-  box-shadow: 0 0 0 34px rgb(196 201 255 / 4%), 0 0 0 70px rgb(196 201 255 / 3%);
-}
-.auth-theme-admin .auth-backdrop span {
-  border-color: rgb(196 201 255 / 18%);
-  background: rgb(36 56 130 / 25%);
-  color: rgb(196 201 255 / 65%);
-  box-shadow: 0 10px 32px rgb(6 4 12 / 22%);
-}
+.auth-theme-admin .auth-backdrop { display: none; }
 .auth-theme-admin .password-toggle:hover { background: #251d38; }
 .auth-theme-admin .auth-submit { color: #282829; }
 .auth-theme-admin .auth-submit:hover { background-color: #e9e7f2; }

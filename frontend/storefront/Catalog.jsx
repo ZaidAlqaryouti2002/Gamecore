@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
-import { Breadcrumb, Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
 import { discount, productOptions } from './storefrontData.js';
 import { campaignArt } from './Campaign.jsx';
 
@@ -25,9 +25,11 @@ export default function Catalog({ page, catalog, cart }) {
     const { title, description, fields, image } = options[page];
     const params = new URLSearchParams(window.location.search);
     const query = params.get('q')?.trim() ?? '';
+    const [localSearch, setLocalSearch] = useState('');
     const platform = params.get('platform');
     const platformPattern = Object.hasOwn(platforms, platform) ? platforms[platform] : null;
     const [filters, setFilters] = useState(() => ({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) }));
+    const [draft, setDraft] = useState(filters);
     const [sort, setSort] = useState('featured');
     const [open, setOpen] = useState(false);
     const [resultPage, setResultPage] = useState(1);
@@ -40,9 +42,11 @@ export default function Catalog({ page, catalog, cart }) {
     });
     const min = Number(filters.min);
     const max = filters.max === '' ? Infinity : Number(filters.max);
-    const invalid = min > max;
+    const invalid = Number(draft.min) < 0 || (draft.max !== '' && Number(draft.min) > Number(draft.max));
     const results = products.filter(product =>
-        (invalid || (Number(product.price) >= min && Number(product.price) <= max)) &&
+        [product.name, product.brand, product.category].some(value =>
+            String(value ?? '').toLowerCase().includes(localSearch.trim().toLowerCase())) &&
+        (Number(product.price) >= min && Number(product.price) <= max) &&
         discount(product) >= Number(filters.discount ?? 0) &&
         fields.every(([key]) => !filters[key]?.length || productOptions(product, key).some(value => filters[key].includes(value))) &&
         (!filters.availability?.length || filters.availability.includes(Number(product.stock) > 0 ? 'in' : 'out'))
@@ -52,29 +56,35 @@ export default function Catalog({ page, catalog, cart }) {
     const resultTitle = query ? `Results for “${query}”` : platformPattern ? platform + ' products' : page === 'catalog' ? 'All products' : 'All ' + title;
 
     function change(key, value) {
-        setFilters(previous => ({ ...previous, [key]: value }));
-        setResultPage(1);
+        setDraft(previous => ({ ...previous, [key]: value }));
     }
     function reset() {
-        setFilters({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) });
+        setDraft({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) });
+    }
+    function apply() {
+        if (invalid) return;
+        setFilters(draft);
+        setOpen(false);
         setResultPage(1);
     }
 
     return <>
-        <Breadcrumb>{title}</Breadcrumb>
         <section className="store-hero store-hero--category">
             {image && <img className="store-hero-image" src={image} alt="" />}
             <div className="store-hero-copy"><h1>{title}</h1><p>{description}</p></div>
         </section>
         <CatalogStatus catalog={catalog}>
             <div className="store-catalog-layout">
-                <CatalogFilters {...{ products, fields, selections: filters, change, reset, invalid, open, setOpen }} currency="$" />
+                <CatalogFilters {...{ products, fields, selections: draft, change, reset, apply, invalid, open, setOpen }} currency="$" />
                 <section aria-labelledby="store-catalog-heading">
                     <div className="store-catalog-toolbar">
                         <div><h2 id="store-catalog-heading">{resultTitle}</h2>
                             <p role="status">{results.length} {results.length === 1 ? 'product' : 'products'}</p></div>
                         <div className="store-catalog-actions">
                             <Button className="store-filter-trigger" variant="outline" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="sliders" /> Filters</Button>
+                            <input className="store-catalog-search" type="search" aria-label="Search this catalog"
+                                placeholder="Search this catalog…" value={localSearch}
+                                onChange={event => { setLocalSearch(event.target.value); setResultPage(1); }} />
                             <select aria-label="Sort products" value={sort} onChange={event => { setSort(event.target.value); setResultPage(1); }}>
                                 <option value="featured">Featured</option>
                                 <option value="price-low">Price: Low to High</option>
