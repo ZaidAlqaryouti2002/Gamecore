@@ -52,6 +52,13 @@ export default function Campaign({ products }) {
         <div className="campaign-controls">
             <button type="button" className="store-icon-button campaign-previous" aria-label="Previous campaign" onClick={() => step(-1)}><Icon name="arrow-left" /></button>
             <button type="button" className="store-icon-button campaign-next" aria-label="Next campaign" onClick={() => step(1)}><Icon name="arrow-right" /></button>
+            <div className="campaign-dots" role="group" aria-label="Choose campaign">
+                {campaigns.map(({ path, label }, index) => (
+                    <button key={path} type="button" aria-label={'Show ' + label}
+                        aria-current={active === index ? 'true' : undefined}
+                        onClick={() => setActive(index)} />
+                ))}
+            </div>
             <span className="store-sr-only" role="status">{campaigns[active].label}, {active + 1} of {campaigns.length}</span>
         </div>
     </section>;

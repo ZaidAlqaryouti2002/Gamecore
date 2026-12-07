@@ -9,7 +9,7 @@
     --glow: var(--store-primary-fill);
     --slide-bg: #281b32;
     position: absolute; inset: 0; display: grid; align-items: center; isolation: isolate;
-    background: var(--slide-bg); opacity: 1; transition: opacity 280ms ease;
+    background: var(--slide-bg); opacity: 1; transition: opacity 400ms ease-in-out;
 }
 .slide-games { --glow: #ffbcdf; --slide-bg: #221837; }
 .slide-accessories { --glow: #b6eee7; --slide-bg: #101f38; }
@@ -26,13 +26,14 @@
 }
 .slide-image {
     width: 100%; height: 100%; object-fit: cover; object-position: 57% 52%;
-    transform: translateX(0) scale(1.02); transition: transform 220ms ease;
+    transform: translateX(0) scale(1.02); transition: transform 400ms ease-out;
 }
 .slide[inert] .slide-image { transform: translateX(10px) scale(1.04); }
 .slide-content { padding: 24px 8px 24px clamp(65px, 6vw, 88px); max-width: 55%; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .campaign { animation: home-enter 360ms ease-out both; }
-    .slide-content { transition: transform 280ms ease-out; }
+    .campaign-dots button::after { transition: width 220ms ease, background-color 220ms ease; }
+    .slide-content { transition: transform 400ms ease-out; }
     .platform-links a { transition: background-color 180ms ease; }
     .category-arrow { transition: transform 180ms ease; }
     .category:is(:hover, :focus-visible) .category-arrow { transform: translateX(3px); }
@@ -63,6 +64,42 @@
     border-color: #ffffff70; color: white;
 }
 .campaign-controls .store-icon-button:hover { background: var(--store-primary); }
+.campaign-dots {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    padding-inline: 8px;
+    border: 1px solid #ffffff26;
+    border-radius: 99px;
+    background: #141024e6;
+}
+.campaign-dots button {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    min-height: 32px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 99px;
+    background: transparent;
+    cursor: pointer;
+}
+.campaign-dots button::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: #ffffff80;
+}
+.campaign-dots button:hover::after { background: #ffffff; }
+.campaign-dots button[aria-current="true"]::after { width: 24px; background: #c4c9ff; }
+@media (max-width: 620px) {
+    .campaign-dots { position: static; translate: none; order: -1; }
+    .campaign-previous { order: -2; }
+}
 .campaign-previous { left: var(--s4); }
 .campaign-next { right: var(--s4); }
 
