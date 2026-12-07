@@ -38,7 +38,7 @@ function Header({ page, count, session }) {
             <div className="store-header-actions">
                 <a className="store-icon-button store-account-link" href={shop(accountPath)} aria-label={accountLabel}><Icon name="person" /></a>
                 <a className="store-icon-button store-cart-link" href={shop('cart')} aria-label={`Shopping cart, ${count} items`}>
-                    <Icon name="bag" />{count > 0 && <strong>{count}</strong>}
+                    <Icon name="bag" />{count > 0 && <strong key={count}>{count}</strong>}
                 </a>
             </div>
         </div>

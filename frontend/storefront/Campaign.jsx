@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import consoles from './assets/campaign-consoles.png';
-import games from './assets/campaign-games.png';
+import games from './assets/campaign-jason-lucia.jpg';
 import accessories from './assets/campaign-accessories.png';
 import { Button, Icon, ProductImage } from './StoreControls.jsx';
 import { shop } from './storefrontData.js';
@@ -9,7 +9,7 @@ export const campaignArt = { consoles, games, accessories };
 
 const campaigns = [
     { path: 'consoles', label: 'Consoles', title: 'Next stop,', accent: 'game on.', description: 'Find your next console across PlayStation, Xbox and Nintendo.', product: 'PlayStation 5 Slim' },
-    { path: 'games', label: 'Games', title: 'One more', accent: 'round.', description: 'Pick up your next game and get back in the action.', product: 'EA Sports FC 27' },
+    { path: 'games', label: 'Games', title: 'Grand Theft', accent: 'Auto VI', description: 'Explore Vice City and the state of Leonida in Grand Theft Auto VI.', product: 'Grand Theft Auto VI' },
     { path: 'accessories', label: 'Accessories', title: 'Lock in', accent: 'your setup.', description: 'Find the headsets, keyboards and gear that make it yours.', product: 'Wireless Gaming Headset' },
 ];
 
@@ -41,10 +41,10 @@ export default function Campaign({ products }) {
                         <p className="slide-label"><span /> {label}</p>
                         <h1>{title}<br /><em>{accent}</em></h1>
                         <p className="slide-description">{description}</p>
-                        <Button href={shop(path)}>Shop {path} <Icon name="arrow-up-right" /></Button>
+                        <Button href={shop(path)}>Shop {path} <Icon name="arrow-right" /></Button>
                     </div>
                     {featured && <a className="campaign-product" href={shop('product/' + encodeURIComponent(featured.id))}>
-                        <ProductImage product={featured} /><span>{featured.name}</span><Icon name="arrow-up-right" />
+                        <ProductImage product={featured} /><span>{featured.name}</span><Icon name="arrow-right" />
                     </a>}
                 </article>;
             })}

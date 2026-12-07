@@ -17,7 +17,7 @@ const platforms = [['PlayStation', 'playstation'], ['Xbox', 'xbox'], ['Nintendo'
 
 function SectionHeading({ id, title, href, label }) {
     return <div className="section-heading"><h2 id={id}>{title}</h2>
-        <a className="text-link" href={shop(href)}>{label} <Icon name="arrow-up-right" /></a></div>;
+        <a className="store-button store-button--primary" href={shop(href)}>{label} <Icon name="arrow-right" /></a></div>;
 }
 
 function FeaturedProducts({ products }) {
@@ -26,7 +26,7 @@ function FeaturedProducts({ products }) {
     if (!lead) return <p>No products available right now.</p>;
 
     return <section className="section deals" aria-labelledby="store-featured">
-        <SectionHeading id="store-featured" title={deals.length ? 'Featured deals.' : 'Featured products.'}
+        <SectionHeading id="store-featured" title={deals.length ? 'Featured deals' : 'Featured products.'}
             href={deals.length ? 'deals' : 'catalog'} label={deals.length ? 'View all deals' : 'Shop all'} />
         <div className={rest.length ? 'deals-grid' : undefined}>
             <article className="lead-deal">
@@ -34,7 +34,7 @@ function FeaturedProducts({ products }) {
                 <div className="lead-copy">
                     <small>{lead.brand}</small><h3>{lead.name}</h3><Price product={lead} />
                     <p className="availability">{lead.stock > 0 ? lead.stock + ' in stock' : 'Out of stock'}</p>
-                    <a className="text-link" href={shop('product/' + encodeURIComponent(lead.id))}>View product <Icon name="arrow-up-right" /></a>
+                    <a className="text-link" href={shop('product/' + encodeURIComponent(lead.id))}>View product <Icon name="arrow-right" /></a>
                 </div>
             </article>
             {rest.length > 0 && <ul className="deal-list">
@@ -42,7 +42,7 @@ function FeaturedProducts({ products }) {
                     <a className="product-row" href={shop('product/' + encodeURIComponent(product.id))}>
                         <ProductImage product={product} />
                         <span className="product-name"><small>{product.brand}</small><strong>{product.name}</strong></span>
-                        <Price product={product} /><Icon name="arrow-up-right" />
+                        <Price product={product} /><Icon name="arrow-right" />
                     </a>
                 </li>)}
             </ul>}
@@ -58,18 +58,18 @@ export default function Home({ catalog }) {
             <div className="platform-links">
                 {platforms.map(([platform, icon]) =>
                     <a key={platform} href={shop('catalog?platform=' + encodeURIComponent(platform))}>
-                        <Icon name={icon} />{platform === 'PC' ? 'PC gaming' : platform}<Icon name="arrow-up-right" />
+                        <Icon name={icon} />{platform === 'PC' ? 'PC gaming' : platform}
                     </a>)}
             </div>
         </section>
         <section className="section" aria-labelledby="store-categories">
-            <SectionHeading id="store-categories" title="Shop by category." href="catalog" label="Shop all" />
+            <SectionHeading id="store-categories" title="Shop by category" href="catalog" label="Shop all" />
             <div className="category-grid">
                 {categoryLinks.map(([label, path]) => {
                     const item = path === 'games' && catalog.products.find(product => product.category === path && product.image);
                     return <a key={path} className={'category category-' + path} href={shop(path)}>
                         {item ? <ProductImage product={item} /> : <img src={campaignArt[path]} alt="" loading="lazy" />}
-                        <h3>{label}</h3><span className="category-arrow"><Icon name="arrow-up-right" /></span>
+                        <h3>{label}</h3><span className="category-arrow"><Icon name="arrow-right" /></span>
                     </a>;
                 })}
             </div>
