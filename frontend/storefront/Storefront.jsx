@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import favicon from './assets/gc-favicon.svg';
 import StoreLayout from './StoreLayout.jsx';
 import Home from './Home.jsx';
 import Catalog from './Catalog.jsx';
@@ -26,14 +25,6 @@ export default function Storefront() {
     const session = useCustomerSession();
 
     useEffect(() => { document.title = (Object.hasOwn(titles, page) ? titles[page] : 'Page unavailable') + ' | GameCore'; }, [page]);
-
-    useEffect(() => {
-        const icon = document.createElement('link');
-        icon.rel = 'icon';
-        icon.href = favicon;
-        document.head.append(icon);
-        return () => icon.remove();
-    }, []);
 
     let content;
     if (catalogPages.includes(page)) content = <Catalog page={page} catalog={catalog} cart={cart} />;

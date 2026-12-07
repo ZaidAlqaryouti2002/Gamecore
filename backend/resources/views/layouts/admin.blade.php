@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') | GameCore Admin</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('gamecore-favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/gc-favicon.svg') }}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&amp;display=swap">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
