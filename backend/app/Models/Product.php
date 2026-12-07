@@ -35,4 +35,19 @@ class Product extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function brandRecord(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class, 'brand_id');
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function auctions(): HasMany
+    {
+        return $this->hasMany(Auction::class);
+    }
 }
