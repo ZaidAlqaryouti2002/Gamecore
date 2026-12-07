@@ -16,7 +16,7 @@ async function read(url, signal) {
     return payload;
 }
 
-function ProductFields({ product, categories }) {
+function ProductFields({ product, categories, brands }) {
     const [highlights, setHighlights] = useState('');
     const [generating, setGenerating] = useState(false);
     const [descriptionError, setDescriptionError] = useState('');
@@ -44,7 +44,7 @@ function ProductFields({ product, categories }) {
                     highlights: highlights.trim() || null,
                     category: form.elements.namedItem('category_id').selectedOptions[0]?.value
                         ? form.elements.namedItem('category_id').selectedOptions[0].text : null,
-                    brand: form.elements.namedItem('brand').value.trim() || null,
+                    brand: brands.find(brand => String(brand.id) === form.elements.namedItem('brand_id').value)?.name ?? null,
                     platform: form.elements.namedItem('platform').value.trim() || null,
                 },
             });
@@ -61,6 +61,14 @@ function ProductFields({ product, categories }) {
         const value = product?.[name] ?? (name === 'stock' ? 0 : '');
         const required = !type?.startsWith('optional');
         let control;
+        if (name === 'brand') {
+            return <label key={name}>{label}
+                <select name="brand_id" defaultValue={product?.brand_id ?? ''}>
+                    <option value="">No brand</option>
+                    {brands.map(brand => <option key={brand.id} value={brand.id}>{brand.name}</option>)}
+                </select>
+            </label>;
+        }
         if (type === 'categories') {
             control = <select name={name} defaultValue={value} required><option value="">Choose category</option>
                 {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
@@ -131,6 +139,7 @@ function ProductList() {
     const [search, setSearch] = useState('');
     const [categoryId, setCategoryId] = useState('');
     const [categories, setCategories] = useState([]);
+    const [brands, setBrands] = useState(null);
     const [optionsError, setOptionsError] = useState('');
     const [page, setPage] = useState(1);
     const [revision, setRevision] = useState(0);
@@ -141,7 +150,13 @@ function ProductList() {
 
     useEffect(() => {
         const controller = new AbortController();
-        read('/api/admin/categories', controller.signal).then(payload => setCategories(payload.data))
+        Promise.all([
+            read('/api/admin/categories', controller.signal),
+            read('/api/admin/brands', controller.signal),
+        ]).then(([categories, brands]) => {
+            setCategories(categories.data);
+            setBrands(brands.data);
+        })
             .catch(failure => { if (failure.name !== 'AbortError') setOptionsError(failure.message); });
         return () => controller.abort();
     }, []);
@@ -174,7 +189,7 @@ function ProductList() {
     columns.push({ key: 'actions', label: 'Actions', render: product => (
         <div className="management-row-actions">
             <button type="button" aria-label="View product" title="View product" onClick={() => window.location.assign('/products/' + product.id)}><i className="bi bi-eye" aria-hidden="true" /></button>
-            <button type="button" aria-label="Edit product" title="Edit product" disabled={!categories.length} onClick={() => setAction({ mode: 'edit', record: product })}><i className="bi bi-pencil" aria-hidden="true" /></button>
+            <button type="button" aria-label="Edit product" title="Edit product" disabled={!categories.length || brands === null} onClick={() => setAction({ mode: 'edit', record: product })}><i className="bi bi-pencil" aria-hidden="true" /></button>
             <button type="button" aria-label="Delete product" title="Delete product" onClick={() => setAction({ mode: 'delete', record: product })}><i className="bi bi-trash3" aria-hidden="true" /></button>
         </div>
     ) });
@@ -191,7 +206,7 @@ function ProductList() {
                     <option value="">All categories</option>
                     {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </select>
-                <button type="button" className="management-primary" data-add disabled={!categories.length} onClick={() => setAction({ mode: 'add' })}>
+                <button type="button" className="management-primary" data-add disabled={!categories.length || brands === null} onClick={() => setAction({ mode: 'add' })}>
                     <i className="bi bi-plus-lg" aria-hidden="true" /> Add product
                 </button>
             </div>
@@ -210,7 +225,7 @@ function ProductList() {
                 setMessage(notice);
                 setRevision(current => current + 1);
             }}>
-                <ProductFields product={action.record} categories={categories} />
+                <ProductFields product={action.record} categories={categories} brands={brands} />
             </ResourceDialog>}
         </section>
     </AdminLayout>;

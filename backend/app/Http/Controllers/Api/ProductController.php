@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\Brand;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,11 +52,12 @@ class ProductController extends AdminResourceController
 
     private function validated(Request $request, Product $product): array
     {
-        return $request->validate([
+        $values = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', 'string', 'max:255', Rule::unique('products')->ignore($product)],
             'description' => ['required', 'string', 'max:10000'],
+            'brand_id' => ['sometimes', 'nullable', 'integer', 'exists:brands,id'],
             'brand' => ['nullable', 'string', 'max:255'],
             'platform' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
@@ -63,5 +65,17 @@ class ProductController extends AdminResourceController
             'stock' => ['required', 'integer', 'between:0,4294967295'],
             'is_active' => ['required', 'boolean'],
         ]);
+
+        if (array_key_exists('brand_id', $values)) {
+            $values['brand'] = $values['brand_id'] === null
+                ? null
+                : Brand::query()->findOrFail($values['brand_id'])->name;
+        } elseif (array_key_exists('brand', $values) && $values['brand'] !== $product->brand) {
+            $values['brand_id'] = $values['brand'] === null
+                ? null
+                : Brand::query()->where('name', $values['brand'])->value('id');
+        }
+
+        return $values;
     }
 }

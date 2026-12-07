@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Models\Brand;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
     Route::patch('profile', \App\Http\Controllers\Admin\ProfileController::class);
     Route::post('logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy']);
     Route::get('dashboard', \App\Http\Controllers\Admin\DashboardController::class);
+    Route::get('brands', fn () => response()->json(['data' => Brand::query()->orderBy('name')->get(['id', 'name'])]));
     Route::apiResource('categories', CategoryController::class);
     Route::post('products/generate-description', \App\Http\Controllers\Api\ProductDescriptionController::class);
     Route::get('products/insights', \App\Http\Controllers\Api\ProductInsightsController::class);
