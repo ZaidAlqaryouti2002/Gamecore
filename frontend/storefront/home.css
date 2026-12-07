@@ -45,7 +45,7 @@
 .slide-label span { width: 22px; height: 2px; background: currentColor; }
 .slide h1 {
     font-size: clamp(51px, 6.1vw, 92px); line-height: .94;
-    letter-spacing: -.075em; margin-block: var(--s3);
+    letter-spacing: -.075em; margin-block: 16px 22px;
 }
 .slide h1 em { font-style: normal; color: var(--glow); }
 .slide-description { max-width: 29ch; color: #f4edf1; margin-bottom: var(--s4); }
@@ -216,7 +216,7 @@ li + li .product-row { border-top: 1px solid var(--store-line); }
     .slide-visual::after { background: linear-gradient(0deg,var(--slide-bg),transparent 55%); }
     .slide-image { object-position: 52% 50%; }
     .slide-content { max-width: none; margin: 0; padding: var(--s4); }
-    .slide h1 { font-size: clamp(40px, 10vw, 60px); line-height: .9; margin-block: var(--s2); }
+    .slide h1 { font-size: clamp(40px, 10vw, 60px); line-height: .9; margin-block: 10px 14px; }
     .slide-description { margin-bottom: var(--s3); }
     .slide-label { font-size: 11px; }
     .campaign-product { top: var(--s2); right: var(--s2); bottom: auto; font-size: 11px; }
