@@ -55,6 +55,7 @@ class CustomerAuthController extends Controller
     {
         if ($request->routeIs('store.auth.*')) {
             Auth::guard('customer')->logout();
+            $request->session()->forget('store.guest_cart');
             $request->session()->regenerate(true);
 
             return response()->json(['message' => 'Signed out.']);
