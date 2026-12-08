@@ -1,10 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
 
-const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['Auctions', 'auctions', 'clock'], ['About', 'about']];
+const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['Auctions', 'auctions', 'clock']];
 
 function Brand() {
     return <a className="store-brand" href={shop()} aria-label="GameCore home">
@@ -50,7 +50,7 @@ function DesktopNavigation({ page }) {
                     <div className="store-nav-panel" id={'store-nav-' + path} hidden={!open}>
                         <ul>{entries.map(([name, key, value, entryIcon]) => <li key={name}>
                             <a href={shop(path) + '?' + new URLSearchParams({ [key]: value })}>
-                                <Icon name={entryIcon} />{name}<Icon name="arrow-right" />
+                                <Icon name={entryIcon} />{name}
                             </a>
                         </li>)}</ul>
                     </div>
@@ -61,17 +61,11 @@ function DesktopNavigation({ page }) {
 }
 
 function Header({ page, count, session }) {
-    const menu = useRef(null);
-    const trigger = useRef(null);
     const accountPath = session === 'signed-in' ? 'profile' : 'login';
     const accountLabel = session === 'signed-in' ? 'My Account' : 'Sign In';
 
     return <header className="store-header">
         <div className="store-container store-header-inner">
-            <button ref={trigger} type="button" className="store-icon-button store-menu-toggle" aria-label="Open navigation"
-                aria-haspopup="dialog" aria-controls="store-menu" onClick={() => menu.current.showModal()}>
-                <Icon name="list" />
-            </button>
             <Brand />
             <form className="store-search" role="search" action={shop('catalog')}>
                 <input type="search" name="q" aria-label="Search products" placeholder="Search products…"
@@ -86,23 +80,9 @@ function Header({ page, count, session }) {
             </div>
         </div>
         <DesktopNavigation page={page} />
-        <dialog id="store-menu" className="store-menu" ref={menu} aria-labelledby="store-menu-title"
-            onClose={() => trigger.current.focus()}
-            onClick={event => { if (event.target === event.currentTarget) menu.current.close(); }}>
-            <div className="store-menu-content">
-                <div className="store-menu-heading">
-                    <h2 id="store-menu-title">Browse GameCore</h2>
-                    <button type="button" className="store-icon-button" aria-label="Close navigation" onClick={() => menu.current.close()}>
-                        <Icon name="x-lg" />
-                    </button>
-                </div>
-                <nav aria-label="Menu navigation">
-                    <NavigationLinks page={page} />
-                    <a href={shop(accountPath)}><Icon name="person" />{accountLabel}</a>
-                    {session !== 'signed-in' && <a href={shop('register')}><Icon name="person-plus" />Sign Up</a>}
-                </nav>
-            </div>
-        </dialog>
+        <nav className="store-container store-mobile-nav" aria-label="Main navigation">
+            <NavigationLinks page={page} />
+        </nav>
     </header>;
 }
 

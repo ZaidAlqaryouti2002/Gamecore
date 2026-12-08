@@ -40,7 +40,7 @@ function OrderDetails({ id }) {
         <section className="management-card" aria-labelledby="record-facts">
             <header className="management-dialog-header">
                 <h2 id="record-facts">Details</h2>
-                <a className="management-back" href="/orders"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Orders</a>
+                <a className="management-back" href="/orders">Back to Orders</a>
             </header>
             {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading order...</p> : (
                 <dl className="management-facts">{facts.map(([label, value]) => <div key={label} className={['Shipping address', 'Notes', 'Order items'].includes(label) ? 'management-fact-wide' : undefined}>

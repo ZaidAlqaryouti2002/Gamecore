@@ -11,14 +11,34 @@ use Illuminate\Validation\ValidationException;
 
 class StoreCartController
 {
+    private const GUEST_CART = 'store.guest_cart';
     public function show(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->items($request->user()->cart)]);
+        $customer = $request->user('customer');
+        $items = $customer?->is_active
+            ? $this->items($customer->cart)
+            : array_values($request->session()->get(self::GUEST_CART, []));
+
+        return response()->json(['data' => $items]);
     }
 
     public function update(Request $request, Product $product): JsonResponse
     {
         $quantity = (int) $request->validate(['quantity' => ['required', 'integer', 'between:0,4294967295']])['quantity'];
+
+        $customer = $request->user('customer');
+        if (! $customer?->is_active) {
+            $items = $request->session()->get(self::GUEST_CART, []);
+            if ($quantity > 0) {
+                $this->checkStock($product, $quantity);
+                $items[$product->id] = ['id' => $product->id, 'quantity' => $quantity];
+            } else {
+                unset($items[$product->id]);
+            }
+            $request->session()->put(self::GUEST_CART, $items);
+
+            return response()->json(['data' => array_values($items)]);
+        }
 
         return DB::transaction(function () use ($request, $product, $quantity) {
             $cart = $this->lockCart($request);
@@ -34,6 +54,39 @@ class StoreCartController
 
             return response()->json(['data' => $this->items($cart)]);
         }, 3);
+    }
+
+    public function claim(Request $request): JsonResponse
+    {
+        $guestItems = $request->session()->get(self::GUEST_CART, []);
+        if ($guestItems === []) {
+            return $this->show($request);
+        }
+
+        $items = DB::transaction(function () use ($request, $guestItems) {
+            $cart = $this->lockCart($request);
+            $products = Product::query()->whereKey(array_keys($guestItems))
+                ->where('is_active', true)->whereHas('category', fn ($query) => $query->where('is_active', true))
+                ->whereDoesntHave('auctions', fn ($query) => $query->where('status', 'open'))
+                ->orderBy('id')->lockForUpdate()->get();
+
+            foreach ($products as $product) {
+                $item = $cart->items()->where('product_id', $product->id)->first();
+                $quantity = min($product->stock, $guestItems[$product->id]['quantity']);
+                if ($quantity > 0 && $quantity > ($item?->quantity ?? 0)) {
+                    ($item ?? $cart->items()->make())->forceFill([
+                        'product_id' => $product->id,
+                        'quantity' => $quantity,
+                    ])->save();
+                }
+            }
+
+            return $this->items($cart);
+        }, 3);
+
+        $request->session()->forget(self::GUEST_CART);
+
+        return response()->json(['data' => $items]);
     }
 
     public function checkout(Request $request): JsonResponse
@@ -95,9 +148,10 @@ class StoreCartController
 
     private function lockCart(Request $request): Cart
     {
-        $request->user()->newQuery()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+        $customer = $request->user('customer');
+        $customer->newQuery()->whereKey($customer->id)->lockForUpdate()->firstOrFail();
 
-        return $request->user()->cart()->firstOrCreate();
+        return $customer->cart()->firstOrCreate();
     }
 
     private function checkStock(Product $product, int $quantity): void

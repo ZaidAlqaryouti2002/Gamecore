@@ -14,6 +14,7 @@ const options = {
 };
 const platforms = { PlayStation: /playstation|ps[345]|sony/i, Xbox: /xbox|microsoft/i, Nintendo: /nintendo|switch/i, PC: /\bpc\b/i };
 const sorts = {
+    newest: (a, b) => Number(b.id) - Number(a.id),
     'price-low': (a, b) => Number(a.price) - Number(b.price),
     'price-high': (a, b) => Number(b.price) - Number(a.price),
     name: (a, b) => a.name.localeCompare(b.name),
@@ -30,7 +31,7 @@ export default function Catalog({ page, catalog, cart }) {
     const platformPattern = Object.hasOwn(platforms, platform) ? platforms[platform] : null;
     const [filters, setFilters] = useState(() => ({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) }));
     const [draft, setDraft] = useState(filters);
-    const [sort, setSort] = useState('featured');
+    const [sort, setSort] = useState(params.get('sort') === 'newest' ? 'newest' : 'featured');
     const [open, setOpen] = useState(false);
     const [resultPage, setResultPage] = useState(1);
 
@@ -87,6 +88,7 @@ export default function Catalog({ page, catalog, cart }) {
                                 onChange={event => { setLocalSearch(event.target.value); setResultPage(1); }} />
                             <select aria-label="Sort products" value={sort} onChange={event => { setSort(event.target.value); setResultPage(1); }}>
                                 <option value="featured">Featured</option>
+                                <option value="newest">Newest additions</option>
                                 <option value="price-low">Price: Low to High</option>
                                 <option value="price-high">Price: High to Low</option>
                                 <option value="name">Name: A to Z</option>

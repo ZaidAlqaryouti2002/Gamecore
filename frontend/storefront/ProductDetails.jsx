@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, CatalogStatus, EmptyState, Price, ProductImage, Quantity } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
 import { shop, productOptions } from './storefrontData.js';
 
 function Product({ product, cart }) {
@@ -30,7 +30,7 @@ function Product({ product, cart }) {
                             if (!await cart.add(product, Math.min(quantity, remaining))) return;
                             setQuantity(1);
                             setMessage('Added to your cart.');
-                        }}>Add to Cart</Button>
+                        }}><Icon name="cart3" /> Add to Cart</Button>
                     </div>
                     <p role="status">{remaining ? message : 'All available units are in your cart.'}</p>
                 </div>}

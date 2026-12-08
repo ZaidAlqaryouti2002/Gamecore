@@ -29,6 +29,8 @@ export function AccountForm({ register, session }) {
     const [error, setError] = useState('');
     const title = register ? 'Create an account' : 'Welcome back';
     const action = register ? 'Sign Up' : 'Sign In';
+    const next = new URLSearchParams(window.location.search).get('next');
+    const destination = next === 'checkout' || next === 'cart' ? next : '';
 
     async function submit(event) {
         event.preventDefault();
@@ -54,7 +56,7 @@ export function AccountForm({ register, session }) {
         setBusy(true);
         try {
             await submitAccountForm(register ? 'register' : 'login', data);
-            window.location.assign(shop());
+            window.location.assign(shop(destination));
         } catch (failure) {
             const errors = failure.fields ?? {};
             setFields(errors);
@@ -69,7 +71,7 @@ export function AccountForm({ register, session }) {
         <div className="store-auth-content">
             <h1>{title}</h1>
             <p>{register ? 'Sign up to create your GameCore account.' : 'Sign in to your GameCore account.'}</p>
-            {session === 'signed-in' ? <Button href={shop('profile')}>Go to My Profile</Button> :
+            {session === 'signed-in' ? <Button href={shop(destination || 'profile')}>{destination ? 'Continue to Checkout' : 'Go to My Profile'}</Button> :
                 <form onSubmit={submit} noValidate>
                     {register && <Field name="name" label="Full Name" placeholder="Enter your full name" autoComplete="name"
                         minLength={2} maxLength={80} required error={fields.name?.[0]} />}
@@ -85,7 +87,7 @@ export function AccountForm({ register, session }) {
                     <Button type="submit" disabled={busy || session === 'loading'}>{busy ? 'Please wait…' : action}</Button>
                 </form>}
             <p className="store-auth-switch">{register ? 'Already have an account? ' : 'New to GameCore? '}
-                <a href={shop(register ? 'login' : 'register')}>{register ? 'Sign In' : 'Sign Up'}</a></p>
+                <a href={shop((register ? 'login' : 'register') + (destination ? '?next=' + destination : ''))}>{register ? 'Sign In' : 'Sign Up'}</a></p>
         </div>
     </section>;
 }
@@ -101,7 +103,7 @@ export function CustomerProfile({ session, cart }) {
                 <span className="store-icon-tile"><Icon name="person" /></span>
                 <h2>My Account</h2>
                 <p>Cart items <strong>{cart.count}</strong></p>
-                <a href={shop('cart')}>View cart <Icon name="arrow-right" /></a>
+                <a href={shop('cart')}>View cart</a>
                 <SignOut />
             </aside>
             <ProfileDetails />

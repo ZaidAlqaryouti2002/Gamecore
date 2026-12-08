@@ -50,7 +50,7 @@ function UserDetails({ id }) {
         <section className="management-card" aria-labelledby="record-facts">
             <header className="management-dialog-header">
                 <h2 id="record-facts">Details</h2>
-                <a className="management-back" href="/users"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Users</a>
+                <a className="management-back" href="/users">Back to Users</a>
             </header>
             {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading user...</p> : (
                 <dl className="management-facts">{facts.map(([label, value]) => <div key={label}>

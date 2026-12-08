@@ -11,7 +11,7 @@ class StoreAccountController
 {
     public function session(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $user = $request->user('customer');
 
         return response()->json([
             'token' => csrf_token(),
@@ -21,7 +21,7 @@ class StoreAccountController
 
     public function update(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $user = $request->user('customer');
         $request->merge(['email' => is_string($request->email) ? strtolower($request->email) : $request->email]);
         $values = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:80'],

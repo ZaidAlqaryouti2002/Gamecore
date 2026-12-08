@@ -4,6 +4,8 @@ import Home from './Home.jsx';
 import Auctions from './Auctions.jsx';
 import Catalog from './Catalog.jsx';
 import ProductDetails from './ProductDetails.jsx';
+import CartConfirmation from './CartConfirmation.jsx';
+import Checkout from './Checkout.jsx';
 import ShoppingCart from './ShoppingCart.jsx';
 import { AccountForm, CustomerProfile } from './Account.jsx';
 import { About, Support } from './Information.jsx';
@@ -16,11 +18,11 @@ import './storefront.css';
 
 const catalogPages = ['catalog', 'consoles', 'games', 'accessories', 'deals'];
 const titles = { '': 'Shop', catalog: 'Products', consoles: 'Consoles', games: 'Games', accessories: 'Accessories', deals: 'Deals', auctions: 'Auctions',
-    product: 'Product Details', cart: 'Shopping Cart', login: 'Sign In', register: 'Sign Up', profile: 'My Profile', about: 'About', support: 'Support' };
+    product: 'Product Details', cart: 'Shopping Cart', checkout: 'Checkout', login: 'Sign In', register: 'Sign Up', profile: 'My Profile', about: 'About', support: 'Support' };
 
 export default function Storefront() {
     const [, , page = '', id = ''] = window.location.pathname.split('/');
-    const needsCatalog = catalogPages.includes(page) || ['', 'product', 'cart'].includes(page);
+    const needsCatalog = catalogPages.includes(page) || ['', 'product', 'cart', 'checkout'].includes(page);
     const catalog = useCatalog(needsCatalog);
     const session = useCustomerSession();
     const cart = useCart(session);
@@ -30,9 +32,10 @@ export default function Storefront() {
     let content;
     if (catalogPages.includes(page)) content = <Catalog page={page} catalog={catalog} cart={cart} />;
     else switch (page) {
-        case '': content = <Home catalog={catalog} />; break;
+        case '': content = <Home catalog={catalog} cart={cart} />; break;
         case 'auctions': content = <Auctions id={id} session={session} />; break;
         case 'product': content = <ProductDetails id={id} catalog={catalog} cart={cart} />; break;
+        case 'checkout': content = <Checkout catalog={catalog} cart={cart} session={session} />; break;
         case 'cart': content = <ShoppingCart catalog={catalog} cart={cart} />; break;
         case 'login': content = <AccountForm session={session} />; break;
         case 'register': content = <AccountForm register session={session} />; break;
@@ -43,7 +46,8 @@ export default function Storefront() {
     }
 
     return <StoreLayout page={page} count={cart.count} session={session}>
-        {cart.error && <p role="alert" className="store-error">{cart.error}</p>}
+        {cart.error && !cart.addedProduct && <p role="alert" className="store-error">{cart.error}</p>}
         {content}
+        <CartConfirmation cart={cart} products={catalog.products} />
     </StoreLayout>;
 }

@@ -32,7 +32,7 @@ class StoreAuctionController
         return response()->json(['data' => $data + [
             'description' => $auction->product->description,
             'winner' => $winner ? 'Bidder #'.$winner->user_id : null,
-            'you_won' => $winner !== null && (int) $request->user()?->id === (int) $winner->user_id,
+            'you_won' => $winner !== null && (int) $request->user('customer')?->id === (int) $winner->user_id,
         ]]);
     }
 

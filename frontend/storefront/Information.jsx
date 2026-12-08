@@ -11,7 +11,7 @@ export function About() {
             <div className="store-hero-copy"><p className="store-eyebrow">This is GameCore</p>
                 <h1>For the love<br />of the game.</h1>
                 <p>The close wins. The unexpected discoveries. The nights that turn into “one more round.”</p>
-                <Button href={shop('catalog')}>Find your next pick <Icon name="arrow-right" /></Button></div>
+                <Button href={shop('catalog')}>Find your next pick</Button></div>
         </section>
         <section className="store-about-story">
             <p className="store-eyebrow">Why GameCore?</p><h2>Different players. Same excitement.</h2>
@@ -20,7 +20,7 @@ export function About() {
         </section>
         <section className="store-home-section"><h2>What’s your next move?</h2><CategoryLinks /></section>
         <section className="store-platforms"><div><h2>See what’s on sale</h2><p>Current deals on games, consoles, and gear.</p></div>
-            <Button href={shop('deals')}>Current deals <Icon name="arrow-right" /></Button></section>
+            <Button href={shop('deals')}>Current deals</Button></section>
     </>;
 }
 

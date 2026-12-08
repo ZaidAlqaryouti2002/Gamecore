@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
-import consoles from './assets/campaign-consoles.png';
+import consoles from './assets/category-consoles.webp';
 import games from './assets/campaign-jason-lucia.jpg';
-import accessories from './assets/campaign-accessories.png';
-import { Button, Icon, ProductImage } from './StoreControls.jsx';
+import accessories from './assets/category-accessories.webp';
+import consoleScene from './assets/campaign-console-scene.webp';
+import accessoriesScene from './assets/campaign-accessories-scene.webp';
+import ps5Slim from './assets/campaign-ps5-slim.webp';
+import hyperx from './assets/campaign-hyperx.webp';
+import { Button, Icon } from './StoreControls.jsx';
 import { shop } from './storefrontData.js';
 
 export const campaignArt = { consoles, games, accessories };
 
+const campaignHeroArt = {
+    consoles: { background: consoleScene, product: ps5Slim },
+    accessories: { background: accessoriesScene, product: hyperx },
+};
+
 const campaigns = [
-    { path: 'consoles', label: 'Consoles', title: 'Next stop,', accent: 'game on.', description: 'Find your next console across PlayStation, Xbox and Nintendo.', product: 'PlayStation 5 Slim' },
+    { path: 'consoles', label: 'Consoles', title: 'Next stop,', accent: 'game on.', description: 'Find your next console across PlayStation, Xbox and Nintendo.', product: 'PlayStation 5 Slim', productLabel: 'PS5 Slim' },
     { path: 'games', label: 'Games', title: 'Grand Theft', accent: 'Auto VI', description: 'Explore Vice City and the state of Leonida in Grand Theft Auto VI.', product: 'Grand Theft Auto VI' },
     { path: 'accessories', label: 'Accessories', title: 'Lock in', accent: 'your setup.', description: 'Find the headsets, keyboards and gear that make it yours.', product: 'Wireless Gaming Headset' },
 ];
@@ -29,23 +38,32 @@ export default function Campaign({ products }) {
 
     return <section className="campaign" aria-label="Shop by campaign" aria-roledescription="carousel" onKeyDown={onKeyDown}>
         <div className="slides">
-            {campaigns.map(({ path, label, title, accent, description, product }, index) => {
+            {campaigns.map(({ path, label, title, accent, description, product, productLabel = product }, index) => {
                 const featured = products.find(item => item.category === path && item.name === product);
+                const productHref = featured && shop('product/' + encodeURIComponent(featured.id));
                 const visible = active === index;
+                const heroArt = campaignHeroArt[path];
                 return <article key={path} className={'slide slide-' + path} aria-roledescription="slide"
                     aria-label={`${index + 1} of ${campaigns.length}: ${label}`} aria-hidden={!visible || undefined} inert={!visible}>
                     <div className="slide-visual">
-                        <img className="slide-image" src={campaignArt[path]} alt="" fetchPriority={index === 0 ? 'high' : undefined} />
+                        <img className="slide-image" src={heroArt?.background ?? campaignArt[path]} alt="" fetchPriority={index === 0 ? 'high' : undefined} />
+                        {productHref ? (
+                            <a className="slide-product-art slide-product-target" href={productHref} aria-label={'View ' + productLabel}>
+                                {heroArt && <img src={heroArt.product} alt="" />}
+                            </a>
+                        ) : heroArt && <img className="slide-product-art" src={heroArt.product} alt="" />}
                     </div>
                     <div className="slide-content">
                         <p className="slide-label"><span /> {label}</p>
                         <h1>{title}<br /><em>{accent}</em></h1>
                         <p className="slide-description">{description}</p>
-                        <Button href={shop(path)}>Shop {path} <Icon name="arrow-right" /></Button>
+                        <Button href={shop(path)}>Shop {path}</Button>
+                        {productHref && <div className="campaign-product-action">
+                            <a className="campaign-product-link" href={productHref}>
+                                View {productLabel}
+                            </a>
+                        </div>}
                     </div>
-                    {featured && <a className="campaign-product" href={shop('product/' + encodeURIComponent(featured.id))}>
-                        <ProductImage product={featured} /><span>{featured.name}</span><Icon name="arrow-right" />
-                    </a>}
                 </article>;
             })}
         </div>

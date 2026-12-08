@@ -42,7 +42,7 @@ export default function Login() {
         <a className="skip-link" href="#account-form">Skip to sign in</a>
         <main className="auth-layout">
             <section className="auth-panel" aria-labelledby="auth-title">
-                <a className="back-to-store" href="http://127.0.0.1:8000/"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to home</a>
+                <a className="back-to-store" href="http://127.0.0.1:8000/">Back to home</a>
                 <header className="auth-heading"><h1 id="auth-title">Welcome Back</h1><p>Sign in to manage GameCore.</p></header>
                 <form id="account-form" onSubmit={signIn}>
                     <div className="form-field">

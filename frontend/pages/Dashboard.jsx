@@ -51,7 +51,7 @@ function Overview({ preview, revenue, orders }) {
 
 function RecentOrders({ rows }) {
     return <DashboardCard id="recent-orders-title" title="Recent Orders" description="Latest orders across all dates"
-        action={<a className="dashboard-tool" href="/orders">View all orders <i className="bi bi-arrow-up-right" aria-hidden="true" /></a>}>
+        action={<a className="dashboard-tool" href="/orders">View all orders</a>}>
         <div className="dashboard-table-wrap" role="region" aria-labelledby="recent-orders-title" tabIndex={0}>
             <table className="dashboard-table dashboard-recent-table">
                 <thead><tr>{['Customer', 'Order ID', 'Product', 'Status', 'Amount'].map(label => <th key={label} scope="col" className={label === 'Amount' ? 'dashboard-number' : undefined}>{label}</th>)}</tr></thead>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { storeRequest } from './storeRequest.js';
-import { shop } from './storefrontData.js';
 
 export function useCart(session) {
+    const [addedProduct, setAddedProduct] = useState(null);
     const [items, setItems] = useState([]);
     const [ready, setReady] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -10,9 +10,13 @@ export function useCart(session) {
     const pending = useRef(false);
 
     useEffect(() => {
-        if (session !== 'signed-in') return;
+        if (session !== 'guest' && session !== 'signed-in') return;
         const controller = new AbortController();
-        storeRequest('cart', { signal: controller.signal })
+        const options = { signal: controller.signal };
+        const request = session === 'signed-in'
+            ? storeRequest('cart/claim', { ...options, method: 'POST' })
+            : storeRequest('cart', options);
+        request
             .then(({ data }) => { setItems(data); setReady(true); })
             .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
         return () => controller.abort();
@@ -21,10 +25,6 @@ export function useCart(session) {
     const quantityFor = id => items.find(item => String(item.id) === String(id))?.quantity ?? 0;
 
     async function change(path, method, data, after) {
-        if (session === 'guest') {
-            window.location.assign(shop('login'));
-            return false;
-        }
         if (!ready || pending.current) return false;
         pending.current = true;
         setBusy(true);
@@ -48,8 +48,15 @@ export function useCart(session) {
 
     return {
         items, quantityFor, updateQuantity, busy, error,
-        loading: session === 'loading' || (session === 'signed-in' && !ready && !error),
-        add: (product, amount = 1) => updateQuantity(product.id, quantityFor(product.id) + amount),
+        loading: session === 'loading' || ((session === 'signed-in' || session === 'guest') && !ready && !error),
+        addedProduct,
+        dismissConfirmation: () => setAddedProduct(null),
+        add: async (product, amount = 1) => {
+            const added = await updateQuantity(product.id, quantityFor(product.id) + amount);
+            if (added) setAddedProduct(product);
+            return added;
+        },
+        needsAccount: session === 'guest',
         checkout: (data, onOrder) => change('checkout', 'POST', data, order => {
             setItems([]);
             onOrder(order);

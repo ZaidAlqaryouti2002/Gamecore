@@ -1,23 +1,8 @@
 import { useEffect, useState } from 'react';
 import { storeRequest } from './storeRequest.js';
 
-const authPath = '/shop-auth/';
-
 export async function submitAccountForm(action, data) {
-    const { token } = await storeRequest('session');
-    const response = await fetch(authPath + action, {
-        method: 'POST',
-        redirect: 'manual',
-        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token },
-        body: data,
-    });
-
-    // The existing Laravel web forms redirect after successful submission.
-    if (response.type === 'opaqueredirect') return;
-    const payload = await response.json().catch(() => ({}));
-    const error = new Error(payload.message || 'Could not complete the request. Please try again.');
-    error.fields = payload.errors ?? {};
-    throw error;
+    return storeRequest(action, { method: 'POST', data: data ? Object.fromEntries(data) : undefined });
 }
 
 export function useCustomerSession() {

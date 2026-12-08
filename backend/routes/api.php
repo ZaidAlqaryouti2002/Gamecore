@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\StoreAuctionController;
 use App\Http\Controllers\Api\StoreCartController;
 use App\Http\Controllers\Api\StoreCatalogController;
 use App\Models\Brand;
+use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -50,13 +51,17 @@ Route::prefix('store')->group(function () {
     Route::get('products', [StoreCatalogController::class, 'index']);
 
     Route::middleware('web')->group(function () {
+        Route::post('login', [CustomerAuthController::class, 'login'])->middleware(['guest:customer', 'throttle:5,1'])->name('store.auth.login');
+        Route::post('register', [CustomerAuthController::class, 'register'])->middleware(['guest:customer', 'throttle:5,1'])->name('store.auth.register');
+        Route::post('logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('store.auth.logout');
+        Route::get('cart', [StoreCartController::class, 'show']);
+        Route::put('cart/{product}', [StoreCartController::class, 'update'])->block();
         Route::get('session', [StoreAccountController::class, 'session']);
         Route::get('auctions/{auction}', [StoreAuctionController::class, 'show']);
 
-        Route::middleware(['auth', RequireStoreCustomer::class])->group(function () {
+        Route::middleware(['auth:customer', RequireStoreCustomer::class])->group(function () {
             Route::patch('profile', [StoreAccountController::class, 'update']);
-            Route::get('cart', [StoreCartController::class, 'show']);
-            Route::put('cart/{product}', [StoreCartController::class, 'update']);
+            Route::post('cart/claim', [StoreCartController::class, 'claim'])->block();
             Route::post('checkout', [StoreCartController::class, 'checkout']);
             Route::get('bids', [StoreAuctionController::class, 'myBids']);
             Route::get('orders', [StoreCartController::class, 'orders']);

@@ -120,7 +120,7 @@ function ProductDetails({ id }) {
         <section className="management-card product-details" aria-labelledby="record-facts">
             <header className="management-dialog-header">
                 <h2 id="record-facts">Details</h2>
-                <a className="dashboard-tool dashboard-insights-button" href="/products"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Products</a>
+                <a className="dashboard-tool dashboard-insights-button" href="/products">Back to Products</a>
             </header>
             {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading product...</p> : (
                 <dl className="management-facts">{facts.map(([label, value]) => <div key={label} className={label === 'Description' ? 'management-fact-wide' : undefined}>
