@@ -5,7 +5,7 @@ import React from 'react';
 import Campaign from './Campaign.jsx';
 import './home.css';
 import { ProductGrid } from './ProductCard.jsx';
-import { CatalogStatus, Icon, Price, ProductImage } from './StoreControls.jsx';
+import { CatalogStatus, Icon } from './StoreControls.jsx';
 import { categoryLinks, discount, shop } from './storefrontData.js';
 
 export function CategoryLinks() {
@@ -26,33 +26,15 @@ function SectionHeading({ id, title, href, label }) {
         <a className="store-button store-button--primary" href={shop(href)}>{label}</a></div>;
 }
 
-function FeaturedProducts({ products }) {
+function FeaturedProducts({ products, cart }) {
     const deals = products.filter(product => discount(product) > 0);
-    const [lead, ...rest] = deals.length ? deals : products;
-    if (!lead) return <p>No products available right now.</p>;
+    const featured = (deals.length ? deals : products).slice(0, 4);
+    if (!featured.length) return null;
 
-    return <section className="section deals" aria-labelledby="store-featured">
-        <SectionHeading id="store-featured" title={deals.length ? 'Featured deals' : 'Featured products.'}
+    return <section className="section" aria-labelledby="store-featured">
+        <SectionHeading id="store-featured" title={deals.length ? 'Featured deals' : 'Featured products'}
             href={deals.length ? 'deals' : 'catalog'} label={deals.length ? 'View all deals' : 'Shop all'} />
-        <div className={rest.length ? 'deals-grid' : undefined}>
-            <article className="lead-deal">
-                <ProductImage product={lead} />
-                <div className="lead-copy">
-                    <small>{lead.brand}</small><h3>{lead.name}</h3><Price product={lead} />
-                    <p className="availability">{lead.stock > 0 ? lead.stock + ' in stock' : 'Out of stock'}</p>
-                    <a className="store-button store-button--primary" href={shop('product/' + encodeURIComponent(lead.id))}>View product</a>
-                </div>
-            </article>
-            {rest.length > 0 && <ul className="deal-list">
-                {rest.slice(0, 3).map(product => <li key={product.id}>
-                    <a className="product-row" href={shop('product/' + encodeURIComponent(product.id))}>
-                        <ProductImage product={product} />
-                        <span className="product-name"><small>{product.brand}</small><strong>{product.name}</strong></span>
-                        <Price product={product} />
-                    </a>
-                </li>)}
-            </ul>}
-        </div>
+        <ProductGrid products={featured} cart={cart} />
     </section>;
 }
 
@@ -94,6 +76,10 @@ export default function Home({ catalog, cart }) {
                     </a>)}
             </div>
         </section>
+        <CatalogStatus catalog={catalog}>
+            <FeaturedProducts products={catalog.products} cart={cart} />
+            <NewArrivals products={catalog.products} cart={cart} />
+        </CatalogStatus>
         <section className="section" aria-labelledby="store-categories">
             <SectionHeading id="store-categories" title="Shop by category" href="catalog" label="Shop all" />
             <div className="category-grid">
@@ -105,10 +91,6 @@ export default function Home({ catalog, cart }) {
                 })}
             </div>
         </section>
-        <CatalogStatus catalog={catalog}>
-            <FeaturedProducts products={catalog.products} />
-            <NewArrivals products={catalog.products} cart={cart} />
-        </CatalogStatus>
         <ExploreGameCore />
     </div>;
 }
