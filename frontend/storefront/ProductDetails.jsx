@@ -26,8 +26,8 @@ function Product({ product, cart }) {
                     <strong>Quantity</strong>
                     <div>
                         <Quantity value={Math.min(quantity, remaining || 1)} max={remaining} onChange={setQuantity} label="quantity" />
-                        <Button disabled={!remaining} onClick={() => {
-                            cart.add(product, Math.min(quantity, remaining));
+                        <Button disabled={!remaining || cart.loading || cart.busy} onClick={async () => {
+                            if (!await cart.add(product, Math.min(quantity, remaining))) return;
                             setQuantity(1);
                             setMessage('Added to your cart.');
                         }}>Add to Cart</Button>

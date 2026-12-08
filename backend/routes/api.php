@@ -5,7 +5,11 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
-use App\Models\Auction;
+use App\Http\Controllers\Api\RequireStoreCustomer;
+use App\Http\Controllers\Api\StoreAccountController;
+use App\Http\Controllers\Api\StoreAuctionController;
+use App\Http\Controllers\Api\StoreCartController;
+use App\Http\Controllers\Api\StoreCatalogController;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\User;
@@ -41,25 +45,22 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
     });
 });
 
-Route::get('auctions', function () {
-    $now = now();
+Route::get('auctions', [StoreAuctionController::class, 'index']);
+Route::prefix('store')->group(function () {
+    Route::get('products', [StoreCatalogController::class, 'index']);
 
-    return response()->json(['data' => Auction::query()
-        ->where('status', 'open')
-        ->where('starts_at', '<=', $now)
-        ->where('ends_at', '>', $now)
-        ->whereHas('product', fn ($query) => $query->where('is_active', true))
-        ->with(['product.images' => fn ($query) => $query->where('is_primary', true)])
-        ->withMax('bids', 'amount')
-        ->orderBy('ends_at')
-        ->get()
-        ->map(fn (Auction $auction) => [
-            'id' => $auction->id,
-            'name' => $auction->product->name,
-            'condition' => $auction->product->condition,
-            'image' => ($image = $auction->product->images->first()) ? asset($image->image_path) : null,
-            'starting_price' => $auction->starting_price,
-            'highest_bid' => $auction->bids_max_amount,
-            'ends_at' => \Illuminate\Support\Carbon::parse($auction->ends_at)->toIso8601String(),
-        ])]);
+    Route::middleware('web')->group(function () {
+        Route::get('session', [StoreAccountController::class, 'session']);
+        Route::get('auctions/{auction}', [StoreAuctionController::class, 'show']);
+
+        Route::middleware(['auth', RequireStoreCustomer::class])->group(function () {
+            Route::patch('profile', [StoreAccountController::class, 'update']);
+            Route::get('cart', [StoreCartController::class, 'show']);
+            Route::put('cart/{product}', [StoreCartController::class, 'update']);
+            Route::post('checkout', [StoreCartController::class, 'checkout']);
+            Route::get('bids', [StoreAuctionController::class, 'myBids']);
+            Route::get('orders', [StoreCartController::class, 'orders']);
+            Route::post('auctions/{auction}/bids', [StoreAuctionController::class, 'bid'])->middleware('throttle:30,1');
+        });
+    });
 });

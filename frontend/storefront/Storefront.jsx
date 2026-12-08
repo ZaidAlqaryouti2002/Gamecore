@@ -22,8 +22,8 @@ export default function Storefront() {
     const [, , page = '', id = ''] = window.location.pathname.split('/');
     const needsCatalog = catalogPages.includes(page) || ['', 'product', 'cart'].includes(page);
     const catalog = useCatalog(needsCatalog);
-    const cart = useCart();
     const session = useCustomerSession();
+    const cart = useCart(session);
 
     useEffect(() => { document.title = (Object.hasOwn(titles, page) ? titles[page] : 'Page unavailable') + ' | GameCore'; }, [page]);
 
@@ -31,7 +31,7 @@ export default function Storefront() {
     if (catalogPages.includes(page)) content = <Catalog page={page} catalog={catalog} cart={cart} />;
     else switch (page) {
         case '': content = <Home catalog={catalog} />; break;
-        case 'auctions': content = <Auctions />; break;
+        case 'auctions': content = <Auctions id={id} session={session} />; break;
         case 'product': content = <ProductDetails id={id} catalog={catalog} cart={cart} />; break;
         case 'cart': content = <ShoppingCart catalog={catalog} cart={cart} />; break;
         case 'login': content = <AccountForm session={session} />; break;
@@ -42,5 +42,8 @@ export default function Storefront() {
         default: content = <EmptyState title="Page unavailable" action={<Button href={shop()}>Back to Home</Button>} />;
     }
 
-    return <StoreLayout page={page} count={cart.count} session={session}>{content}</StoreLayout>;
+    return <StoreLayout page={page} count={cart.count} session={session}>
+        {cart.error && <p role="alert" className="store-error">{cart.error}</p>}
+        {content}
+    </StoreLayout>;
 }

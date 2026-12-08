@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, EmptyState, Icon } from './StoreControls.jsx';
 import { SignOut } from './StoreLayout.jsx';
 import { submitAccountForm } from './useCustomerSession.js';
-import { shop } from './storefrontData.js';
+import { storeRequest } from './storeRequest.js';
+import { money, shop } from './storefrontData.js';
 
 function Field({ name, label, type = 'text', error, hint, ...props }) {
     const [visible, setVisible] = useState(false);
@@ -103,13 +104,65 @@ export function CustomerProfile({ session, cart }) {
                 <a href={shop('cart')}>View cart <Icon name="arrow-right" /></a>
                 <SignOut />
             </aside>
-            <section className="store-panel store-profile-fields">
-                <h2>Personal Information</h2>
-                <p>Profile details and updates are currently unavailable.</p>
-                <Field name="name" label="Full name" disabled />
-                <Field name="email" label="Email address" type="email" disabled />
-                <Button disabled>Save Changes</Button>
-            </section>
+            <ProfileDetails />
         </div>}
     </>;
+}
+
+function ProfileDetails() {
+    const [customer, setCustomer] = useState(null);
+    const [orders, setOrders] = useState([]);
+    const [bids, setBids] = useState([]);
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    useEffect(() => {
+        const controller = new AbortController();
+        const options = { signal: controller.signal };
+        Promise.all([storeRequest('session', options), storeRequest('orders', options), storeRequest('bids', options)])
+            .then(([account, history, bidding]) => {
+                setCustomer(account.customer);
+                setOrders(history.data.data);
+                setBids(bidding.data);
+            })
+            .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
+        return () => controller.abort();
+    }, []);
+
+    async function save(event) {
+        event.preventDefault();
+        setBusy(true);
+        setMessage('');
+        setError('');
+        try {
+            const values = Object.fromEntries(new FormData(event.currentTarget));
+            await storeRequest('profile', { method: 'PATCH', data: values });
+            setMessage('Profile updated.');
+        } catch (failure) {
+            setError(failure.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return <section className="store-panel store-profile-fields">
+        <h2>Personal Information</h2>
+        {error && <p role="alert">{error}</p>}
+        {message && <p role="status">{message}</p>}
+        {customer && <>
+            <form className="store-profile-fields" onSubmit={save}>
+                <Field name="name" label="Full name" defaultValue={customer.name} required maxLength={80} autoComplete="name" />
+                <Field name="email" label="Email address" type="email" defaultValue={customer.email} required maxLength={254} autoComplete="email" />
+                <Button type="submit" disabled={busy}>Save Changes</Button>
+            </form>
+            <h2>Recent Orders</h2>
+            {orders.length ? <ul>{orders.map(order => <li key={order.id}>
+                #{'GC-' + order.id} · {order.status} · {money(order.total)}
+            </li>)}</ul> : <p>No orders yet.</p>}
+            <h2>My Bids</h2>
+            {bids.length ? <ul>{bids.map(bid => <li key={bid.id}>
+                <a href={shop('auctions/' + bid.id)}>{bid.name}</a> · {bid.status} · {money(bid.amount)}
+            </li>)}</ul> : <p>No bids yet.</p>}
+        </>}
+    </section>;
 }

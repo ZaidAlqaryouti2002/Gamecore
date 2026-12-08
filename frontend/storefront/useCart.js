@@ -1,46 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { storeRequest } from './storeRequest.js';
+import { shop } from './storefrontData.js';
 
-const key = 'gamecore_cart';
-
-function readCart() {
-    try {
-        const items = JSON.parse(localStorage.getItem(key));
-        return Array.isArray(items) ? items.filter(item =>
-            item && ['string', 'number'].includes(typeof item.id) &&
-            Number.isSafeInteger(item.quantity) && item.quantity > 0
-        ) : [];
-    } catch {
-        return [];
-    }
-}
-
-export function useCart() {
-    const [items, setItems] = useState(readCart);
+export function useCart(session) {
+    const [items, setItems] = useState([]);
+    const [ready, setReady] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const pending = useRef(false);
 
     useEffect(() => {
-        const sync = event => {
-            if (event.key === key || event.key === null) setItems(readCart());
-        };
-        window.addEventListener('storage', sync);
-        return () => window.removeEventListener('storage', sync);
-    }, []);
+        if (session !== 'signed-in') return;
+        const controller = new AbortController();
+        storeRequest('cart', { signal: controller.signal })
+            .then(({ data }) => { setItems(data); setReady(true); })
+            .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
+        return () => controller.abort();
+    }, [session]);
 
     const quantityFor = id => items.find(item => String(item.id) === String(id))?.quantity ?? 0;
 
-    function updateQuantity(id, quantity, stock) {
-        const nextQuantity = Math.min(Math.max(0, quantity), Math.max(0, Number(stock) || 0));
-        const index = items.findIndex(item => String(item.id) === String(id));
-        const next = [...items];
-        if (index >= 0 && nextQuantity === 0) next.splice(index, 1);
-        else if (index >= 0) next[index] = { id, quantity: nextQuantity };
-        else if (nextQuantity > 0) next.push({ id, quantity: nextQuantity });
-        setItems(next);
-        try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* keep the current cart usable */ }
+    async function change(path, method, data, after) {
+        if (session === 'guest') {
+            window.location.assign(shop('login'));
+            return false;
+        }
+        if (!ready || pending.current) return false;
+        pending.current = true;
+        setBusy(true);
+        setError('');
+        try {
+            const response = await storeRequest(path, { method, data });
+            after(response.data);
+            return true;
+        } catch (failure) {
+            setError(failure.message);
+            return false;
+        } finally {
+            pending.current = false;
+            setBusy(false);
+        }
+    }
+
+    function updateQuantity(id, quantity) {
+        return change('cart/' + encodeURIComponent(id), 'PUT', { quantity }, setItems);
     }
 
     return {
-        items, quantityFor, updateQuantity,
-        add: (product, amount = 1) => updateQuantity(product.id, quantityFor(product.id) + amount, product.stock),
+        items, quantityFor, updateQuantity, busy, error,
+        loading: session === 'loading' || (session === 'signed-in' && !ready && !error),
+        add: (product, amount = 1) => updateQuantity(product.id, quantityFor(product.id) + amount),
+        checkout: (data, onOrder) => change('checkout', 'POST', data, order => {
+            setItems([]);
+            onOrder(order);
+        }),
         count: items.reduce((total, item) => total + item.quantity, 0),
     };
 }

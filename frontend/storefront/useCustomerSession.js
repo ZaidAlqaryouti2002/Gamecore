@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { adminRequest } from '../adminRequest.js';
+import { storeRequest } from './storeRequest.js';
 
 const authPath = '/shop-auth/';
 
 export async function submitAccountForm(action, data) {
-    const { token } = await adminRequest('login/csrf-token');
+    const { token } = await storeRequest('session');
     const response = await fetch(authPath + action, {
         method: 'POST',
         redirect: 'manual',
@@ -25,12 +25,8 @@ export function useCustomerSession() {
 
     useEffect(() => {
         const controller = new AbortController();
-        fetch(authPath + 'login', { redirect: 'manual', cache: 'no-store', signal: controller.signal })
-            .then(response => {
-                if (response.type === 'opaqueredirect') setStatus('signed-in');
-                else if (response.ok && response.headers.get('x-gamecore-auth-proxy') === '1') setStatus('guest');
-                else setStatus('unavailable');
-            })
+        storeRequest('session', { signal: controller.signal })
+            .then(({ customer }) => setStatus(customer ? 'signed-in' : 'guest'))
             .catch(() => {
                 if (!controller.signal.aborted) setStatus('unavailable');
             });
