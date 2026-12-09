@@ -641,6 +641,8 @@
     }
     .store-comparison[open] { display: grid; gap: 12px; }
     .store-comparison::backdrop { background: #100d1cc0; }
+    .store-comparison-pickers, .store-comparison-picker { display: grid; gap: 8px; }
+    .store-comparison .store-comparison-submit { justify-self: end; min-height: 40px; padding: 6px 14px; border-radius: 35px; }
     .store-comparison-selected { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
     .store-comparison-matches { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
     .store-comparison-matches button {

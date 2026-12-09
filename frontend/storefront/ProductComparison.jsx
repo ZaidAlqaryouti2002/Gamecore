@@ -15,6 +15,28 @@ const fields = [
     ['Stock', product => Number(product.stock) > 0 ? 'In stock' : 'Out of stock'],
 ];
 
+function ProductPicker({ label, product, options, disabled, onSelect }) {
+    const [query, setQuery] = useState('');
+    const results = query.trim() ? options.map(item => ({ item, score: catalogSearchScore(item, query) }))
+        .filter(match => match.score > 0).sort((a, b) => b.score - a.score) : [];
+
+    return <div className="store-comparison-picker">
+        <label className="store-field">{label}
+            <input type="search" value={product?.name ?? query} disabled={disabled}
+                placeholder="Search by name, brand, or platform"
+                onChange={event => { setQuery(event.target.value); onSelect(''); }} />
+        </label>
+        {!product && query.trim() && (results.length ? <ul className="store-comparison-matches" aria-label={label + ' results'}>
+            {results.slice(0, 8).map(({ item }) => <li key={item.id}>
+                <button type="button" onClick={() => { setQuery(''); onSelect(String(item.id)); }}>
+                    <span>{item.name}</span><span>{money(item.price)}</span>
+                </button>
+            </li>)}
+            {results.length > 8 && <li><small>Refine your search to see more specific matches.</small></li>}
+        </ul> : <p role="status">No products matched your search.</p>)}
+    </div>;
+}
+
 export default function ProductComparison({ product: fixedProduct, products = [] }) {
     const dialog = useRef(null);
     const titleId = useId();
@@ -25,19 +47,18 @@ export default function ProductComparison({ product: fixedProduct, products = []
     const candidates = fixedProduct ? products : catalogProducts ?? [];
     const product = fixedProduct ?? candidates.find(item => String(item.id) === firstId);
     const request = useRef(null);
-    const [query, setQuery] = useState('');
+    const [showComparison, setShowComparison] = useState(false);
     const [selected, setSelected] = useState('');
     const [summary, setSummary] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const options = candidates.filter(item => product ? item.id !== product.id && item.category === product.category
-        : candidates.some(peer => peer.id !== item.id && peer.category === item.category));
+    const other = candidates.find(item => String(item.id) === selected);
+    const comparable = candidates.filter(item => candidates.some(peer => peer.id !== item.id && peer.category === item.category));
+    const firstOptions = other ? comparable.filter(item => item.id !== other.id && item.category === other.category) : comparable;
+    const secondOptions = product ? comparable.filter(item => item.id !== product.id && item.category === product.category) : comparable;
     const comparisonFields = product?.category === 'games'
         ? [...fields.slice(0, 3), ['Genre', item => item.genre], ...fields.slice(3)]
         : fields;
-    const matches = query.trim() ? options.map(item => ({ item, score: catalogSearchScore(item, query) }))
-        .filter(match => match.score > 0).sort((a, b) => b.score - a.score).map(match => match.item) : [];
-    const other = options.find(item => String(item.id) === selected);
 
     useEffect(() => () => request.current?.abort(), []);
 
@@ -51,7 +72,7 @@ export default function ProductComparison({ product: fixedProduct, products = []
         return () => controller.abort();
     }, [opened, fixedProduct, catalogProducts]);
 
-    if (fixedProduct && !options.length) return null;
+    if (fixedProduct && !secondOptions.length) return null;
 
     async function compare(event) {
         event.preventDefault();
@@ -88,7 +109,7 @@ export default function ProductComparison({ product: fixedProduct, products = []
 
     return <>
         <Button variant="outline" className={fixedProduct ? 'store-compare-trigger' : 'store-compare-nav-button'} aria-haspopup="dialog"
-            onClick={() => { setOpened(true); dialog.current.showModal(); }}><Icon name={fixedProduct ? "layout-split" : "stars"} /> Compare for me</Button>
+            onClick={() => { setOpened(true); dialog.current.showModal(); }}><Icon name="stars" /> Compare for me</Button>
         <dialog className="store-panel store-comparison" ref={dialog} aria-labelledby={titleId} onClose={close}>
             <header>
                 <h2 id={titleId}>Compare for me</h2>
@@ -97,36 +118,22 @@ export default function ProductComparison({ product: fixedProduct, products = []
             </header>
             {catalogError && <p role="alert" className="store-error">{catalogError}</p>}
             {!fixedProduct && !catalogProducts && !catalogError && <p role="status">Loading products…</p>}
-            {!fixedProduct && catalogProducts && !product && !options.length && <p>No products available to compare.</p>}
-            {!fixedProduct && product && <div className="store-comparison-selected">
-                <strong>First product · {product.name}</strong>
-                <Button variant="outline" disabled={busy} onClick={() => {
-                    setFirstId(''); setSelected(''); setQuery(''); setSummary(''); setError('');
-                }}>Change first product</Button>
-            </div>}
-            {other ? <div className="store-comparison-selected">
-                <strong>Comparing with {other.name}</strong>
-                <Button variant="outline" disabled={busy} onClick={() => {
-                    setSelected(''); setQuery(''); setSummary(''); setError('');
-                }}>Change product</Button>
-            </div> : <>
-                <label className="store-field">{fixedProduct ? "Search for a product to compare" : product ? "Search for the second product" : "Search for the first product"}
-                    <input type="search" disabled={!fixedProduct && !catalogProducts} value={query} placeholder="Search by name, brand, or platform"
-                        onChange={event => setQuery(event.target.value)} />
-                </label>
-                {query.trim() && (matches.length ? <ul className="store-comparison-matches" aria-label="Matching products">
-                    {matches.slice(0, 8).map(item => <li key={item.id}>
-                        <button type="button" onClick={() => {
-                            if (product) setSelected(String(item.id));
-                            else { setFirstId(String(item.id)); setQuery(''); }
-                        }}>
-                            <span>{item.name}</span><span>{money(item.price)}</span>
-                        </button>
-                    </li>)}
-                    {matches.length > 8 && <li><small>Refine your search to see more specific matches.</small></li>}
-                </ul> : <p role="status">No products matched your search.</p>)}
-            </>}
-            {other && <>
+            {!fixedProduct && catalogProducts && !comparable.length && <p>No products available to compare.</p>}
+            <div className="store-comparison-pickers">
+                {fixedProduct ? <div className="store-comparison-selected">
+                    <strong>First product · {fixedProduct.name}</strong>
+                </div> : <ProductPicker label="First product" product={product} options={firstOptions}
+                    disabled={!catalogProducts || busy} onSelect={id => {
+                        setFirstId(id); setShowComparison(false); setSummary(''); setError('');
+                    }} />}
+                <ProductPicker label="Second product" product={other} options={secondOptions}
+                    disabled={(!fixedProduct && !catalogProducts) || busy} onSelect={id => {
+                        setSelected(id); setShowComparison(false); setSummary(''); setError('');
+                    }} />
+                <Button className="store-comparison-submit" disabled={!product || !other || busy}
+                    onClick={() => setShowComparison(true)}>Compare</Button>
+            </div>
+            {showComparison && product && other && <>
                 <table aria-label="Product comparison">
                     <thead><tr>
                         <th scope="col">Feature</th>
