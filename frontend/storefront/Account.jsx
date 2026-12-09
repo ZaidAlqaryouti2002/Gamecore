@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import './account.css';
 import { Button, EmptyState, Icon } from './StoreControls.jsx';
 import { SignOut } from './StoreLayout.jsx';
 import { submitAccountForm } from './useCustomerSession.js';
@@ -92,79 +93,162 @@ export function AccountForm({ register, session }) {
     </section>;
 }
 
+const accountSections = [
+    ['profile', 'Profile', 'person'],
+    ['orders', 'Orders', 'receipt'],
+    ['bids', 'My Bids', 'clock'],
+];
+
 export function CustomerProfile({ session, cart }) {
-    return <>
-        <h1>My Profile</h1><p>Manage your account details.</p>
+    return <div className="customer-account">
+        <h1>My Profile</h1>
         {session === 'loading' && <p role="status">Checking your session…</p>}
         {session === 'unavailable' && <EmptyState title="Account unavailable">Your session could not be verified. Try refreshing the page.</EmptyState>}
         {session === 'guest' && <EmptyState title="Sign in to view your account" action={<Button href={shop('login')}>Sign In</Button>} />}
-        {session === 'signed-in' && <div className="store-profile-layout">
-            <aside className="store-panel store-profile-summary">
-                <span className="store-icon-tile"><Icon name="person" /></span>
-                <h2>My Account</h2>
-                <p>Cart items <strong>{cart.count}</strong></p>
-                <a href={shop('cart')}>View cart</a>
-                <SignOut />
-            </aside>
-            <ProfileDetails />
-        </div>}
-    </>;
+        {session === 'signed-in' && <SignedInAccount cart={cart} />}
+    </div>;
 }
 
-function ProfileDetails() {
+function SignedInAccount({ cart }) {
     const [customer, setCustomer] = useState(null);
-    const [orders, setOrders] = useState([]);
-    const [bids, setBids] = useState([]);
-    const [message, setMessage] = useState('');
     const [error, setError] = useState('');
-    const [busy, setBusy] = useState(false);
+    const [section, setSection] = useState(() => new URLSearchParams(window.location.search).get('section') === 'orders' ? 'orders' : 'profile');
+
     useEffect(() => {
         const controller = new AbortController();
-        const options = { signal: controller.signal };
-        Promise.all([storeRequest('session', options), storeRequest('orders', options), storeRequest('bids', options)])
-            .then(([account, history, bidding]) => {
-                setCustomer(account.customer);
-                setOrders(history.data.data);
-                setBids(bidding.data);
-            })
-            .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
+        storeRequest('session', { signal: controller.signal }).then(({ customer }) => {
+            if (customer) setCustomer(customer);
+            else setError('Your session has ended. Sign in again to manage your account.');
+        }).catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
         return () => controller.abort();
     }, []);
 
+    const initials = customer?.name.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]).join('').toLocaleUpperCase();
+
+    return <div className="customer-account-layout">
+        <aside className="store-panel customer-account-sidebar">
+            <div className="customer-account-identity">
+                <span aria-hidden="true">{initials || <Icon name="person" />}</span>
+                <strong>{customer?.name || 'My Account'}</strong>
+            </div>
+            <nav aria-label="Account sections">
+                {accountSections.map(([value, label, icon]) => (
+                    <button key={value} type="button" aria-pressed={section === value} aria-controls="account-content"
+                        onClick={() => setSection(value)}><Icon name={icon} />{label}</button>
+                ))}
+            </nav>
+            <div className="customer-account-actions">
+                <Button href={shop('cart')} variant="outline">View Cart ({cart.count})</Button>
+                <SignOut />
+            </div>
+        </aside>
+        <section id="account-content" className="store-panel customer-account-panel" aria-labelledby="account-panel-title">
+            <h2 id="account-panel-title">{section === 'profile' ? 'Personal Information' : section === 'orders' ? 'Order History' : 'My Bids'}</h2>
+            <div hidden={section !== 'profile'}>
+                {error && <p role="alert" className="store-error">{error}</p>}
+                {!customer && !error && <p role="status">Loading profile…</p>}
+                {customer && <ProfileDetails customer={customer} onSaved={setCustomer} />}
+            </div>
+            {section !== 'profile' && <AccountHistory key={section} section={section} />}
+        </section>
+    </div>;
+}
+
+function ProfileDetails({ customer, onSaved }) {
+    const [values, setValues] = useState({ name: customer.name, email: customer.email });
+    const [fields, setFields] = useState({});
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const changed = values.name !== customer.name || values.email !== customer.email;
+
+    function change(event) {
+        const { name, value } = event.target;
+        setValues(previous => ({ ...previous, [name]: value }));
+        setFields(previous => ({ ...previous, [name]: undefined }));
+        setMessage('');
+    }
+
     async function save(event) {
         event.preventDefault();
+        if (busy || !changed) return;
+        const form = event.currentTarget;
         setBusy(true);
         setMessage('');
         setError('');
+        setFields({});
         try {
-            const values = Object.fromEntries(new FormData(event.currentTarget));
-            await storeRequest('profile', { method: 'PATCH', data: values });
+            const { data } = await storeRequest('profile', { method: 'PATCH', data: values });
+            onSaved(data);
+            setValues({ name: data.name, email: data.email });
             setMessage('Profile updated.');
         } catch (failure) {
-            setError(failure.message);
+            const errors = failure.fields ?? {};
+            setFields(errors);
+            if (errors.name || errors.email) {
+                form.elements.namedItem(errors.name ? 'name' : 'email').focus();
+            } else setError(failure.message);
         } finally {
             setBusy(false);
         }
     }
 
-    return <section className="store-panel store-profile-fields">
-        <h2>Personal Information</h2>
-        {error && <p role="alert">{error}</p>}
-        {message && <p role="status">{message}</p>}
-        {customer && <>
-            <form className="store-profile-fields" onSubmit={save}>
-                <Field name="name" label="Full name" defaultValue={customer.name} required maxLength={80} autoComplete="name" />
-                <Field name="email" label="Email address" type="email" defaultValue={customer.email} required maxLength={254} autoComplete="email" />
-                <Button type="submit" disabled={busy}>Save Changes</Button>
-            </form>
-            <h2>Recent Orders</h2>
-            {orders.length ? <ul>{orders.map(order => <li key={order.id}>
-                #{'GC-' + order.id} · {order.status} · {money(order.total)}
-            </li>)}</ul> : <p>No orders yet.</p>}
-            <h2>My Bids</h2>
-            {bids.length ? <ul>{bids.map(bid => <li key={bid.id}>
-                <a href={shop('auctions/' + bid.id)}>{bid.name}</a> · {bid.status} · {money(bid.amount)}
-            </li>)}</ul> : <p>No bids yet.</p>}
-        </>}
-    </section>;
+    return <form className="customer-profile-form" onSubmit={save} aria-busy={busy}>
+        <Field name="name" label="Full name" value={values.name} onChange={change}
+            readOnly={busy} required minLength={2} maxLength={80} autoComplete="name" error={fields.name?.[0]} />
+        <Field name="email" label="Email address" type="email" value={values.email} onChange={change}
+            readOnly={busy} required maxLength={254} autoComplete="email" error={fields.email?.[0]} />
+        <Button type="submit" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save Changes'}</Button>
+        {error && <p role="alert" className="store-error">{error}</p>}
+        <p role="status" hidden={!message}>{message}</p>
+    </form>;
+}
+
+const orderDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium' });
+
+function AccountHistory({ section }) {
+    const [history, setHistory] = useState(null);
+    const [page, setPage] = useState(1);
+    const [error, setError] = useState('');
+    const isOrders = section === 'orders';
+
+    useEffect(() => {
+        const controller = new AbortController();
+        storeRequest(isOrders ? 'orders?page=' + page : 'bids', { signal: controller.signal })
+            .then(({ data }) => setHistory(isOrders ? data : { data }))
+            .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
+        return () => controller.abort();
+    }, [isOrders, page]);
+
+    function goToPage(next) {
+        setError('');
+        setHistory(null);
+        setPage(next);
+    }
+
+    if (error) return <p role="alert" className="store-error">{error}</p>;
+    if (!history) return <p role="status">{isOrders ? 'Loading orders…' : 'Loading bids…'}</p>;
+    if (!history.data.length) return <EmptyState title={isOrders ? 'No orders yet' : 'No bids yet'}
+        action={<Button href={shop(isOrders ? 'catalog' : 'auctions')}>{isOrders ? 'Browse Products' : 'Browse Auctions'}</Button>} />;
+
+    return <>
+        <ul className="customer-history">
+            {history.data.map(record => (
+                <li key={record.id}>
+                    <div>
+                        {isOrders ? <strong>Order #GC-{record.id}</strong> :
+                            <a href={shop('auctions/' + encodeURIComponent(record.id))}>{record.name}</a>}
+                        {isOrders && record.created_at && <time dateTime={record.created_at}>{orderDate.format(new Date(record.created_at))}</time>}
+                    </div>
+                    <strong>{money(isOrders ? record.total : record.amount)}</strong>
+                    <span className="customer-history-status">{record.status.replaceAll('_', ' ')}</span>
+                </li>
+            ))}
+        </ul>
+        {isOrders && history.last_page > 1 && <nav className="customer-history-pages" aria-label="Order pages">
+            <Button variant="outline" disabled={page === 1} onClick={() => goToPage(page - 1)}>Previous</Button>
+            <span>Page {page} of {history.last_page}</span>
+            <Button variant="outline" disabled={page === history.last_page} onClick={() => goToPage(page + 1)}>Next</Button>
+        </nav>}
+    </>;
 }
