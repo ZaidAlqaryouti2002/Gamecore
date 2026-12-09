@@ -224,3 +224,49 @@
 @keyframes home-enter {
     from { opacity: 0; transform: translateY(8px); }
 }
+
+@scope (.store-home) {
+    .store-find-match {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        gap: 12px clamp(16px, 3vw, 36px); align-items: start; padding: clamp(14px, 1.8vw, 22px);
+        background: linear-gradient(115deg, #242449, var(--store-surface) 60%);
+    }
+    .store-match-intro { display: grid; justify-items: start; gap: 8px; }
+    .store-match-intro p { max-width: 42ch; }
+    .store-find-match form { display: grid; gap: 10px; }
+    .store-find-match textarea {
+        width: 100%; box-sizing: border-box; resize: vertical; padding: 10px 12px;
+        font: inherit; color: var(--store-ink); background: var(--store-page);
+        border: 1px solid var(--store-line); border-radius: 8px;
+    }
+    .store-match-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+    .store-match-actions input { width: 100%; }
+    .store-match-actions :is(input, .store-button) { min-height: 44px; }
+    .store-match-actions .store-button { border-radius: 35px; }
+    .store-match-feedback, .store-match-results { grid-column: 1 / -1; }
+    .store-match-results {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 10px;
+    }
+    .store-match-card {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center; gap: 12px; height: 100%; padding: 12px;
+        overflow-wrap: anywhere;
+    }
+    .store-match-card > i { color: var(--store-action); }
+    .store-match-image {
+        display: grid; place-items: center;
+        width: clamp(52px, 7vw, 76px); aspect-ratio: 1;
+        background: var(--store-image-surface); border-radius: 8px;
+    }
+    .store-match-image img { width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+    .store-match-copy { display: grid; gap: 4px; }
+    .store-match-copy strong { color: var(--store-ink); }
+    .store-match-copy p { font-size: 13px; }
+    @media (max-width: 380px) {
+        .store-match-actions { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 670px) {
+        .store-find-match { grid-template-columns: minmax(0, 1fr); }
+    }
+}

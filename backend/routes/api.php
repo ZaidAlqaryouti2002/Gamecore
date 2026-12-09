@@ -52,6 +52,7 @@ Route::prefix('store')->group(function () {
     Route::get('products', [StoreCatalogController::class, 'index']);
 
     Route::middleware('web')->group(function () {
+        Route::post('product-matches', [StoreCatalogController::class, 'matchProducts'])->middleware('throttle:6,1');
         Route::post('login', [CustomerAuthController::class, 'login'])->middleware(['guest:customer', 'throttle:5,1'])->name('store.auth.login');
         Route::post('register', [CustomerAuthController::class, 'register'])->middleware(['guest:customer', 'throttle:5,1'])->name('store.auth.register');
         Route::post('logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('store.auth.logout');

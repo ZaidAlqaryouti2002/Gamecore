@@ -1,3 +1,4 @@
+import FindMyMatch from './FindMyMatch.jsx';
 import consolesArt from './assets/home-category-consoles.webp';
 import gamesArt from './assets/home-category-games.webp';
 import accessoriesArt from './assets/home-category-accessories.webp';
@@ -76,6 +77,7 @@ export default function Home({ catalog, cart }) {
                     </a>)}
             </div>
         </section>
+        <FindMyMatch products={catalog.products} />
         <CatalogStatus catalog={catalog}>
             <FeaturedProducts products={catalog.products} cart={cart} />
             <NewArrivals products={catalog.products} cart={cart} />
