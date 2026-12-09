@@ -1,8 +1,9 @@
+import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
 import { Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
 import { shop, productOptions } from './storefrontData.js';
 
-function Product({ product, cart }) {
+function Product({ product, products, cart }) {
     const [quantity, setQuantity] = useState(1);
     const [message, setMessage] = useState('');
     const category = product.category?.replace(/^./, letter => letter.toUpperCase());
@@ -34,6 +35,7 @@ function Product({ product, cart }) {
                     </div>
                     <p role="status">{remaining ? message : 'All available units are in your cart.'}</p>
                 </div>}
+                <ProductComparison product={product} products={products} />
             </div>
         </div>
         <div className="store-panel store-specs">
@@ -48,7 +50,7 @@ function Product({ product, cart }) {
 export default function ProductDetails({ id, catalog, cart }) {
     const product = catalog.products.find(item => String(item.id) === id);
     return <CatalogStatus catalog={catalog}>
-        {product ? <Product key={product.id} product={product} cart={cart} />
+        {product ? <Product key={product.id} product={product} products={catalog.products} cart={cart} />
             : <EmptyState title="Product unavailable" action={<Button href={shop('catalog')}>Browse products</Button>}>
                 This product is no longer in the catalog.
             </EmptyState>}

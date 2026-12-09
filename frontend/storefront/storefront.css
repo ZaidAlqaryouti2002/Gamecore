@@ -572,3 +572,40 @@
 }
 
 @keyframes store-cart-slide-in { from { transform: translateX(100%); } }
+
+@scope (.gamecore-store) {
+    .store-navigation-row { position: relative; }
+    .store-compare-nav { display: flex; justify-content: center; padding-block: 4px 8px; }
+    .store-compare-nav-button { min-height: 40px; border-radius: 35px; }
+    .store-compare-nav-button i { color: var(--store-action); }
+    @media (min-width: 1120px) {
+        .store-compare-nav { position: absolute; inset-inline-end: 0; inset-block-start: 50%; translate: 0 -50%; padding: 0; z-index: 4; }
+    }
+    .store-compare-trigger { margin-top: 12px; border-radius: 35px; }
+    .store-comparison {
+        width: min(680px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+        margin: auto; padding: clamp(12px, 3vw, 20px); overflow: auto;
+        box-sizing: border-box; color: var(--store-ink); background: var(--store-surface);
+    }
+    .store-comparison[open] { display: grid; gap: 12px; }
+    .store-comparison::backdrop { background: #100d1cc0; }
+    .store-comparison-selected { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .store-comparison-matches { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .store-comparison-matches button {
+        display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; width: 100%;
+        padding: 8px; text-align: start; border: 1px solid var(--store-line); border-radius: 8px;
+        color: var(--store-ink); background: var(--store-surface);
+    }
+    .store-comparison-matches button:hover { background: var(--store-tint); border-color: var(--store-action); }
+    .store-comparison header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .store-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; overflow-wrap: anywhere; }
+    .store-comparison :is(th, td) { padding: 6px; text-align: start; border-bottom: 1px solid var(--store-line); }
+    .store-comparison thead th:first-child { width: 24%; }
+    .store-comparison th a:hover { color: var(--store-action); }
+    .store-comparison img { width: 48px; height: 48px; margin-bottom: 4px; object-fit: contain; background: var(--store-image-surface); border-radius: 6px; }
+    .store-comparison :is(input, select) { width: 100%; min-width: 0; }
+    .store-comparison form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+    .store-comparison form label { flex: 1 1 220px; min-width: 0; }
+    .store-comparison form .store-button { border-radius: 35px; }
+    .store-comparison-summary { background: var(--store-tint); border-radius: 8px; padding: 10px; white-space: pre-line; }
+}

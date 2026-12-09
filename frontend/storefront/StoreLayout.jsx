@@ -1,3 +1,4 @@
+import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 import { Button, Icon } from './StoreControls.jsx';
@@ -26,7 +27,7 @@ const categoryMenus = {
 function DesktopNavigation({ page }) {
     const [expanded, setExpanded] = useState(null);
 
-    return <nav className="store-container store-nav" aria-label="Main navigation"
+    return <nav className="store-nav" aria-label="Main navigation"
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(null); }}>
         {navigation.map(([label, path, icon]) => {
             const entries = categoryMenus[path];
@@ -68,7 +69,7 @@ function Header({ page, count, session }) {
         <div className="store-container store-header-inner">
             <Brand />
             <form className="store-search" role="search" action={shop('catalog')}>
-                <input type="search" name="q" aria-label="Search products" placeholder="Search products…"
+                <input type="search" name="q" aria-label="Search products" placeholder="Smart search · e.g. games under 60 JOD"
                     defaultValue={new URLSearchParams(window.location.search).get('q') || ''} />
                 <button type="submit" aria-label="Submit product search"><Icon name="search" /></button>
             </form>
@@ -79,10 +80,13 @@ function Header({ page, count, session }) {
                 </a>
             </div>
         </div>
+        <div className="store-container store-navigation-row">
         <DesktopNavigation page={page} />
-        <nav className="store-container store-mobile-nav" aria-label="Main navigation">
+        <nav className="store-mobile-nav" aria-label="Main navigation">
             <NavigationLinks page={page} />
         </nav>
+        <div className="store-compare-nav"><ProductComparison /></div>
+        </div>
     </header>;
 }
 
