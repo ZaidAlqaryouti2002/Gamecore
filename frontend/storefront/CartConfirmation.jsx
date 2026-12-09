@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Button, Icon, Price, ProductImage } from './StoreControls.jsx';
-import { shop } from './storefrontData.js';
+import { categoryLinks, discount, shop } from './storefrontData.js';
 
 export default function CartConfirmation({ cart, products }) {
     const dialog = useRef(null);
@@ -39,17 +39,25 @@ export default function CartConfirmation({ cart, products }) {
                     </div>
                 </div>}
                 {cart.error && <p role="alert" className="store-error">{cart.error}</p>}
-                {suggestions.length > 0 && <section aria-labelledby="cart-suggestions-title">
-                    <h3 id="cart-suggestions-title">You may also like</h3>
-                    {suggestions.map(item => <article key={item.id} className="store-cart-confirmation-item">
+                {suggestions.length > 0 && <section className="store-cart-suggestions" aria-labelledby="cart-suggestions-title">
+                    <h3 id="cart-suggestions-title"><Icon name="grid" /> You may also like</h3>
+                    {suggestions.map(item => {
+                        const [label, , icon] = categoryLinks.find(([, path]) => path === item.category) ?? ['Gaming gear', '', 'grid'];
+                        const savings = Math.round(discount(item));
+                        return <article key={item.id} className="store-cart-confirmation-item" data-category={item.category}>
                         <div className="store-cart-image"><ProductImage product={item} /></div>
                         <div>
                             <h4><a href={shop('product/' + item.id)}>{item.name}</a></h4>
-                            <Price product={item} />
+                            <p className="store-cart-suggestion-category"><Icon name={icon} /> {label}</p>
+                            <div className="store-cart-suggestion-price">
+                                <Price product={item} />
+                                {savings > 0 && <span className="store-cart-suggestion-discount">−{savings}%</span>}
+                            </div>
                         </div>
                         <Button disabled={cart.busy} aria-label={'Add ' + item.name + ' to cart'}
                             onClick={() => { closeButton.current.focus(); cart.add(item); }}><Icon name="cart3" /></Button>
-                    </article>)}
+                    </article>;
+                    })}
                 </section>}
             </div>
             <footer>
