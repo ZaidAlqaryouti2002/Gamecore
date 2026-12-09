@@ -1,50 +1,89 @@
+import { ProductGrid } from './ProductCard.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
 import { Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
-import { shop, productOptions } from './storefrontData.js';
+import { discount, shop, productOptions } from './storefrontData.js';
 
 function Product({ product, products, cart }) {
     const [quantity, setQuantity] = useState(1);
     const [message, setMessage] = useState('');
     const category = product.category?.replace(/^./, letter => letter.toUpperCase());
+    const categoryPath = ['consoles', 'games', 'accessories'].includes(product.category) ? product.category : 'catalog';
+    const platform = productOptions(product, 'platform').join(', ');
     const stock = Number(product.stock) || 0;
     const remaining = Math.max(0, stock - cart.quantityFor(product.id));
+    const savings = Math.round(discount(product));
+    const reviewCount = Number(product.reviewCount) || 0;
     const specs = [
-        ['Brand', product.brand], ['Category', category],
-        ['Platform', productOptions(product, 'platform').join(', ')],
-        ['Genre', product.genre], ['Type', product.type],
+        ['Brand', product.brand], ['Category', category], ['Platform', platform],
+        ['Genre', product.genre], ['Type', product.type], ['Condition', product.condition],
     ].filter(([, value]) => value);
+    const related = products.filter(item => item.id !== product.id && item.category === product.category
+        && Number(item.stock) > 0).slice(0, 4);
 
-    return <>
+    return <div className="store-product-page">
+        <a className="store-product-back" href={shop(categoryPath)}>
+            <Icon name="arrow-left" /> Back to {categoryPath === 'catalog' ? 'Shop' : category}
+        </a>
         <div className="store-detail">
-            <div className="store-panel store-detail-image"><ProductImage product={product} /></div>
+            <div className="store-panel store-detail-image">
+                <ProductImage product={product} />
+            </div>
             <div className="store-detail-main">
-                {(product.brand || category) && <p className="store-eyebrow">{[product.brand, category].filter(Boolean).join(' / ')}</p>}
+                {product.brand && <p className="store-eyebrow">{product.brand}</p>}
                 <h1>{product.name}</h1>
-                <Price product={product} />
-                <p className="store-stock"><span aria-hidden="true">●</span> {stock > 0 ? `In stock · ${stock} available` : 'Out of stock'}</p>
-                {stock > 0 && <div className="store-buy">
-                    <strong>Quantity</strong>
-                    <div>
-                        <Quantity value={Math.min(quantity, remaining || 1)} max={remaining} onChange={setQuantity} label="quantity" />
-                        <Button disabled={!remaining || cart.loading || cart.busy} onClick={async () => {
-                            if (!await cart.add(product, Math.min(quantity, remaining))) return;
-                            setQuantity(1);
-                            setMessage('Added to your cart.');
-                        }}><Icon name="cart3" /> Add to Cart</Button>
-                    </div>
-                    <p role="status">{remaining ? message : 'All available units are in your cart.'}</p>
+                {(platform || product.genre || (reviewCount > 0 && product.rating != null)) && <div className="store-product-meta">
+                    {platform && <span><Icon name="controller" /> {platform}</span>}
+                    {product.genre && <span>{product.genre}</span>}
+                    {reviewCount > 0 && product.rating != null && <span className="store-product-rating">
+                        <Icon name="star-fill" /> {product.rating}/5 · {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+                    </span>}
                 </div>}
+                <div className="store-panel store-product-offer">
+                    <div className="store-product-offer-top">
+                        <Price product={product} />
+                        {savings > 0 && <span className="store-product-saving">−{savings}%</span>}
+                    </div>
+                    <p className={'store-product-availability' + (stock > 0 ? ' is-in-stock' : '')}>
+                        <Icon name={stock > 0 ? 'check-circle' : 'dash-circle'} />
+                        {stock > 0 ? 'In stock · ' + stock + ' available' : 'Out of stock'}
+                    </p>
+                    {stock > 0 ? <div className="store-buy">
+                        <strong>Quantity</strong>
+                        <div>
+                            <Quantity value={Math.min(quantity, remaining || 1)} max={remaining}
+                                onChange={setQuantity} label="quantity" />
+                            <Button disabled={!remaining || cart.loading || cart.busy} onClick={async () => {
+                                if (!await cart.add(product, Math.min(quantity, remaining))) return;
+                                setQuantity(1);
+                                setMessage('Added to your cart.');
+                            }}><Icon name="cart3" /> Add to Cart</Button>
+                        </div>
+                        {(message || !remaining) && <p role="status">{remaining ? message : 'All available units are in your cart.'}</p>}
+                    </div> : <Button disabled>Out of stock</Button>}
+                </div>
                 <ProductComparison product={product} products={products} />
             </div>
         </div>
-        <div className="store-panel store-specs">
-            <section><h2>Description</h2><p>{product.description || 'No description available.'}</p></section>
-            {specs.length > 0 && <section><h2>Specifications</h2>
+
+        <div className="store-specs">
+            {product.description && <section className="store-panel">
+                <h2>Description</h2><p>{product.description}</p>
+            </section>}
+            {specs.length > 0 && <section className="store-panel">
+                <h2>Specifications</h2>
                 <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
             </section>}
         </div>
-    </>;
+
+        {related.length > 0 && <section className="store-product-related" aria-labelledby="related-products-title">
+            <div className="store-product-section-heading">
+                <h2 id="related-products-title">{category ? 'More in ' + category : 'Related products'}</h2>
+                <Button href={shop(categoryPath)} variant="outline">Browse {category || 'products'}</Button>
+            </div>
+            <ProductGrid products={related} cart={cart} />
+        </section>}
+    </div>;
 }
 
 export default function ProductDetails({ id, catalog, cart }) {
