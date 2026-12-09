@@ -219,13 +219,13 @@
 
     .store-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
     .store-product-card { display: flex; flex-direction: column; padding: 14px; min-width: 0; }
-    :is(.store-purchase-card:focus-within, .store-match-card:focus-visible) { border-color: var(--store-action); }
+    :is(.store-purchase-card:focus-within, .store-match-card:focus-visible, .home-explore-card:focus-visible) { border-color: var(--store-action); }
     @media (hover: hover) {
-        :is(.store-purchase-card, .store-match-card):hover { border-color: var(--store-action); }
+        :is(.store-purchase-card, .store-match-card, .home-explore-card):hover { border-color: var(--store-action); }
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        :is(.store-purchase-card, .store-match-card) { transition: transform 200ms ease-out, border-color 200ms ease-out; }
-        :is(.store-purchase-card, .store-match-card):hover { transform: scale(1.015); }
+        :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: transform 200ms ease-out, border-color 200ms ease-out; }
+        :is(.store-purchase-card, .store-match-card, .home-explore-card):hover { transform: scale(1.015); }
         .store-auction-results .store-product-card { transition: transform 200ms ease-out; }
         .store-auction-results .store-product-card:hover { transform: scale(1.025); }
     }

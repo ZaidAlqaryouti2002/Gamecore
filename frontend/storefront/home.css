@@ -181,7 +181,6 @@
     align-items: center; gap: var(--s3); padding: var(--s4);
 }
 .home-explore-card p { color: var(--store-muted); margin-top: 4px; }
-.home-explore-card:is(:hover, :focus-visible) { background: var(--store-tint); }
 @media (max-width: 620px) {
     .home-explore-grid { grid-template-columns: 1fr; }
 }
