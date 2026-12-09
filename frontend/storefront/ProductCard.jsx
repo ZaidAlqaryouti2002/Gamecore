@@ -9,7 +9,7 @@ export default function ProductCard({ product, cart }) {
     const href = shop('product/' + encodeURIComponent(product.id));
     const subtitle = productOptions(product, 'platform').join(' · ') || product.brand;
 
-    return <article className="store-panel store-product-card">
+    return <article className="store-panel store-product-card store-purchase-card">
         <a className="store-card-image" href={href} aria-label={product.name}>
             <ProductImage key={product.image} product={product} />
             {percent >= 1 && <span className="store-discount">−{Math.round(percent)}%</span>}

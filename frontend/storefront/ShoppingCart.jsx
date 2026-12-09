@@ -14,7 +14,8 @@ export default function ShoppingCart({ catalog, cart }) {
         </EmptyState> : <CatalogStatus catalog={catalog}>
             <p>{cart.count} {cart.count === 1 ? 'item' : 'items'} in your cart</p>
             <div className="store-cart-layout">
-                <div className="store-cart-items">
+                <section className="store-cart-items" aria-labelledby="cart-items-title">
+                    <h2 id="cart-items-title">Items in your cart</h2>
                     {rows.map(({ id, product, quantity }) => {
                         const stock = Number(product?.stock ?? 0);
                         const current = Math.min(quantity, stock);
@@ -22,7 +23,7 @@ export default function ShoppingCart({ catalog, cart }) {
                             {product && <div className="store-cart-image"><ProductImage key={product.image} product={product} /></div>}
                             <div className="store-cart-name">
                                 <small>{product?.brand}</small>
-                                <h2>{product ? <a href={shop('product/' + encodeURIComponent(product.id))}>{product.name}</a> : 'Product unavailable'}</h2>
+                                <h3>{product ? <a href={shop('product/' + encodeURIComponent(product.id))}>{product.name}</a> : 'Product unavailable'}</h3>
                                 <p>{stock <= 0 ? 'Unavailable' : money(product.price) + ' each'}</p>
                                 {stock > 0 && quantity > stock && <p>Only {stock} available. The total reflects current stock.</p>}
                             </div>
@@ -32,9 +33,9 @@ export default function ShoppingCart({ catalog, cart }) {
                             {stock > 0 && <strong className="store-cart-line-price">{money(current * Number(product.price))}</strong>}
                         </article>;
                     })}
-                </div>
-                <aside className="store-panel store-cart-summary">
-                    <h2>Cart summary</h2>
+                </section>
+                <aside className="store-panel store-cart-summary" aria-labelledby="cart-summary-title">
+                    <h2 id="cart-summary-title">Cart summary</h2>
                     <div><strong>Subtotal</strong><strong>{money(subtotal)}</strong></div>
                     <p>Delivery is added at checkout.</p>
                     {!canCheckout && <p role="status">Update unavailable quantities before checking out.</p>}
