@@ -1,14 +1,14 @@
+import { matchesCatalogSearch, catalogSearchScore } from './catalogSearch.js';
 import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import { Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
 import { discount, productOptions } from './storefrontData.js';
-import { campaignArt } from './Campaign.jsx';
 
 const options = {
-    consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', fields: [['brand', 'Brand']], image: campaignArt.consoles },
-    games: { title: 'Games', description: 'Find your next game by platform.', fields: [['platform', 'Platform'], ['genre', 'Genre']], image: campaignArt.games },
-    accessories: { title: 'Accessories', description: 'Find gear that fits the way you play.', fields: [['type', 'Type'], ['brand', 'Brand'], ['platform', 'Platform']], image: campaignArt.accessories },
+    consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', fields: [['brand', 'Brand']] },
+    games: { title: 'Games', description: 'Find your next game by platform.', fields: [['platform', 'Platform'], ['genre', 'Genre']] },
+    accessories: { title: 'Accessories', description: 'Find gear that fits the way you play.', fields: [['type', 'Type'], ['brand', 'Brand'], ['platform', 'Platform']] },
     deals: { title: 'Deals', description: 'Current deals on games, consoles, and gear.', fields: [['category', 'Category'], ['brand', 'Brand']] },
     catalog: { title: 'Shop', description: 'Browse consoles, games, and accessories.', fields: [['category', 'Category'], ['brand', 'Brand'], ['platform', 'Platform']] },
 };
@@ -23,7 +23,7 @@ const sorts = {
 const perPage = 6;
 
 export default function Catalog({ page, catalog, cart }) {
-    const { title, description, fields, image } = options[page];
+    const { title, description, fields } = options[page];
     const params = new URLSearchParams(window.location.search);
     const query = params.get('q')?.trim() ?? '';
     const [localSearch, setLocalSearch] = useState('');
@@ -39,20 +39,24 @@ export default function Catalog({ page, catalog, cart }) {
         if (page === 'deals' && discount(product) <= 0) return false;
         if (page !== 'deals' && page !== 'catalog' && product.category !== page) return false;
         if (platformPattern && !platformPattern.test([product.name, product.brand, ...productOptions(product, 'platform')].join(' '))) return false;
-        return [product.name, product.brand, product.category].some(value => String(value ?? '').toLowerCase().includes(query.toLowerCase()));
+        return matchesCatalogSearch(product, query);
     });
     const min = Number(filters.min);
     const max = filters.max === '' ? Infinity : Number(filters.max);
     const invalid = Number(draft.min) < 0 || (draft.max !== '' && Number(draft.min) > Number(draft.max));
     const results = products.filter(product =>
-        [product.name, product.brand, product.category].some(value =>
-            String(value ?? '').toLowerCase().includes(localSearch.trim().toLowerCase())) &&
+        matchesCatalogSearch(product, localSearch) &&
         (Number(product.price) >= min && Number(product.price) <= max) &&
         discount(product) >= Number(filters.discount ?? 0) &&
         fields.every(([key]) => !filters[key]?.length || productOptions(product, key).some(value => filters[key].includes(value))) &&
         (!filters.availability?.length || filters.availability.includes(Number(product.stock) > 0 ? 'in' : 'out'))
     );
     if (Object.hasOwn(sorts, sort)) results.sort(sorts[sort]);
+    else if (query || localSearch.trim()) {
+        const relevance = new Map(results.map(product => [product.id,
+            catalogSearchScore(product, query) + catalogSearchScore(product, localSearch)]));
+        results.sort((a, b) => relevance.get(b.id) - relevance.get(a.id));
+    }
     const pageCount = Math.ceil(results.length / perPage);
     const resultTitle = query ? `Results for “${query}”` : platformPattern ? platform + ' products' : page === 'catalog' ? 'All products' : 'All ' + title;
 
@@ -70,9 +74,8 @@ export default function Catalog({ page, catalog, cart }) {
     }
 
     return <>
-        <section className="store-hero store-hero--category">
-            {image && <img className="store-hero-image" src={image} alt="" />}
-            <div className="store-hero-copy"><h1>{title}</h1><p>{description}</p></div>
+        <section className="store-results-heading">
+            <div><h1>{title}</h1><p>{description}</p></div>
         </section>
         <CatalogStatus catalog={catalog}>
             <div className="store-catalog-layout">
@@ -83,10 +86,11 @@ export default function Catalog({ page, catalog, cart }) {
                             <p role="status">{results.length} {results.length === 1 ? 'product' : 'products'}</p></div>
                         <div className="store-catalog-actions">
                             <Button className="store-filter-trigger" variant="outline" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="sliders" /> Filters</Button>
-                            <input className="store-catalog-search" type="search" aria-label="Search this catalog"
-                                placeholder="Search this catalog…" value={localSearch}
+                            <input className="store-catalog-search" type="search" aria-label="Smart search this catalog"
+                                placeholder="Smart search…" value={localSearch}
                                 onChange={event => { setLocalSearch(event.target.value); setResultPage(1); }} />
-                            <select aria-label="Sort products" value={sort} onChange={event => { setSort(event.target.value); setResultPage(1); }}>
+                            <label className="store-sort">Sort by
+                            <select value={sort} onChange={event => { setSort(event.target.value); setResultPage(1); }}>
                                 <option value="featured">Featured</option>
                                 <option value="newest">Newest additions</option>
                                 <option value="price-low">Price: Low to High</option>
@@ -94,6 +98,7 @@ export default function Catalog({ page, catalog, cart }) {
                                 <option value="name">Name: A to Z</option>
                                 {page === 'deals' && <option value="discount">Biggest Discount</option>}
                             </select>
+                            </label>
                         </div>
                     </div>
                     {results.length ? <ProductGrid products={results.slice((resultPage - 1) * perPage, resultPage * perPage)} cart={cart} />

@@ -18,7 +18,12 @@ export default function Auctions({ id, session }) {
     return id ? <AuctionDetails id={id} session={session} /> : <AuctionList />;
 }
 
+const emptyFilters = { min: '', max: '', condition: '' };
+
 function AuctionList() {
+    const [filters, setFilters] = useState(emptyFilters);
+    const [draft, setDraft] = useState(emptyFilters);
+    const [sort, setSort] = useState('ending');
     const [auctions, setAuctions] = useState(null);
     const [error, setError] = useState(false);
     const [now, setNow] = useState(Date.now);
@@ -41,15 +46,61 @@ function AuctionList() {
 
     const open = auctions?.filter(auction => Date.parse(auction.ends_at) > now);
 
+    const filterProducts = (open ?? []).map(auction => ({
+        ...auction, condition: auction.condition === 'used' ? 'Used' : 'New',
+    }));
+    const min = Number(draft.min);
+    const max = draft.max === '' ? Infinity : Number(draft.max);
+    const invalid = min < 0 || max < min;
+    const visible = filterProducts.filter(auction => {
+        const price = Number(auction.highest_bid ?? auction.starting_price);
+        return price >= Number(filters.min) && (filters.max === '' || price <= Number(filters.max))
+            && (!filters.condition.length || filters.condition === auction.condition);
+    });
+    visible.sort((a, b) => sort === 'ending'
+        ? Date.parse(a.ends_at) - Date.parse(b.ends_at)
+        : (Number(a.highest_bid ?? a.starting_price) - Number(b.highest_bid ?? b.starting_price)) * (sort === 'low' ? 1 : -1));
+
     return <>
-        <header className="store-hero store-hero--category">
-            <div className="store-hero-copy"><h1>Auctions</h1><p>Browse pieces currently up for auction.</p></div>
+        <header className="store-results-heading">
+            <div><h1>Auctions</h1><p>Browse pieces currently up for auction.</p></div>
         </header>
-        <div className="store-product-grid" style={{ marginBlockStart: 20 }}>
-            {open?.map(auction => <article className="store-panel store-product-card" key={auction.id}>
+        {open?.length > 0 && <div className="store-auction-results">
+            <section aria-label="Auction results">
+                <div className="store-auction-toolbar">
+                    <form className="store-auction-filters" aria-label="Auction filters" onSubmit={event => {
+                        event.preventDefault();
+                        if (!invalid) setFilters(draft);
+                    }}>
+                        <label>Condition
+                            <select value={draft.condition} onChange={event => setDraft({ ...draft, condition: event.target.value })}>
+                                <option value="">All conditions</option>
+                                <option value="New">New</option>
+                                <option value="Used">Used</option>
+                            </select>
+                        </label>
+                        {['min', 'max'].map(key => <label key={key}>{key === 'min' ? 'Min (JOD)' : 'Max (JOD)'}
+                            <input type="number" min="0" step="0.001" value={draft[key]}
+                                onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
+                        </label>)}
+                        <Button type="submit" disabled={invalid}>Apply</Button>
+                        <Button variant="outline" onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); }}>Reset</Button>
+                    </form>
+                    <label className="store-sort">Sort by
+                        <select value={sort} onChange={event => setSort(event.target.value)}>
+                            <option value="ending">Ending soon</option>
+                            <option value="low">Price: Low to High</option>
+                            <option value="high">Price: High to Low</option>
+                        </select>
+                    </label>
+                </div>
+                {invalid && <p className="store-error" role="alert">Enter a valid range with the minimum at or below the maximum.</p>}
+                <p className="store-auction-count" role="status">{visible.length} {visible.length === 1 ? 'auction' : 'auctions'}</p>
+                <div className="store-product-grid">
+            {visible.map(auction => <article className="store-panel store-product-card" key={auction.id}>
                 <div className="store-card-image"><ProductImage product={auction} /></div>
                 <div className="store-card-meta">
-                    <span>{auction.condition === 'used' ? 'Used' : 'New'}</span>
+                    <span>{auction.condition}</span>
                     <time dateTime={auction.ends_at}>{timeLeft(auction.ends_at, now)}</time>
                 </div>
                 <h3><a href={shop("auctions/" + auction.id)}>{auction.name}</a></h3>
@@ -58,7 +109,10 @@ function AuctionList() {
                     <strong>{currency.format(auction.highest_bid ?? auction.starting_price)}</strong>
                 </div>
             </article>)}
-        </div>
+                </div>
+                {visible.length === 0 && <EmptyState title="No matching auctions">Try adjusting your filters.</EmptyState>}
+            </section>
+        </div>}
         {error && <p role="alert">Could not load auctions. Please reload and try again.</p>}
         {!error && !auctions && <p role="status">Loading auctions…</p>}
         {open?.length === 0 && <EmptyState title="No open auctions" />}

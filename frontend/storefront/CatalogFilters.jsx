@@ -2,18 +2,18 @@ import React, { useEffect, useRef } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
 import { productOptions } from './storefrontData.js';
 
-function FilterFields({ products, fields, selections, change, invalid, currency, children }) {
+function FilterFields({ products, fields, selections, change, invalid, currency, showAvailability = true, children }) {
     function toggle(key, value) {
         const current = selections[key] ?? [];
         change(key, current.includes(value) ? current.filter(option => option !== value) : [...current, value]);
     }
-    const choices = (label, key, options) => <fieldset key={key}>
-        <legend>{label}</legend>
+    const choices = (label, key, options) => <details className="store-filter-group" key={key} open>
+        <summary>{label}</summary>
         {options.map(([value, text, count]) => <label className="store-filter-choice" key={value}>
             <input type="checkbox" checked={(selections[key] ?? []).includes(value)} onChange={() => toggle(key, value)} />
             <span>{text}</span><small>{count}</small>
         </label>)}
-    </fieldset>;
+    </details>;
 
     return <>
         <div className="store-filter-title"><h2>Filters</h2>{children}</div>
@@ -32,13 +32,14 @@ function FilterFields({ products, fields, selections, change, invalid, currency,
         <fieldset>
             <legend>Price range</legend>
             <div className="store-filter-price">
-                {[['min', 'Min'], ['max', 'Max']].map(([key, label]) => <input key={key} aria-label={label + ' price'}
-                    type="number" min="0" step="0.01" placeholder={label + ' (' + currency + ')'} value={selections[key]}
-                    onChange={event => change(key, event.target.value)} aria-invalid={invalid || undefined} />)}
+                {[['min', 'Min'], ['max', 'Max']].map(([key, label]) => <label key={key}>{label}
+                    <input
+                    type="number" min="0" step="0.001" placeholder={currency} value={selections[key]}
+                    onChange={event => change(key, event.target.value)} aria-invalid={invalid || undefined} /></label>)}
             </div>
             {invalid && <p className="store-error" role="alert">Enter a non-negative minimum price that is no greater than the maximum price.</p>}
         </fieldset>
-        {choices('Availability', 'availability', [
+        {showAvailability && choices('Availability', 'availability', [
             ['in', 'In stock', products.filter(product => Number(product.stock) > 0).length],
             ['out', 'Out of stock', products.filter(product => Number(product.stock) <= 0).length],
         ])}

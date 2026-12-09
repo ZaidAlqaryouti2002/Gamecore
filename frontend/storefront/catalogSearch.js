@@ -1,0 +1,67 @@
+function normalizeSearch(text) {
+    return String(text ?? '').toLowerCase().normalize('NFKD')
+        .replace(/\p{M}|ـ/gu, '')
+        .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
+        .replace(/\bg\.?t\.?a\b\.?/g, 'grand theft auto')
+        .replace(/\b(?:playstation|ps)[\s-]*([345])\b/g, 'ps$1')
+        .replace(/\b(?:x-box|x box)\b/g, 'xbox')
+        .replace(/\b(?:game\s+pad|gamepad|joy\s+pad)\b/g, 'controller')
+        .replace(/\b(?:headphones|headsets)\b/g, 'headset')
+        .replace(/\b(?:xii|xi|ix|viii|vii|vi|iv|iii|ii|v)\b/g, numeral =>
+            ({ ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, xi: 11, xii: 12 })[numeral])
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function nearWord(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    if (a.length > b.length) return nearWord(b, a);
+    let index = 0;
+    while (index < a.length && a[index] === b[index]) index++;
+    if (a.length < b.length) return a.slice(index) === b.slice(index + 1);
+    return a.slice(index + 1) === b.slice(index + 1)
+        || (a[index] === b[index + 1] && a[index + 1] === b[index] && a.slice(index + 2) === b.slice(index + 2));
+}
+
+export function catalogSearchScore(product, query) {
+    const text = query.toLowerCase().trim().replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15));
+    if (!text) return 1;
+
+    const budget = /(?:under|up to|below|تحت|أقل من|اقل من)\s*(?:jod\s*)?(\d+(?:\.\d+)?)\s*(?:jod|دينار)?/i;
+    const limit = text.match(budget);
+    if (limit && !(Number(product.price) <= Number(limit[1]))) return 0;
+
+    const phrase = normalizeSearch(text.replace(budget, '')
+        .replace(/\bg\.t\.a\.?/g, 'gta')
+        .replace(/\b(?:i want|i need|looking for|for|a|an|with)\b/g, ' ')
+        .replace(/بدي|اريد|أريد/g, ' ')
+        .replace(/(?:سماعة|سماعات)/g, 'headset')
+        .replace(/لاسلكية|لاسلكي/g, 'wireless')
+        .replace(/(?:للـ?\s*)?ps\s*5\b/g, 'ps5')
+        .replace(/\bgta(?=6\b)/g, 'gta '));
+    if (!phrase) return limit ? 1 : 0;
+
+    const name = normalizeSearch(product.name);
+    if (name === phrase) return 100;
+    if (name.startsWith(phrase)) return 80;
+    if (name.includes(phrase)) return 65;
+
+    const primaryWords = [name, product.brand, product.category, product.genre, product.type, product.platform, product.platforms]
+        .flat().map(normalizeSearch).join(' ').split(' ').filter(Boolean);
+    const descriptionWords = normalizeSearch(product.description).split(' ');
+    const initials = name.split(' ').filter(word => /^\p{L}/u.test(word)).map(word => word[0]).join('');
+    const terms = phrase.split(' ');
+    let score = 0;
+    for (const term of terms) {
+        if (primaryWords.includes(term)) score += 12;
+        else if (term.length >= 2 && (term === initials || primaryWords.some(word => word.startsWith(term)))) score += 8;
+        else if (descriptionWords.includes(term)) score += 4;
+        else if (term.length >= 4 && /^\p{L}+$/u.test(term)
+            && primaryWords.some(word => /^\p{L}+$/u.test(word) && nearWord(term, word))) score += 2;
+        else return 0;
+    }
+    return Math.min(60, score / terms.length);
+}
+
+export function matchesCatalogSearch(product, query) {
+    return catalogSearchScore(product, query) > 0;
+}
