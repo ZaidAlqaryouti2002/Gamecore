@@ -30,8 +30,12 @@ export function AccountForm({ register, session }) {
     const [error, setError] = useState('');
     const title = register ? 'Create an account' : 'Welcome back';
     const action = register ? 'Sign Up' : 'Sign In';
-    const next = new URLSearchParams(window.location.search).get('next');
-    const destination = next === 'checkout' || next === 'cart' ? next : '';
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get('next');
+    const buy = params.get('buy');
+    const direct = next === 'checkout' && /^[1-9]\d*$/.test(buy ?? '');
+    const destination = direct ? 'checkout?buy=' + buy : next === 'checkout' || next === 'cart' ? next : '';
+    const authQuery = destination ? '?' + new URLSearchParams(direct ? { next, buy } : { next }) : '';
 
     async function submit(event) {
         event.preventDefault();
@@ -88,7 +92,7 @@ export function AccountForm({ register, session }) {
                     <Button type="submit" disabled={busy || session === 'loading'}>{busy ? 'Please wait…' : action}</Button>
                 </form>}
             <p className="store-auth-switch">{register ? 'Already have an account? ' : 'New to GameCore? '}
-                <a href={shop((register ? 'login' : 'register') + (destination ? '?next=' + destination : ''))}>{register ? 'Sign In' : 'Sign Up'}</a></p>
+                <a href={shop((register ? 'login' : 'register') + authQuery)}>{register ? 'Sign In' : 'Sign Up'}</a></p>
         </div>
     </section>;
 }

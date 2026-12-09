@@ -101,7 +101,15 @@ class StoreCartController
             'shipping_address' => ['required', 'string', 'max:255'],
         ]);
 
-        $method = $request->validate(['payment_method' => ['sometimes', 'in:cod,stripe']])['payment_method'] ?? 'cod';
+        $payment = $request->validate([
+            'payment_method' => ['sometimes', 'in:cod,stripe'],
+            'buy_product' => ['sometimes', 'required', 'integer', 'min:1'],
+        ]);
+        $buyProduct = $payment['buy_product'] ?? null;
+        $method = $payment['payment_method'] ?? 'cod';
+        if ($buyProduct !== null && $method !== 'stripe') {
+            throw ValidationException::withMessages(['payment_method' => 'Direct purchases require Stripe.']);
+        }
         $stripe = $method === 'stripe';
         $key = config('services.stripe.secret');
         if ($stripe && (! is_string($key) || ! str_starts_with($key, 'sk_test_')
@@ -109,9 +117,11 @@ class StoreCartController
             throw ValidationException::withMessages(['payment_method' => 'Test card payments are not configured yet.']);
         }
 
-        return DB::transaction(function () use ($request, $fields, $method, $stripe, $key) {
-            $cart = $this->lockCart($request);
-            $items = $cart->items()->orderBy('product_id')->get();
+        return DB::transaction(function () use ($request, $fields, $method, $stripe, $key, $buyProduct) {
+            $cart = $buyProduct === null ? $this->lockCart($request) : null;
+            $items = $cart
+                ? $cart->items()->orderBy('product_id')->get()
+                : collect([(object) ['product_id' => $buyProduct, 'quantity' => 1]]);
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);
             }
@@ -181,7 +191,7 @@ class StoreCartController
                 }
             }
 
-            $cart->items()->delete();
+            $cart?->items()->delete();
 
             return response()->json(['data' => $order->only(['id', 'total', 'status']) + ['checkout_url' => $checkoutUrl]], 201);
         }, 3);
