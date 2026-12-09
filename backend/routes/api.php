@@ -48,6 +48,7 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
 
 Route::get('auctions', [StoreAuctionController::class, 'index']);
 Route::prefix('store')->group(function () {
+    Route::post('stripe/webhook', \App\Http\Controllers\Api\StripeCheckoutWebhook::class);
     Route::get('products', [StoreCatalogController::class, 'index']);
 
     Route::middleware('web')->group(function () {

@@ -46,7 +46,7 @@ export default function Storefront() {
     }
 
     return <StoreLayout page={page} count={cart.count} session={session}>
-        {cart.error && !cart.addedProduct && <p role="alert" className="store-error">{cart.error}</p>}
+        {cart.error && !cart.addedProduct && page !== 'checkout' && <p role="alert" className="store-error">{cart.error}</p>}
         {content}
         <CartConfirmation cart={cart} products={catalog.products} />
     </StoreLayout>;

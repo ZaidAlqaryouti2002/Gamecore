@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Cart;
 use App\Models\Product;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class StoreCartController
@@ -98,7 +101,15 @@ class StoreCartController
             'shipping_address' => ['required', 'string', 'max:255'],
         ]);
 
-        return DB::transaction(function () use ($request, $fields) {
+        $method = $request->validate(['payment_method' => ['sometimes', 'in:cod,stripe']])['payment_method'] ?? 'cod';
+        $stripe = $method === 'stripe';
+        $key = config('services.stripe.secret');
+        if ($stripe && (! is_string($key) || ! str_starts_with($key, 'sk_test_')
+            || ! filled(config('services.stripe.webhook_secret')))) {
+            throw ValidationException::withMessages(['payment_method' => 'Test card payments are not configured yet.']);
+        }
+
+        return DB::transaction(function () use ($request, $fields, $method, $stripe, $key) {
             $cart = $this->lockCart($request);
             $items = $cart->items()->orderBy('product_id')->get();
             if ($items->isEmpty()) {
@@ -125,17 +136,54 @@ class StoreCartController
                 'subtotal' => $subtotal / 100,
                 'shipping_fee' => 3,
                 'total' => ($subtotal + 300) / 100,
-                'payment_method' => 'cod',
+                'payment_method' => $method,
                 'payment_status' => 'pending',
-                'status' => 'pending',
+                'status' => $stripe ? 'awaiting_payment' : 'pending',
             ]);
             $order->save();
             foreach ($lines as $line) {
                 $order->items()->make()->forceFill($line)->save();
             }
+            $checkoutUrl = null;
+            if ($stripe) {
+                $reference = (string) Str::uuid();
+                $order->forceFill(['stripe_checkout_reference' => $reference])->save();
+                $storefront = rtrim(config('services.stripe.storefront_url'), '/');
+                try {
+                    $checkout = Http::asForm()->withToken($key)->timeout(8)->post('https://api.stripe.com/v1/checkout/sessions', [
+                        'mode' => 'payment',
+                        'allowed_payment_method_types' => ['card'],
+                        'client_reference_id' => $reference,
+                        'customer_email' => $request->user()->email,
+                        'success_url' => $storefront.'/shop/profile?section=orders',
+                        'cancel_url' => $storefront.'/shop/checkout?payment=cancelled',
+                        'expires_at' => now()->addMinutes(31)->timestamp,
+                        'line_items' => [[
+                            'quantity' => 1,
+                            'price_data' => [
+                                'currency' => StripeCheckoutWebhook::CURRENCY,
+                                'unit_amount' => StripeCheckoutWebhook::sandboxAmount((float) $order->total),
+                                'product_data' => ['name' => 'GameCore Order #GC-'.$order->id],
+                            ],
+                        ]],
+                    ]);
+                } catch (ConnectionException) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => 'Could not connect to Stripe. Your cart is unchanged. Please try again.',
+                    ]);
+                }
+                $checkoutUrl = $checkout->json('url');
+                if (! $checkout->successful() || ! is_string($checkoutUrl)) {
+                    $message = $checkout->json('error.param') === 'line_items[0][price_data][currency]'
+                        ? 'Test card payments in USD are unavailable on the connected Stripe account. Your cart is unchanged.'
+                        : 'Stripe could not start checkout. Your cart is unchanged.';
+                    throw ValidationException::withMessages(['payment_method' => $message]);
+                }
+            }
+
             $cart->items()->delete();
 
-            return response()->json(['data' => $order->only(['id', 'total', 'status'])], 201);
+            return response()->json(['data' => $order->only(['id', 'total', 'status']) + ['checkout_url' => $checkoutUrl]], 201);
         }, 3);
     }
 

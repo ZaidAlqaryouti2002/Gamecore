@@ -392,8 +392,18 @@
     .store-checkout-panel { padding: clamp(16px, 2.5vw, 24px); }
     .store-checkout-panel h2 { font-size: 21px; margin-bottom: 16px; }
     .store-checkout-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .store-checkout-method { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--store-tint); border: 1px solid var(--store-line); border-radius: 10px; }
-    .store-checkout-method p, .store-checkout-summary small { color: var(--store-muted); }
+    .store-payment-options { display: grid; gap: 8px; }
+    .store-checkout-method {
+        display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center;
+        gap: 10px; padding: 12px; cursor: pointer;
+        border: 1px solid var(--store-line); border-radius: 10px;
+    }
+    .store-checkout-method:is(:hover, :has(:checked)) { background: var(--store-tint); }
+    .store-checkout-method:has(:checked) { border-color: var(--store-action); }
+    .store-checkout-method input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--store-action); }
+    .store-checkout-method > i { color: var(--store-action); }
+    .store-checkout-method small { display: block; }
+    .store-checkout-method small, .store-checkout-summary small { color: var(--store-muted); }
     .store-checkout-summary ul { padding: 0; margin: 0; list-style: none; }
     .store-checkout-summary li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding-block: 10px; border-bottom: 1px solid var(--store-line); }
     .store-checkout-summary li .store-cart-image { width: 40px; height: 40px; }
