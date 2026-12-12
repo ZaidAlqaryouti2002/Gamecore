@@ -45,15 +45,44 @@ export function catalogSearchScore(product, query) {
     if (name.startsWith(phrase)) return 80;
     if (name.includes(phrase)) return 65;
 
+    const nameWords = name.split(' ').filter(Boolean);
+    const terms = phrase.split(' ');
+    if (terms.length === 1 && phrase.length >= 3) {
+        const compactName = nameWords.join('');
+        if (compactName === phrase) return 90;
+        if (compactName.startsWith(phrase)) return 74;
+    }
+
+    // Match ordered word prefixes, such as "wire gam head", before broader catalog matches.
+    if (terms.length > 1 && terms.every(term => term.length >= 2 || /^\d$/u.test(term))) {
+        let nextIndex = 0;
+        const orderedMatch = terms.every(term => {
+            const index = nameWords.findIndex((word, position) => position >= nextIndex && word.startsWith(term));
+            if (index === -1) return false;
+            nextIndex = index + 1;
+            return true;
+        });
+        if (orderedMatch) return 55;
+    }
+
+    const initials = nameWords.filter(word => /^\p{L}/u.test(word)).map(word => word[0]).join('');
+    const compactQuery = terms.join('');
+    const alphabeticInitials = terms.length === 1 || terms.every(term => /^\p{L}$/u.test(term));
+    if (alphabeticInitials && compactQuery.length >= 2) {
+        if (initials === compactQuery) return 52;
+        if (initials.startsWith(compactQuery)) return 44;
+    }
+
     const primaryWords = [name, product.brand, product.category, product.genre, product.type, product.platform, product.platforms]
         .flat().map(normalizeSearch).join(' ').split(' ').filter(Boolean);
     const descriptionWords = normalizeSearch(product.description).split(' ');
-    const initials = name.split(' ').filter(word => /^\p{L}/u.test(word)).map(word => word[0]).join('');
-    const terms = phrase.split(' ');
     let score = 0;
     for (const term of terms) {
         if (primaryWords.includes(term)) score += 12;
-        else if (term.length >= 2 && (term === initials || primaryWords.some(word => word.startsWith(term)))) score += 8;
+        else if (term.length >= 2 && initials.startsWith(term)) score += 16;
+        else if (term.length >= 2 && primaryWords.some(word => word.startsWith(term))) score += 8;
+        else if (term.length >= 4 && /^\p{L}+$/u.test(term)
+            && nameWords.some(word => /^\p{L}+$/u.test(word) && nearWord(term, word))) score += 6;
         else if (descriptionWords.includes(term)) score += 4;
         else if (term.length >= 4 && /^\p{L}+$/u.test(term)
             && primaryWords.some(word => /^\p{L}+$/u.test(word) && nearWord(term, word))) score += 2;
