@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Button, EmptyState, ProductImage } from './StoreControls.jsx';
-
-import { shop } from './storefrontData.js';
+import React, { useEffect, useRef, useState } from 'react';
+import { Button, EmptyState, Icon, ProductImage } from './StoreControls.jsx';
+import { money, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 
-const currency = new Intl.NumberFormat('en-JO', { style: 'currency', currency: 'JOD' });
+const fullDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium', timeStyle: 'short' });
+const emptyFilters = { min: '', max: '', condition: '' };
+const currentPrice = auction => Number(auction.highest_bid ?? auction.starting_price);
+const conditionLabel = condition => condition === 'used' ? 'Used' : 'New';
+const detailsUrl = id => 'auctions/' + encodeURIComponent(id);
 
 function timeLeft(end, now) {
     const minutes = Math.ceil((Date.parse(end) - now) / 60000);
@@ -15,166 +18,216 @@ function timeLeft(end, now) {
 }
 
 export default function Auctions({ id, session }) {
-    return id ? <AuctionDetails id={id} session={session} /> : <AuctionList />;
+    return id ? <AuctionDetails key={id} id={id} session={session} /> : <AuctionList />;
 }
-
-const emptyFilters = { min: '', max: '', condition: '' };
 
 function AuctionList() {
     const [filters, setFilters] = useState(emptyFilters);
     const [draft, setDraft] = useState(emptyFilters);
     const [sort, setSort] = useState('ending');
     const [auctions, setAuctions] = useState(null);
-    const [error, setError] = useState(false);
+    const [error, setError] = useState('');
+    const [revision, setRevision] = useState(0);
     const [now, setNow] = useState(Date.now);
 
     useEffect(() => {
         const controller = new AbortController();
-        fetch('/api/auctions', { signal: controller.signal })
-            .then(response => {
+        async function refresh() {
+            try {
+                const response = await fetch('/api/auctions', { signal: controller.signal, cache: 'no-store' });
                 if (!response.ok) throw new Error('Could not load auctions.');
-                return response.json();
-            })
-            .then(({ data }) => setAuctions(data))
-            .catch(error => { if (error.name !== 'AbortError') setError(true); });
-        const timer = setInterval(() => setNow(Date.now()), 15000);
-        return () => {
-            controller.abort();
-            clearInterval(timer);
-        };
-    }, []);
+                const { data } = await response.json();
+                if (controller.signal.aborted) return;
+                setAuctions(data);
+                setError('');
+            } catch (failure) {
+                if (!controller.signal.aborted) setError(failure.message);
+            }
+        }
+        refresh();
+        const timer = setInterval(refresh, 15000);
+        const clock = setInterval(() => setNow(Date.now()), 1000);
+        return () => { controller.abort(); clearInterval(timer); clearInterval(clock); };
+    }, [revision]);
 
-    const open = auctions?.filter(auction => Date.parse(auction.ends_at) > now);
-
-    const filterProducts = (open ?? []).map(auction => ({
-        ...auction, condition: auction.condition === 'used' ? 'Used' : 'New',
-    }));
-    const min = Number(draft.min);
-    const max = draft.max === '' ? Infinity : Number(draft.max);
-    const invalid = min < 0 || max < min;
-    const visible = filterProducts.filter(auction => {
-        const price = Number(auction.highest_bid ?? auction.starting_price);
+    const open = auctions?.filter(auction => Date.parse(auction.ends_at) > now) ?? [];
+    const invalid = draft.max !== '' && Number(draft.max) < Number(draft.min);
+    const filtered = Object.values(filters).some(Boolean);
+    const visible = open.filter(auction => {
+        const price = currentPrice(auction);
         return price >= Number(filters.min) && (filters.max === '' || price <= Number(filters.max))
-            && (!filters.condition.length || filters.condition === auction.condition);
-    });
-    visible.sort((a, b) => sort === 'ending'
+            && (!filters.condition || filters.condition === conditionLabel(auction.condition));
+    }).sort((a, b) => sort === 'ending'
         ? Date.parse(a.ends_at) - Date.parse(b.ends_at)
-        : (Number(a.highest_bid ?? a.starting_price) - Number(b.highest_bid ?? b.starting_price)) * (sort === 'low' ? 1 : -1));
+        : (currentPrice(a) - currentPrice(b)) * (sort === 'low' ? 1 : -1));
 
-    return <>
-        <header className="store-results-heading">
-            <div><h1>Auctions</h1><p>Browse pieces currently up for auction.</p></div>
+    function reset() {
+        setDraft(emptyFilters);
+        setFilters(emptyFilters);
+    }
+
+    return <div className="store-auctions-page">
+        <header className="store-results-heading store-auctions-heading">
+            <div><h1>Auctions</h1><p>Browse gaming gear and place your bid.</p></div>
         </header>
-        {open?.length > 0 && <div className="store-auction-results">
-            <section aria-label="Auction results">
-                <div className="store-auction-toolbar">
-                    <form className="store-auction-filters" aria-label="Auction filters" onSubmit={event => {
-                        event.preventDefault();
-                        if (!invalid) setFilters(draft);
-                    }}>
-                        <label>Condition
-                            <select value={draft.condition} onChange={event => setDraft({ ...draft, condition: event.target.value })}>
-                                <option value="">All conditions</option>
-                                <option value="New">New</option>
-                                <option value="Used">Used</option>
-                            </select>
-                        </label>
-                        {['min', 'max'].map(key => <label key={key}>{key === 'min' ? 'Min (JOD)' : 'Max (JOD)'}
-                            <input type="number" min="0" step="0.001" value={draft[key]}
-                                onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
-                        </label>)}
-                        <Button type="submit" disabled={invalid}>Apply</Button>
-                        <Button variant="outline" onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); }}>Reset</Button>
-                    </form>
-                    <label className="store-sort">Sort by
-                        <select value={sort} onChange={event => setSort(event.target.value)}>
-                            <option value="ending">Ending soon</option>
-                            <option value="low">Price: Low to High</option>
-                            <option value="high">Price: High to Low</option>
+        {error && <p className="store-error" role="alert">{error} <button type="button" className="store-text-button"
+            onClick={() => setRevision(value => value + 1)}>Try again</button></p>}
+        {!auctions && !error && <p role="status">Loading auctions…</p>}
+        {auctions && !open.length && <EmptyState title="No open auctions" icon="clock"
+            action={<Button href={shop('catalog')}>Browse products</Button>} />}
+        {open.length > 0 && <section aria-label="Open auctions" className="store-auction-results">
+            <div className="store-panel store-auction-toolbar">
+                <form className="store-auction-filters" aria-label="Auction filters" onSubmit={event => {
+                    event.preventDefault();
+                    if (!invalid) setFilters(draft);
+                }}>
+                    <label>Condition
+                        <select value={draft.condition} onChange={event => setDraft({ ...draft, condition: event.target.value })}>
+                            <option value="">All conditions</option>
+                            <option value="New">New</option>
+                            <option value="Used">Used</option>
                         </select>
                     </label>
-                </div>
-                {invalid && <p className="store-error" role="alert">Enter a valid range with the minimum at or below the maximum.</p>}
-                <p className="store-auction-count" role="status">{visible.length} {visible.length === 1 ? 'auction' : 'auctions'}</p>
-                <div className="store-product-grid">
-            {visible.map(auction => <article className="store-panel store-product-card" key={auction.id}>
-                <div className="store-card-image"><ProductImage product={auction} /></div>
-                <div className="store-card-meta">
-                    <span>{auction.condition}</span>
-                    <time dateTime={auction.ends_at}>{timeLeft(auction.ends_at, now)}</time>
-                </div>
-                <h3><a href={shop("auctions/" + auction.id)}>{auction.name}</a></h3>
-                <div className="store-card-bottom">
-                    <span>{auction.highest_bid == null ? 'Starting price' : 'Highest bid'}</span>
-                    <strong>{currency.format(auction.highest_bid ?? auction.starting_price)}</strong>
-                </div>
-            </article>)}
-                </div>
-                {visible.length === 0 && <EmptyState title="No matching auctions">Try adjusting your filters.</EmptyState>}
-            </section>
-        </div>}
-        {error && <p role="alert">Could not load auctions. Please reload and try again.</p>}
-        {!error && !auctions && <p role="status">Loading auctions…</p>}
-        {open?.length === 0 && <EmptyState title="No open auctions" />}
-    </>;
+                    <fieldset>
+                        <legend>Bid range (JOD)</legend>
+                        <div>{['min', 'max'].map(key => <input key={key} type="number" min="0" step="0.01" value={draft[key]}
+                            placeholder={key === 'min' ? 'Min' : 'Max'} aria-label={key === 'min' ? 'Minimum bid (JOD)' : 'Maximum bid (JOD)'}
+                            onChange={event => setDraft({ ...draft, [key]: event.target.value })} />)}</div>
+                    </fieldset>
+                    <Button type="submit" disabled={invalid}>Apply filters</Button>
+                    {(filtered || Object.values(draft).some(Boolean)) && <button className="store-text-button" type="button" onClick={reset}>Reset</button>}
+                </form>
+                <label className="store-sort">Sort by
+                    <select value={sort} onChange={event => setSort(event.target.value)}>
+                        <option value="ending">Ending soon</option>
+                        <option value="low">Lowest bid</option>
+                        <option value="high">Highest bid</option>
+                    </select>
+                </label>
+                {invalid && <p className="store-error" role="alert">Maximum bid must be at least the minimum.</p>}
+            </div>
+            <p className="store-auction-count" role="status">{visible.length} {visible.length === 1 ? 'auction' : 'auctions'}</p>
+            {visible.length ? <div className="store-product-grid">
+                {visible.map(auction => <a className="store-panel store-product-card store-purchase-card store-auction-card"
+                    key={auction.id} href={shop(detailsUrl(auction.id))}>
+                    <div className="store-card-image"><ProductImage product={auction} /></div>
+                    <div className="store-card-meta">
+                        <span>{conditionLabel(auction.condition)}</span>
+                        <time className="store-auction-time" dateTime={auction.ends_at}><Icon name="clock" /> {timeLeft(auction.ends_at, now)}</time>
+                    </div>
+                    <h3>{auction.name}</h3>
+                    <div className="store-auction-card-price">
+                        <div><small>{auction.highest_bid == null ? 'Starting bid' : 'Current bid'}</small><strong>{money(currentPrice(auction))}</strong></div>
+                        <span>{auction.bid_count} {auction.bid_count === 1 ? 'bid' : 'bids'}</span>
+                    </div>
+                </a>)}
+            </div> : <EmptyState title="No matching auctions" action={<Button variant="outline" onClick={reset}>Clear filters</Button>} />}
+        </section>}
+    </div>;
 }
 
 function AuctionDetails({ id, session }) {
     const [auction, setAuction] = useState(null);
     const [revision, setRevision] = useState(0);
     const [message, setMessage] = useState('');
-    const [error, setError] = useState('');
+    const [loadError, setLoadError] = useState('');
+    const [bidError, setBidError] = useState('');
+    const [amount, setAmount] = useState('');
     const [busy, setBusy] = useState(false);
-    const path = 'auctions/' + encodeURIComponent(id);
+    const [now, setNow] = useState(Date.now);
+    const submitting = useRef(false);
+    const path = detailsUrl(id);
 
     useEffect(() => {
         const controller = new AbortController();
         function refresh() {
-            storeRequest(path, { signal: controller.signal }).then(({ data }) => setAuction(data))
-                .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
+            storeRequest(path, { signal: controller.signal }).then(({ data }) => {
+                if (controller.signal.aborted) return;
+                setAuction(data);
+                setLoadError('');
+            }).catch(failure => { if (!controller.signal.aborted) setLoadError(failure.message); });
         }
         refresh();
-        const timer = setInterval(refresh, 15000);
+        const timer = setInterval(refresh, 5000);
         return () => { controller.abort(); clearInterval(timer); };
-    }, [path, revision]);
+    }, [path, revision, session]);
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, []);
 
     async function bid(event) {
         event.preventDefault();
-        const amount = new FormData(event.currentTarget).get('amount');
+        if (submitting.current) return;
+        submitting.current = true;
         setBusy(true);
-        setError('');
+        setBidError('');
         setMessage('');
         try {
             const { message } = await storeRequest(path + '/bids', { method: 'POST', data: { amount } });
             setMessage(message);
+            setAmount('');
         } catch (failure) {
-            setError(failure.message);
+            setBidError(failure.fields.amount?.[0] ?? failure.message);
         } finally {
             setBusy(false);
+            submitting.current = false;
             setRevision(value => value + 1);
         }
     }
 
-    return <>
-        <Button variant="outline" href={shop('auctions')}>Back to Auctions</Button>
-        {error && <p role="alert">{error}</p>}
-        {message && <p role="status">{message}</p>}
-        {auction ? <div className="store-detail">
-            <div className="store-panel store-detail-image"><ProductImage product={auction} /></div>
-            <section className="store-detail-main">
-                <h1>{auction.name}</h1>
-                <p>{auction.description}</p>
-                <p>{auction.condition === 'used' ? 'Used' : 'New'} · {auction.ended ? 'Ended' : timeLeft(auction.ends_at, Date.now())}</p>
-                <p>{auction.highest_bid == null ? 'Starting price' : 'Highest bid'} · {currency.format(auction.highest_bid ?? auction.starting_price)}</p>
-                {auction.ended ? <p>{auction.you_won ? 'You won this auction.' : auction.winner ? 'Winner: ' + auction.winner : 'No winning bid.'}</p>
-                    : session === 'signed-in' ? <form className="store-buy" onSubmit={bid}>
-                        <label className="store-field">Your bid (JOD)
-                            <input name="amount" required type="number" min={auction.minimum_bid} step="0.01" />
-                        </label>
-                        <p>Minimum bid: {currency.format(auction.minimum_bid)}</p>
-                        <Button type="submit" disabled={busy}>Place bid</Button>
-                    </form> : session === 'guest' ? <Button href={shop('login')}>Sign in to bid</Button> : null}
-            </section>
-        </div> : !error && <p role="status">Loading auction…</p>}
-    </>;
+    const ended = auction && (auction.ended || Date.parse(auction.ends_at) <= now);
+    return <div className="store-product-page store-auction-detail">
+        <a className="store-product-back" href={shop('auctions')}><Icon name="arrow-left" /> Back to Auctions</a>
+        {loadError && <p className="store-error" role="alert">{loadError} <button type="button" className="store-text-button"
+            onClick={() => setRevision(value => value + 1)}>Try again</button></p>}
+        {!auction && !loadError && <p role="status">Loading auction…</p>}
+        {auction && <>
+            <div className="store-detail">
+                <div className="store-panel store-detail-image"><ProductImage product={auction} /></div>
+                <section className="store-detail-main">
+                    <h1>{auction.name}</h1>
+                    <div className="store-product-meta">
+                        <span>{conditionLabel(auction.condition)}</span>
+                        {auction.platform && <span><Icon name="controller" /> {auction.platform}</span>}
+                    </div>
+                    <div className="store-panel store-product-offer">
+                        <div className="store-auction-offer-meta">
+                            <span>{auction.highest_bid == null ? 'Starting bid' : ended ? 'Winning bid' : 'Current bid'}</span>
+                            <time className="store-auction-time" dateTime={auction.ends_at}><Icon name="clock" /> {ended ? 'Ended' : timeLeft(auction.ends_at, now)}</time>
+                        </div>
+                        <strong className="store-price">{money(currentPrice(auction))}</strong>
+                        <p className="store-auction-muted">{auction.bid_count} {auction.bid_count === 1 ? 'bid' : 'bids'}</p>
+                        {ended ? <AuctionOutcome auction={auction} /> : session === 'signed-in' ?
+                            <form className="store-buy store-auction-bid" onSubmit={bid}>
+                                <label className="store-field">Your bid (JOD)
+                                    <input name="amount" required type="number" min={auction.minimum_bid} step="0.01"
+                                        value={amount} onChange={event => setAmount(event.target.value)} aria-describedby="auction-minimum" />
+                                </label>
+                                <Button type="submit" disabled={busy}>{busy ? 'Placing bid…' : 'Place bid'}</Button>
+                                <p id="auction-minimum">Minimum bid: {money(auction.minimum_bid)}</p>
+                                {bidError && <p className="store-error" role="alert">{bidError}</p>}
+                                {message && <p role="status">{message}</p>}
+                            </form> : session === 'guest' ? <Button href={shop('login')}>Sign in to bid</Button> : null}
+                    </div>
+                </section>
+            </div>
+            <div className="store-specs">
+                {auction.description && <section className="store-panel"><h2>Description</h2><p>{auction.description}</p></section>}
+                <section className="store-panel"><h2>Auction details</h2><dl>
+                    <div><dt>{ended ? 'Ended on' : 'Ends on'}</dt><dd><time dateTime={auction.ends_at}>{fullDate.format(new Date(auction.ends_at))}</time></dd></div>
+                    <div><dt>Condition</dt><dd>{conditionLabel(auction.condition)}</dd></div>
+                    <div><dt>Starting bid</dt><dd>{money(auction.starting_price)}</dd></div>
+                </dl></section>
+            </div>
+        </>}
+    </div>;
+}
+
+function AuctionOutcome({ auction }) {
+    const message = !auction.ended ? 'Finalizing the auction…' : auction.you_won ? 'You won this auction.'
+        : auction.winner ? 'This auction has a winner.' : 'This auction ended without any bids.';
+
+    return <div className="store-buy store-auction-outcome"><strong>{message}</strong></div>;
 }

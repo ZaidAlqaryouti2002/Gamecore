@@ -226,8 +226,6 @@
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
         :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: transform 200ms ease-out, border-color 200ms ease-out; }
         :is(.store-purchase-card, .store-match-card, .home-explore-card):hover { transform: scale(1.015); }
-        .store-auction-results .store-product-card { transition: transform 200ms ease-out; }
-        .store-auction-results .store-product-card:hover { transform: scale(1.025); }
     }
     .store-card-image { position: relative; display: grid; place-items: center; aspect-ratio: 1.65; padding-block: 6px 12px; border-bottom: 1px solid var(--store-line); }
     .store-card-image img { position: absolute; inset: 6px 0 12px; }
@@ -267,17 +265,42 @@
 
     .store-results-heading h1, .store-cart-page h1 { font-size: clamp(30px, 4vw, 48px); }
     .store-results-heading p { margin-top: 4px; color: var(--store-muted); }
-    .store-auction-results { margin-top: 20px; }
-    .store-auction-toolbar, .store-auction-filters {
-        display: flex; flex-wrap: wrap; align-items: end; gap: 8px;
+    .store-auctions-page { display: grid; gap: 20px; }
+    .store-auctions-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .store-auction-toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 14px; padding: clamp(12px, 2vw, 18px); }
+    .store-auction-filters {
+        display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px;
     }
-    .store-auction-toolbar { gap: 12px 20px; }
-    .store-auction-filters label { display: grid; gap: 4px; font-size: 13px; }
-    .store-auction-filters input { width: 88px; }
-    .store-auction-toolbar .store-sort { margin-inline-start: auto; }
-    .store-auction-toolbar :is(input, select, .store-button) { min-height: 42px; }
-    .store-auction-toolbar .store-button { border-radius: 35px; }
+    .store-auction-filters label, .store-auction-filters legend { font-size: 13px; font-weight: 700; }
+    .store-auction-filters label { display: grid; gap: 4px; }
+    .store-auction-filters fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+    .store-auction-filters legend { margin-bottom: 4px; padding: 0; }
+    .store-auction-filters fieldset > div { display: flex; gap: 6px; }
+    .store-auction-filters input { width: clamp(70px, 9vw, 105px); }
+    .store-auction-toolbar .store-error { flex-basis: 100%; }
+    .store-auction-toolbar :is(input, select, .store-button, .store-text-button) { min-height: 42px; }
+    .store-auctions-page .store-button, .store-auction-outcome .store-button { border-radius: 35px; }
+    .store-auction-offer-meta {
+        display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
     .store-auction-count { margin-block: 12px; color: var(--store-muted); }
+    .store-auction-card { color: var(--store-ink); gap: 5px; }
+    .store-auction-card h3 { overflow-wrap: anywhere; }
+    .store-auction-card-price { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; padding-top: 8px; }
+    .store-auction-card-price div { display: grid; gap: 2px; }
+    .store-auction-card-price strong { font-size: clamp(16px, 1.7vw, 22px); }
+    .store-auction-muted, .store-auction-card-price :is(small, span) { color: var(--store-muted); font-size: 13px; }
+    .store-auction-time { color: var(--store-action); white-space: nowrap; }
+    .store-auction-offer-meta { font-weight: 750; }
+    .store-auction-detail .store-product-offer .store-price { font-family: var(--store-display); }
+    .store-auction-bid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    .store-auction-bid p { grid-column: 1 / -1; margin-top: 0; }
+    .store-auction-outcome { display: grid; justify-items: start; gap: 8px; }
+    .store-auction-outcome p { margin-top: 0; }
+    @media (max-width: 440px) {
+        .store-auction-bid { grid-template-columns: 1fr; }
+        .store-auction-bid #auction-minimum { grid-row: 2; }
+    }
     .store-catalog-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
     .store-catalog-layout .store-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .store-catalog-toolbar, .store-catalog-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }

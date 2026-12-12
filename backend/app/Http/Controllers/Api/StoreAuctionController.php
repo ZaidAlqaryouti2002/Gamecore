@@ -15,7 +15,7 @@ class StoreAuctionController
     {
         $auctions = Auction::query()->where('status', 'open')->where('starts_at', '<=', now())
             ->where('ends_at', '>', now())->whereHas('product', fn ($query) => $query->where('is_active', true))
-            ->with('product.images')->withMax('bids', 'amount')->orderBy('ends_at')->get();
+            ->with('product.images')->withMax('bids', 'amount')->withCount('bids')->orderBy('ends_at')->get();
 
         return response()->json(['data' => $auctions->map(fn (Auction $auction) => $this->data($auction))]);
     }
@@ -25,7 +25,7 @@ class StoreAuctionController
         abort_unless(in_array($auction->status, ['open', 'closed'], true)
             && Carbon::parse($auction->starts_at)->lte(now()) && $auction->product->is_active, 404);
 
-        $auction->load('product.images')->loadMax('bids', 'amount');
+        $auction->load('product.images')->loadMax('bids', 'amount')->loadCount('bids');
         $data = $this->data($auction);
         $winner = $data['ended'] ? $auction->bids()->orderByDesc('amount')->orderBy('id')->first() : null;
 
@@ -96,6 +96,8 @@ class StoreAuctionController
             'name' => $auction->product->name,
             'condition' => $auction->product->condition,
             'image' => $image ? asset($image->image_path) : null,
+            'platform' => $auction->product->platform,
+            'bid_count' => $auction->bids_count,
             'starting_price' => $auction->starting_price,
             'highest_bid' => $highest,
             'minimum_bid' => ($highest === null ? $this->cents($auction->starting_price)
