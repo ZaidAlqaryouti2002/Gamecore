@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import { Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
-import { discount, productOptions } from './storefrontData.js';
+import { discount, productOptions, shop } from './storefrontData.js';
 
 const options = {
     consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', fields: [['brand', 'Brand']] },
@@ -13,6 +13,30 @@ const options = {
     catalog: { title: 'Shop', description: 'Browse consoles, games, and accessories.', fields: [['category', 'Category'], ['brand', 'Brand'], ['platform', 'Platform']] },
 };
 const platforms = { PlayStation: /playstation|ps[345]|sony/i, Xbox: /xbox|microsoft/i, Nintendo: /nintendo|switch/i, PC: /\bpc\b/i };
+const catalogShortcuts = [
+    ['All', 'bag', 'catalog'],
+    ['PlayStation', 'playstation', 'catalog', 'PlayStation'],
+    ['Xbox', 'xbox', 'catalog', 'Xbox'],
+    ['Nintendo', 'nintendo-switch', 'catalog', 'Nintendo'],
+    ['PC Gaming', 'pc-display', 'catalog', 'PC'],
+    ['Accessories', 'headphones', 'accessories'],
+];
+
+function CatalogShortcuts({ page, platform }) {
+    return <nav className="store-catalog-shortcuts" aria-label="Browse by platform or category">
+        {catalogShortcuts.map(([label, icon, destination, platformFilter]) => {
+            const href = shop(destination) + (platformFilter ? '?' + new URLSearchParams({ platform: platformFilter }) : '');
+            const current = platformFilter
+                ? platform === platformFilter && page !== 'accessories'
+                : page === destination && (!platform || destination === 'accessories');
+            return <a key={label} href={href} aria-current={current ? 'page' : undefined}>
+                <span className="store-catalog-shortcut-icon"><Icon name={icon} /></span>
+                <span>{label}</span>
+            </a>;
+        })}
+    </nav>;
+}
+
 const sorts = {
     newest: (a, b) => Number(b.id) - Number(a.id),
     'price-low': (a, b) => Number(a.price) - Number(b.price),
@@ -77,6 +101,7 @@ export default function Catalog({ page, catalog, cart }) {
         <section className="store-results-heading">
             <div><h1>{title}</h1><p>{description}</p></div>
         </section>
+        {page !== 'deals' && <CatalogShortcuts page={page} platform={platformPattern ? platform : null} />}
         <CatalogStatus catalog={catalog}>
             <div className="store-catalog-layout">
                 <CatalogFilters {...{ products, fields, selections: draft, change, reset, apply, invalid, open, setOpen }} currency="JOD" />
