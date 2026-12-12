@@ -4,7 +4,7 @@
     --store-primary-text: #171126;
     --store-primary-fill-hover: #e9e7f2;
     position: relative; isolation: isolate; overflow: hidden;
-    background: var(--store-surface); color: white; border: 1px solid #7a609978; border-radius: 12px; box-shadow: 0 14px 50px #08061180;
+    background: var(--store-surface); color: white; border: 1px solid #7a609978; border-radius: 12px; box-shadow: var(--store-campaign-shadow, 0 14px 50px #08061180);
 }
 .campaign :focus-visible { outline-color: var(--store-primary-fill); }
 .slides { position: relative; height: clamp(370px, 32vw, 470px); }
