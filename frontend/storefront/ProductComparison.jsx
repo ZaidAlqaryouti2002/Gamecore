@@ -15,6 +15,10 @@ const fields = [
     ['Stock', product => Number(product.stock) > 0 ? 'In stock' : 'Out of stock'],
 ];
 
+function canCompare(first, second) {
+    return Boolean(first?.comparisonGroup && first.comparisonGroup === second?.comparisonGroup && first.id !== second.id);
+}
+
 function ProductPicker({ label, product, options, disabled, onSelect }) {
     const [query, setQuery] = useState('');
     const results = query.trim() ? options.map(item => ({ item, score: catalogSearchScore(item, query) }))
@@ -40,6 +44,7 @@ function ProductPicker({ label, product, options, disabled, onSelect }) {
 export default function ProductComparison({ product: fixedProduct, products = [] }) {
     const dialog = useRef(null);
     const titleId = useId();
+    const heading = useRef(null);
     const [catalogProducts, setCatalogProducts] = useState(null);
     const [catalogError, setCatalogError] = useState('');
     const [opened, setOpened] = useState(false);
@@ -53,9 +58,11 @@ export default function ProductComparison({ product: fixedProduct, products = []
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const other = candidates.find(item => String(item.id) === selected);
-    const comparable = candidates.filter(item => candidates.some(peer => peer.id !== item.id && peer.category === item.category));
-    const firstOptions = other ? comparable.filter(item => item.id !== other.id && item.category === other.category) : comparable;
-    const secondOptions = product ? comparable.filter(item => item.id !== product.id && item.category === product.category) : comparable;
+    const comparable = candidates.filter(item => candidates.some(peer => canCompare(item, peer)));
+    const firstOptions = other ? comparable.filter(item => canCompare(item, other)) : comparable;
+    const secondOptions = product ? comparable.filter(item => canCompare(item, product)) : comparable;
+    const validPair = canCompare(product, other);
+    const showingResults = showComparison && validPair;
     const comparisonFields = product?.category === 'games'
         ? [...fields.slice(0, 3), ['Genre', item => item.genre], ...fields.slice(3)]
         : fields;
@@ -76,7 +83,7 @@ export default function ProductComparison({ product: fixedProduct, products = []
 
     async function compare(event) {
         event.preventDefault();
-        if (!other || request.current) return;
+        if (!validPair || request.current) return;
         const controller = new AbortController();
         request.current = controller;
         setBusy(true);
@@ -112,28 +119,33 @@ export default function ProductComparison({ product: fixedProduct, products = []
             onClick={() => { setOpened(true); dialog.current.showModal(); }}><Icon name="stars" /> Compare for me</Button>
         <dialog className="store-panel store-comparison" ref={dialog} aria-labelledby={titleId} onClose={close}>
             <header>
-                <h2 id={titleId}>Compare for me</h2>
+                <h2 id={titleId} ref={heading} tabIndex={-1}>Compare for me</h2>
+                {showingResults && <Button className="store-comparison-edit" variant="outline" disabled={busy}
+                    onClick={() => { setShowComparison(false); heading.current.focus(); }}>Change {fixedProduct ? 'product' : 'products'}</Button>}
                 <button type="button" className="store-icon-button" aria-label="Close comparison"
                     onClick={() => dialog.current.close()}><Icon name="x-lg" /></button>
             </header>
             {catalogError && <p role="alert" className="store-error">{catalogError}</p>}
             {!fixedProduct && !catalogProducts && !catalogError && <p role="status">Loading products…</p>}
             {!fixedProduct && catalogProducts && !comparable.length && <p>No products available to compare.</p>}
-            <div className="store-comparison-pickers">
-                {fixedProduct ? <div className="store-comparison-selected">
-                    <strong>First product · {fixedProduct.name}</strong>
-                </div> : <ProductPicker label="First product" product={product} options={firstOptions}
-                    disabled={!catalogProducts || busy} onSelect={id => {
-                        setFirstId(id); setShowComparison(false); setSummary(''); setError('');
-                    }} />}
-                <ProductPicker label="Second product" product={other} options={secondOptions}
-                    disabled={(!fixedProduct && !catalogProducts) || busy} onSelect={id => {
-                        setSelected(id); setShowComparison(false); setSummary(''); setError('');
-                    }} />
-                <Button className="store-comparison-submit" disabled={!product || !other || busy}
-                    onClick={() => setShowComparison(true)}>Compare</Button>
-            </div>
-            {showComparison && product && other && <>
+            {!showingResults && <>
+                <p>Choose two products of the same kind, such as two games or two headsets.</p>
+                <div className="store-comparison-pickers">
+                    {fixedProduct ? <div className="store-comparison-selected">
+                        <strong>First product · {fixedProduct.name}</strong>
+                    </div> : <ProductPicker label="First product" product={product} options={firstOptions}
+                        disabled={!catalogProducts || busy} onSelect={id => {
+                            setFirstId(id); setShowComparison(false); setSummary(''); setError('');
+                        }} />}
+                    <ProductPicker label="Second product" product={other} options={secondOptions}
+                        disabled={(!fixedProduct && !catalogProducts) || busy} onSelect={id => {
+                            setSelected(id); setShowComparison(false); setSummary(''); setError('');
+                        }} />
+                    <Button className="store-comparison-submit" disabled={!validPair || busy}
+                        onClick={() => { setShowComparison(true); heading.current.focus(); }}>Compare</Button>
+                </div>
+            </>}
+            {showingResults && <>
                 <table aria-label="Product comparison">
                     <thead><tr>
                         <th scope="col">Feature</th>

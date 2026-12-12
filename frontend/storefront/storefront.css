@@ -830,7 +830,7 @@
         margin: auto; padding: clamp(12px, 3vw, 20px); overflow: auto;
         box-sizing: border-box; color: var(--store-ink); background: var(--store-surface);
     }
-    .store-comparison[open] { display: grid; gap: 12px; }
+    .store-comparison[open] { display: grid; gap: 9px; padding: clamp(12px, 2vw, 18px); }
     .store-comparison::backdrop { background: #100d1cc0; }
     .store-comparison-pickers, .store-comparison-picker { display: grid; gap: 8px; }
     .store-comparison .store-comparison-submit { justify-self: end; min-height: 40px; padding: 6px 14px; border-radius: 35px; }
@@ -841,11 +841,15 @@
         padding: 8px; text-align: start; border: 1px solid var(--store-line); border-radius: 8px;
         color: var(--store-ink); background: var(--store-surface);
     }
-    .store-comparison header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .store-comparison header { display: flex; align-items: center; gap: 8px; }
+    .store-comparison header h2 { flex: 1; font-size: clamp(19px, 3vw, 28px); }
+    .store-comparison h2:focus { outline: none; }
+    .store-comparison-edit.store-button { min-height: 36px; padding: 5px 10px; font-size: 13px; border-radius: 20px; }
+    .store-comparison form input { min-height: 44px; }
     .store-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; overflow-wrap: anywhere; }
-    .store-comparison :is(th, td) { padding: 6px; text-align: start; border-bottom: 1px solid var(--store-line); }
+    .store-comparison :is(th, td) { padding: 4px 6px; text-align: start; border-bottom: 1px solid var(--store-line); }
     .store-comparison thead th:first-child { width: 24%; }
-    .store-comparison img { width: 48px; height: 48px; margin-bottom: 4px; object-fit: contain; background: var(--store-image-surface); border-radius: 6px; }
+    .store-comparison img { width: 40px; height: 40px; margin-bottom: 4px; object-fit: contain; background: var(--store-image-surface); border-radius: 6px; }
     .store-comparison :is(input, select) { width: 100%; min-width: 0; }
     .store-comparison form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
     .store-comparison form label { flex: 1 1 220px; min-width: 0; }

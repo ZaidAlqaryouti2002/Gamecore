@@ -25,6 +25,8 @@ class StoreCatalogController
                 'originalPrice' => $product->price,
                 'stock' => $product->stock,
                 'condition' => $product->condition,
+                'type' => $this->accessoryType($product),
+                'comparisonGroup' => $this->comparisonGroup($product),
                 'genre' => $this->gameGenre($product),
                 'rating' => $product->visible_rating === null ? null : round((float) $product->visible_rating, 1),
                 'reviewCount' => $product->visible_review_count,
@@ -102,6 +104,8 @@ class StoreCatalogController
                 'category' => $product->category->slug,
                 'platform' => $product->platform,
                 'condition' => $product->condition,
+                'type' => $this->accessoryType($product),
+                'comparisonGroup' => $this->comparisonGroup($product),
                 'genre' => $this->gameGenre($product),
                 'rating' => $product->visible_rating === null ? null : round((float) $product->visible_rating, 1),
                 'reviewCount' => $product->visible_review_count,
@@ -110,8 +114,9 @@ class StoreCatalogController
                 'description' => mb_substr(strip_tags($product->description ?? ''), 0, 600),
             ]);
 
-        if ($products->count() !== 2 || $products->pluck('category')->unique()->count() !== 1) {
-            return response()->json(['message' => 'Choose two available catalog products from the same category.'], 422);
+        if ($products->count() !== 2 || ! $products->first()['comparisonGroup']
+            || $products->pluck('comparisonGroup')->unique()->count() !== 1) {
+            return response()->json(['message' => 'Choose two catalog products of the same kind, such as two games or two headsets.'], 422);
         }
 
         try {
@@ -191,6 +196,41 @@ class StoreCatalogController
         }
 
         return response()->json(['data' => ['answer' => mb_substr(trim($answer), 0, 1600)]]);
+    }
+
+    private function comparisonGroup(Product $product): ?string
+    {
+        $category = $product->category->slug;
+        if ($category !== 'accessories') {
+            return $category;
+        }
+
+        $type = $this->accessoryType($product);
+
+        return $type === null ? null : $category.':'.$type;
+    }
+
+    private function accessoryType(Product $product): ?string
+    {
+        if ($product->category->slug !== 'accessories') {
+            return null;
+        }
+
+        if ($product->sku === 'GC-SHOWCASE-PULSE-75') {
+            return 'Keyboard';
+        }
+
+        $types = [
+            'Headset' => '/\b(?:headsets?|headphones?)\b/i',
+            'Controller' => '/\b(?:controllers?|gamepads?|joy[- ]?cons?|wii remote|playstation move)\b/i',
+            'Keyboard' => '/\bkeyboards?\b/i',
+            'Dock' => '/\b(?:docks?|docking stations?)\b/i',
+            'Mouse' => '/\b(?:mouse|mice)\b/i',
+            'Microphone' => '/\b(?:microphones?|mics?)\b/i',
+        ];
+        $matches = array_keys(array_filter($types, fn ($pattern) => preg_match($pattern, $product->name)));
+
+        return count($matches) === 1 ? $matches[0] : null;
     }
 
     private function gameGenre(Product $product): ?string
