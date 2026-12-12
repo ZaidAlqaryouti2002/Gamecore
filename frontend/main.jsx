@@ -30,7 +30,7 @@ const screens = {
 
 const root = createRoot(document.getElementById('root'));
 if (window.location.pathname === '/') {
-    window.location.replace('/dashboard');
+    window.location.replace('/shop');
 } else if (page === 'shop') {
     import('./storefront/Storefront.jsx').then(({ default: Storefront }) => root.render(<Storefront />));
 } else {
