@@ -1,7 +1,7 @@
 @scope (.gamecore-store) {
     .store-support-page {
-        --support-gap: clamp(12px, 1.5vw, 18px);
-        --support-padding-inline: clamp(14px, 2vw, 20px);
+        --support-gap: var(--store-layout-gap);
+        --support-padding-inline: var(--store-panel-padding);
         --support-padding-block: clamp(12px, 1.5vw, 16px);
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);

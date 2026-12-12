@@ -159,7 +159,7 @@
 .category img { inset: 0; width: 100%; object-position: center 56%; }
 .category-accessories img { object-position: center 49%; }
 
-.home-explore-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.home-explore-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--store-layout-gap); }
 .home-explore-card {
     display: grid; grid-template-columns: auto minmax(0, 1fr);
     align-items: center; gap: var(--s3); padding: var(--s4);
@@ -213,6 +213,7 @@
         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
         gap: 12px clamp(16px, 3vw, 36px); align-items: start; padding: clamp(14px, 1.8vw, 22px);
         background: linear-gradient(115deg, var(--store-feature-bg), var(--store-surface) 60%);
+        min-inline-size: 0;
     }
     .store-match-intro { display: grid; justify-items: start; gap: 8px; }
     .store-match-intro p { max-width: 42ch; }

@@ -1,13 +1,13 @@
 @scope (.gamecore-store) {
     .customer-account { display: grid; gap: 18px; }
-    .customer-account h1 { font-size: clamp(28px, 3vw, 40px); }
+    .customer-account h1 { font-size: var(--store-page-heading-size); }
     .customer-account-layout {
         display: grid;
         grid-template-columns: 230px minmax(0, 1fr);
         align-items: start;
-        gap: 20px;
+        gap: var(--store-layout-gap);
     }
-    .customer-account-sidebar, .customer-account-panel { padding: clamp(14px, 2vw, 24px); }
+    .customer-account-sidebar, .customer-account-panel { padding: var(--store-panel-padding); }
     .customer-account-sidebar { display: grid; gap: 16px; }
     .customer-account-identity { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
     .customer-account-identity span {
@@ -25,7 +25,7 @@
         background: var(--store-primary); border-color: var(--store-selection-accent); color: white; font-weight: 800;
     }
     .customer-account-actions { padding-top: 12px; border-top: 1px solid var(--store-line); }
-    .customer-account-panel h2 { margin-bottom: 16px; }
+    .customer-account-panel h2 { font-size: var(--store-panel-heading-size); margin-bottom: 12px; }
     .customer-profile-form { max-width: 520px; display: grid; gap: 14px; }
     .customer-profile-form input { width: 100%; }
     .customer-account .store-button { border-radius: 35px; }
@@ -33,11 +33,12 @@
     .customer-profile-form .store-button:disabled { opacity: .55; }
     .customer-history { list-style: none; padding: 0; margin: 0; }
     .customer-history li {
-        display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(90px, auto);
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(90px, auto);
         align-items: center; gap: 12px; padding: 14px 0;
         border-bottom: 1px solid var(--store-line); overflow-wrap: anywhere;
     }
     .customer-history a { font-weight: 750; }
+    .customer-history li > strong { min-inline-size: 0; font-variant-numeric: tabular-nums; }
     .customer-history time { display: block; font-size: 13px; color: var(--store-muted); }
     .customer-history-status {
         justify-self: end; padding: 4px 9px; border-radius: 99px;
