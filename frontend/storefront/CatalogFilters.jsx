@@ -1,19 +1,36 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
 import { productOptions } from './storefrontData.js';
 
-function FilterFields({ products, fields, selections, change, invalid, currency, showAvailability = true, children }) {
+const visibleChoices = 5;
+
+function FilterGroup({ label, options, selected, toggle, initiallyOpen }) {
+    const [showAll, setShowAll] = useState(false);
+    const hasMore = options.length > visibleChoices;
+    const shown = showAll ? options : options.filter(([value], index) => index < visibleChoices || selected.includes(value));
+
+    return <details className="store-filter-group" open={initiallyOpen}>
+        <summary>
+            <span>{label}{selected.length > 0 && <small className="store-filter-count">{selected.length} selected</small>}</span>
+            <Icon name="chevron-down" />
+        </summary>
+        {shown.map(([value, text, count]) => <label className="store-filter-choice" key={value}>
+            <input type="checkbox" checked={selected.includes(value)} onChange={() => toggle(value)} />
+            <span>{text}</span><small>{count}</small>
+        </label>)}
+        {hasMore && (showAll || shown.length < options.length) && <button type="button" className="store-filter-more"
+            aria-expanded={shown.length === options.length}
+            onClick={() => setShowAll(previous => !previous)}>{showAll ? 'Show less' : 'Show more'}</button>}
+    </details>;
+}
+
+function FilterFields({ products, fields, defaultOpen, selections, change, invalid, currency, showAvailability = true, children }) {
     function toggle(key, value) {
         const current = selections[key] ?? [];
         change(key, current.includes(value) ? current.filter(option => option !== value) : [...current, value]);
     }
-    const choices = (label, key, options) => <details className="store-filter-group" key={key} open>
-        <summary>{label}</summary>
-        {options.map(([value, text, count]) => <label className="store-filter-choice" key={value}>
-            <input type="checkbox" checked={(selections[key] ?? []).includes(value)} onChange={() => toggle(key, value)} />
-            <span>{text}</span><small>{count}</small>
-        </label>)}
-    </details>;
+    const choices = (label, key, options) => <FilterGroup key={key} label={label} options={options}
+        selected={selections[key] ?? []} toggle={value => toggle(key, value)} initiallyOpen={defaultOpen.includes(key)} />;
 
     return <>
         <div className="store-filter-title"><h2>Filters</h2>{children}</div>

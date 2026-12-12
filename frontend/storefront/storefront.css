@@ -362,6 +362,30 @@
     .store-sort select { min-width: 0; }
     .store-filter-group { margin-top: 14px; border-top: 1px solid var(--store-line); }
     .store-filter-group summary { cursor: pointer; padding: 10px 4px; font-weight: 700; }
+    .store-filter-group summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; list-style: none; }
+    .store-filter-group summary::-webkit-details-marker { display: none; }
+    .store-filter-group summary > i { color: var(--store-action); font-size: 12px; }
+    .store-filter-group[open] summary > i { transform: rotate(180deg); }
+    .store-filter-count { margin-inline-start: 6px; color: var(--store-muted); font-weight: 600; }
+    .store-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+    .store-filter-chip, .store-filter-more {
+        min-height: 36px;
+        padding: 4px 10px;
+        color: var(--store-action);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .store-filter-chip {
+        display: inline-flex; align-items: center; gap: 8px;
+        max-width: 100%; overflow-wrap: anywhere; text-align: start;
+        border: 1px solid var(--store-line); border-radius: 24px; background: var(--store-tint);
+    }
+    .store-filter-more { border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 840px), (pointer: coarse) {
+        .store-filter-chip, .store-filter-more, .store-filter-group summary, .store-filter-choice { min-height: 44px; }
+    }
     .store-filter-choice { padding-inline: 6px; border-radius: 8px; cursor: pointer; }
     .store-filter-choice:is(:focus-within, :has(:checked)) { background: var(--store-tint); }
     .store-filter-choice input { accent-color: var(--store-action); }
