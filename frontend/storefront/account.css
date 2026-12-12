@@ -22,7 +22,7 @@
         color: var(--store-ink); text-align: start; cursor: pointer;
     }
     .customer-account-sidebar nav button[aria-pressed="true"] {
-        background: #243882; border-color: var(--store-action); color: white; font-weight: 800;
+        background: var(--store-primary); border-color: var(--store-selection-accent); color: white; font-weight: 800;
     }
     .customer-account-actions { padding-top: 12px; border-top: 1px solid var(--store-line); }
     .customer-account-panel h2 { margin-bottom: 16px; }
@@ -84,7 +84,7 @@
 }
 
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {@scope (.gamecore-store) {
-    .customer-account-sidebar nav button:hover { background: var(--store-tint); }
+    .customer-account-sidebar nav button[aria-pressed="false"]:hover { background: var(--store-tint); }
     .customer-history a:hover { color: var(--store-action); }
 }
 }

@@ -1,6 +1,5 @@
 import ProductComparison from './ProductComparison.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import mark from '../../backend/public/assets/gc-ligature.svg';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
@@ -9,7 +8,7 @@ const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'de
 
 function Brand() {
     return <a className="store-brand" href={shop()} aria-label="GameCore home">
-        <img src={mark} alt="" width="44" height="28" /><span>Game<span>Core</span></span>
+        <span className="store-brand-mark" aria-hidden="true" /><span>Game<span>Core</span></span>
     </a>;
 }
 
@@ -75,7 +74,7 @@ function DesktopNavigation({ page }) {
     </nav>;
 }
 
-function Header({ page, count, session }) {
+function Header({ page, count, session, lightTheme, toggleTheme }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButton = useRef(null);
     const accountPath = session === 'signed-in' ? 'profile' : 'login';
@@ -99,6 +98,10 @@ function Header({ page, count, session }) {
                     aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}
                     aria-controls="store-navigation" onClick={() => setMenuOpen(open => !open)}>
                     <Icon name={menuOpen ? 'x-lg' : 'list'} />
+                </button>
+                <button type="button" className="store-icon-button store-theme-toggle" aria-label="Light mode"
+                    aria-pressed={lightTheme} onClick={toggleTheme} title={lightTheme ? 'Switch to dark mode' : 'Switch to light mode'}>
+                    <Icon name={lightTheme ? 'moon-stars' : 'sun'} />
                 </button>
                 <a className="store-icon-button store-account-link" href={shop(accountPath)} aria-label={accountLabel}><Icon name="person" /></a>
                 <a className="store-icon-button store-cart-link" href={shop('cart')} aria-label={`Shopping cart, ${count} items`}>
@@ -161,9 +164,27 @@ export function SignOut() {
 export default function StoreLayout({ page, count, session, children }) {
     const isAuth = page === "login" || page === "register";
 
-    return <div className={isAuth ? "gamecore-store store-auth-page" : "gamecore-store"}>
+    const [lightTheme, setLightTheme] = useState(() => {
+        try {
+            return window.localStorage.getItem('gamecore.store.theme') === 'light';
+        } catch {
+            return false;
+        }
+    });
+
+    function toggleTheme() {
+        const next = !lightTheme;
+        setLightTheme(next);
+        try {
+            window.localStorage.setItem('gamecore.store.theme', next ? 'light' : 'dark');
+        } catch {
+            // The theme can still be changed when browser storage is unavailable.
+        }
+    }
+
+    return <div className={isAuth ? "gamecore-store store-auth-page" : "gamecore-store"} data-store-theme={lightTheme ? "light" : "dark"}>
         <a className="store-skip" href="#store-main">Skip to main content</a>
-        <Header page={page} count={count} session={session} />
+        <Header page={page} count={count} session={session} lightTheme={lightTheme} toggleTheme={toggleTheme} />
         <main id="store-main" className={isAuth ? "store-container store-main store-auth-main" : "store-container store-main"} tabIndex={-1}>{children}</main>
         {!isAuth && <Footer />}
     </div>;
