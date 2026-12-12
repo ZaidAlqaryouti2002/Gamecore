@@ -189,7 +189,17 @@
     .store-nav { display: flex; justify-content: center; gap: clamp(16px, 4vw, 60px); border-top: 1px solid var(--store-nav-divider); }
     .store-nav { position: relative; z-index: 3; column-gap: clamp(6px, 1.6vw, 22px); }
     .store-nav-item { position: relative; display: flex; align-items: center; padding-inline: 8px; border-block: 5px solid transparent; border-radius: 35px; }
-    .store-nav-item:is(:has([aria-expanded="true"]), :has([aria-current="page"])) { background-color: var(--store-tint); background-clip: padding-box; }
+    .store-nav-item { isolation: isolate; }
+    .store-nav-item::before {
+        content: "";
+        position: absolute;
+        inset: 3px 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+    .store-nav-item:has(> .store-nav-toggle[aria-expanded="true"]) { z-index: 1; }
+    .store-nav-item:is(:has([aria-expanded="true"]), :has([aria-current="page"]))::before { background-color: var(--store-tint); }
     .store-nav-toggle { display: grid; place-items: center; min-width: 24px; min-height: 36px; padding-inline: 3px; border: 0; background: transparent; color: var(--store-action); }
     .store-nav-panel {
         position: absolute; inset-block-start: 100%; inset-inline-start: 0;
@@ -353,7 +363,7 @@
     }
     @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
         .store-catalog-shortcuts a:hover { border-color: var(--store-action); }
-        .store-catalog-shortcuts a:not([aria-current]):hover { background: var(--store-tint); }
+        .store-catalog-shortcuts a:not([aria-current]):hover { background: var(--store-hover-tint); }
         @media (prefers-reduced-motion: no-preference) {
             .store-catalog-shortcuts a { transition: background 150ms ease, border-color 150ms ease; }
         }
@@ -959,16 +969,15 @@
     a:hover { text-decoration: none; }
     .store-button:hover { text-decoration: none; }
     .store-button--primary:hover:not(:disabled) { background: var(--store-primary-fill-hover); }
-    .store-button--outline:hover:not(:disabled) { background: var(--store-page); }
+    .store-button--outline:hover:not(:disabled) { background: var(--store-hover-tint); border-color: var(--store-action); }
     .store-button--dark:hover { background: #354b9d; }
     .store-text-button:hover { color: var(--store-ink); }
     .store-brand:hover { text-decoration: none; }
-    .store-nav-item:is(:hover, :has([aria-expanded="true"]), :has([aria-current="page"])) { background-color: var(--store-tint); background-clip: padding-box; }
+    .store-nav-item:is(:hover, :has(> .store-nav-toggle[aria-expanded="true"]))::before { background-color: var(--store-hover-tint); }
+    .store-nav-item:is(:hover, :has(> .store-nav-toggle[aria-expanded="true"])) > :is(.store-nav-link, .store-nav-toggle),
+    .store-nav-item:is(:hover, :has(> .store-nav-toggle[aria-expanded="true"])) > .store-nav-link > i { color: var(--store-ink); }
     @media (prefers-reduced-motion: no-preference) {
-        .store-nav-item {
-            background-clip: padding-box;
-            transition: background-color 150ms ease-out;
-        }
+        .store-nav-item::before { transition: background-color 150ms ease-out; }
         .store-nav a { transition: color 150ms ease-out; }
         .store-nav .store-nav-panel a { transition: background-color 150ms ease-out, color 150ms ease-out; }
         .store-nav-panel {
@@ -980,18 +989,20 @@
             transform: translateY(-5px);
             transition-delay: 0ms, 0ms, 160ms;
         }
-        .store-nav-item:hover:not(:focus-within),
-        .store-nav a:hover:not(:focus-visible) { transition-delay: 65ms; }
+        :is(.store-nav-toggle, .store-nav-link > i) { transition: color 150ms ease-out; }
+        :is(.store-icon-button, .store-button--outline) { transition: background-color 150ms ease-out, border-color 150ms ease-out; }
     }
-    .store-nav .store-nav-panel a:is(:hover, :focus-visible) { background: var(--store-tint); }
+    .store-nav .store-nav-panel a:hover { background: var(--store-hover-tint); }
     .store-nav a:is(:hover, [aria-current="page"]) { color: var(--store-ink); text-decoration: none; }
     .store-nav a:hover { text-decoration: none; }
     .store-icon-button:hover { background: var(--store-hover-tint); text-decoration: none; }
-    .store-footer nav a:is(:hover, :focus-visible) { background: var(--store-tint); color: var(--store-ink); }
-        :is(.store-purchase-card, .store-match-card, .home-explore-card):hover { border-color: var(--store-action); }
+    .store-footer nav a:hover { background: var(--store-hover-tint); color: var(--store-ink); }
+    :is(.store-purchase-card, .store-match-card, .home-explore-card):hover {
+        border-color: var(--store-action);
+        box-shadow: 0 4px 14px var(--store-shadow);
+    }
     @media (prefers-reduced-motion: no-preference) {
-        :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: transform 200ms ease-out, border-color 200ms ease-out; }
-        :is(.store-purchase-card, .store-match-card, .home-explore-card):hover { transform: scale(1.015); }
+        :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
     }
     .store-filter-choice:is(:hover, :focus-within, :has(:checked)) { background: var(--store-tint); }
     .store-product-back:hover { color: var(--store-ink); }
@@ -1001,19 +1012,16 @@
     @media (prefers-reduced-motion: no-preference) {
         .store-checkout-back:is(:hover, :focus-visible) i { transform: translateX(-3px); }
             :is(.store-cart-page, .store-checkout, .store-checkout-state) .store-button--primary:hover:not(:disabled) {
-                transform: translateY(-2px);
-                box-shadow: 0 6px 18px var(--store-shadow);
+                box-shadow: 0 4px 14px var(--store-shadow);
             }
     }
     .store-checkout-method:is(:hover, :has(:checked)) { background: var(--store-tint); }
 
-    @media (max-width: 760px) {
-        .store-mobile-nav a:is(:hover, [aria-current="page"]) { background: var(--store-tint); }
-    }
+    .store-support-faq summary:hover { color: var(--store-action); }
 }
 
 @scope (.gamecore-store) {
-    .store-comparison-matches button:hover { background: var(--store-tint); border-color: var(--store-action); }
+    .store-comparison-matches button:hover { background: var(--store-hover-tint); border-color: var(--store-action); }
     .store-comparison th a:hover { color: var(--store-action); }
 }
 }
