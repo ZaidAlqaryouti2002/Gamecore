@@ -110,6 +110,10 @@ function Header({ page, count, session, lightTheme, toggleTheme }) {
             </div>
         </div>
         <div className="store-container store-navigation-row" id="store-navigation" data-menu-open={menuOpen}>
+        <div className="store-help-nav">
+            <Button href={shop('support#setup-help')} variant="outline" className="store-compare-nav-button"
+                aria-current={page === 'support' ? 'page' : undefined}><Icon name="headset" /> GameCore Help</Button>
+        </div>
         <DesktopNavigation page={page} />
         <nav className="store-mobile-nav" aria-label="Main navigation">
             <NavigationLinks page={page} />
@@ -186,6 +190,6 @@ export default function StoreLayout({ page, count, session, children }) {
         <a className="store-skip" href="#store-main">Skip to main content</a>
         <Header page={page} count={count} session={session} lightTheme={lightTheme} toggleTheme={toggleTheme} />
         <main id="store-main" className={isAuth ? "store-container store-main store-auth-main" : "store-container store-main"} tabIndex={-1}>{children}</main>
-        {!isAuth && <Footer />}
+        {!isAuth && page !== "support" && <Footer />}
     </div>;
 }

@@ -692,7 +692,7 @@
         .store-container { width: calc(100% - 48px); }
     }
 
-    @media (max-width: 760px) {
+    @media (width < 1025px), (hover: none) and (pointer: coarse) {
         .store-nav { display: none; }
         .store-mobile-nav {
             display: flex; flex-wrap: wrap; justify-content: center;
@@ -795,11 +795,25 @@
 
 @scope (.gamecore-store) {
     .store-navigation-row { position: relative; }
-    .store-compare-nav { display: flex; justify-content: center; padding-block: 4px 8px; }
+    :is(.store-help-nav, .store-compare-nav) { display: flex; justify-content: center; padding-block: 4px 8px; }
+    .store-help-nav .store-button[aria-current="page"] { background: var(--store-tint); border-color: var(--store-action); }
     .store-compare-nav-button { min-height: 40px; border-radius: 35px; }
     .store-compare-nav-button i { color: var(--store-action); }
-    @media (min-width: 1120px) {
-        .store-compare-nav { position: absolute; inset-inline-end: 0; inset-block-start: 50%; translate: 0 -50%; padding: 0; z-index: 4; }
+    @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+        .store-navigation-row {
+            display: grid;
+            grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+            align-items: center;
+            gap: 0 10px;
+            border-top: 1px solid var(--store-nav-divider);
+        }
+        .store-navigation-row .store-nav { border-top: 0; gap: clamp(4px, 1.25vw, 20px); }
+        .store-help-nav { justify-content: start; }
+        .store-compare-nav { justify-content: end; }
+        @media (width < 1200px) {
+            .store-navigation-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .store-navigation-row .store-nav { grid-column: 1 / -1; grid-row: 1; }
+        }
     }
     .store-compare-trigger { margin-top: 12px; border-radius: 35px; }
     .store-comparison {
@@ -843,9 +857,6 @@
     @media (761px <= width < 1120px) {
         .store-nav { gap: clamp(2px, 1vw, 14px); }
         .store-nav-item { padding-inline: clamp(3px, .65vw, 8px); }
-    }
-    @media (1120px <= width < 1280px) {
-        .store-nav { justify-content: start; padding-inline-end: 184px; gap: clamp(8px, 1.1vw, 16px); }
     }
     @media (max-width: 960px) {
         .store-checkout-layout { grid-template-columns: minmax(0, 1fr); }
@@ -899,16 +910,31 @@
 @scope (.gamecore-store) {
     .store-header-actions .store-mobile-menu-button { display: none; }
 
-    @media (max-width: 760px) {
+    @media (width < 1025px), (hover: none) and (pointer: coarse) {
         .store-header-actions .store-mobile-menu-button {
             display: grid; width: 44px; height: 44px; border-radius: 50%;
             border-color: var(--store-line); background: var(--store-tint);
             color: var(--store-action); font-size: 23px;
         }
         .store-navigation-row[data-menu-open="false"] { display: none; }
-        .store-mobile-nav { display: grid; gap: 2px; justify-content: stretch; }
+        .store-mobile-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; justify-content: stretch; }
         .store-mobile-nav a { padding-inline: 12px; border-radius: 8px; }
-        .store-compare-nav { justify-content: start; }
+        .store-navigation-row :is(.store-help-nav, .store-compare-nav) { padding-block: 4px 8px; justify-content: start; }
+
+        @media (width > 620px) {
+            .store-navigation-row[data-menu-open="true"] {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: start;
+                gap: 8px 16px;
+                padding-block: 6px;
+                border-top: 1px solid var(--store-nav-divider);
+            }
+            .store-mobile-nav { grid-column: 1; grid-row: 1 / span 2; border-top: 0; padding-block: 0; }
+            .store-navigation-row :is(.store-help-nav, .store-compare-nav) { grid-column: 2; justify-content: end; padding: 0; }
+            .store-navigation-row .store-compare-nav { grid-row: 1; }
+            .store-navigation-row .store-help-nav { grid-row: 2; }
+        }
     }
 }
 

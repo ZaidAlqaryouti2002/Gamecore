@@ -1,4 +1,5 @@
 import React from 'react';
+import SupportChat from './SupportChat.jsx';
 import hero from './assets/home-hero.png';
 import { Button, Icon } from './StoreControls.jsx';
 import { CategoryLinks } from './Home.jsx';
@@ -25,22 +26,28 @@ export function About() {
 }
 
 export function Support() {
-    const sections = [
-        ['contact', 'envelope', 'Contact Us', 'Contact information will be available here.'],
-        ['shipping', 'box-seam', 'Shipping & Returns', 'Shipping and return details will be available here.'],
-        ['faq', 'question-circle', 'FAQs', 'Find answers about browsing and managing your cart.'],
-    ];
-    return <>
-        <section className="store-hero store-hero--category"><div className="store-hero-copy"><h1>Support</h1><p>Find help with GameCore.</p></div></section>
-        <div className="store-support-grid">
-            {sections.map(([id, icon, title, text]) => <section key={id} id={id} className="store-panel">
-                <span className="store-icon-tile"><Icon name={icon} /></span><h2>{title}</h2><p>{text}</p>
-            </section>)}
-        </div>
-        <section className="store-panel store-faq">
-            <h2>Frequently asked questions</h2>
-            <details open><summary>How do I find games for my platform?</summary><p>Go to <a href={shop('games')}>Games</a> and use the Platform filter to find titles for your system.</p></details>
-            <details open><summary>How do I change an item in my cart?</summary><p>Open your <a href={shop('cart')}>cart</a> to change quantities or remove items.</p></details>
-        </section>
-    </>;
+    return <div className="store-support-page">
+        <SupportChat />
+        <aside className="store-support-resources" aria-label="More help">
+            <section className="store-panel store-support-faq" aria-labelledby="support-faq-title">
+                <h2 id="support-faq-title">Frequently asked questions</h2>
+                <details>
+                    <summary>How do I find games for my platform?<Icon name="chevron-down" /></summary>
+                    <p>Go to <a href={shop('games')}>Games</a> and use the Platform filter to find titles for your system.</p>
+                </details>
+                <details>
+                    <summary>How do I change an item in my cart?<Icon name="chevron-down" /></summary>
+                    <p>Open your <a href={shop('cart')}>cart</a> to change quantities or remove items.</p>
+                </details>
+            </section>
+            <section className="store-panel store-support-orders">
+                <span className="store-icon-tile"><Icon name="receipt" /></span>
+                <div>
+                    <h2>Order history</h2>
+                    <p>Check the status of your recent orders.</p>
+                    <Button href={shop('profile?section=orders')} variant="outline">View my orders <Icon name="arrow-right" /></Button>
+                </div>
+            </section>
+        </aside>
+    </div>;
 }

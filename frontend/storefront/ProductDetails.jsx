@@ -66,6 +66,10 @@ function Product({ product, products, cart }) {
                     </div> : <Button disabled>Out of stock</Button>}
                 </div>
                 <ProductComparison product={product} products={products} />
+                {['consoles', 'accessories', 'games'].includes(product.category) && <a className="store-product-help"
+                    href={shop('support?product=' + encodeURIComponent(product.id) + '#setup-help')}>
+                    <Icon name="headset" /> Get setup help
+                </a>}
             </div>
         </div>
 
