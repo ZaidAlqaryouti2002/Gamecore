@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Auction;
+use App\Services\AuctionPayments;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -11,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class StoreAuctionController
 {
+    public function __construct(private AuctionPayments $payments) {}
+
     public function index(): JsonResponse
     {
         $auctions = Auction::query()->where('status', 'open')->where('starts_at', '<=', now())
@@ -25,15 +29,12 @@ class StoreAuctionController
         abort_unless(in_array($auction->status, ['open', 'closed'], true)
             && Carbon::parse($auction->starts_at)->lte(now()) && $auction->product->is_active, 404);
 
-        $auction->load('product.images')->loadMax('bids', 'amount')->loadCount('bids');
-        $data = $this->data($auction);
-        $winner = $data['ended'] ? $auction->bids()->orderByDesc('amount')->orderBy('id')->first() : null;
+        $auction = $this->payments->finalize($auction);
+        $auction->load(['product.images', 'winningBid', 'order'])->loadMax('bids', 'amount')->loadCount('bids');
 
-        return response()->json(['data' => $data + [
-            'description' => $auction->product->description,
-            'winner' => $winner ? 'Bidder #'.$winner->user_id : null,
-            'you_won' => $winner !== null && (int) $request->user('customer')?->id === (int) $winner->user_id,
-        ]]);
+        return response()->json(['data' => $this->data($auction)
+            + $this->payments->status($auction, $request->user('customer')?->id)
+            + ['description' => $auction->product->description]]);
     }
 
     public function myBids(Request $request): JsonResponse
@@ -44,18 +45,49 @@ class StoreAuctionController
             ->withMax(['bids as my_amount' => fn ($query) => $query->where('user_id', $userId)], 'amount')
             ->latest('ends_at')->limit(15)->get();
 
-        return response()->json(['data' => $auctions->map(function (Auction $auction) {
-            $leading = $this->cents($auction->my_amount) === $this->cents($auction->bids_max_amount);
-            $ended = $auction->status === 'closed' || Carbon::parse($auction->ends_at)->lte(now());
+        return response()->json(['data' => $auctions->map(function (Auction $auction) use ($userId) {
+            $amount = $auction->my_amount;
+            $leading = $this->cents($amount) === $this->cents($auction->bids_max_amount);
+            $auction = $this->payments->finalize($auction);
+            $payment = $this->payments->status($auction, $userId);
 
             return [
                 'id' => $auction->id,
                 'name' => $auction->product->name,
-                'amount' => $auction->my_amount,
-                'status' => $auction->status === 'cancelled' ? 'Cancelled'
-                    : ($ended ? ($leading ? 'Won' : 'Ended') : ($leading ? 'Leading' : 'Outbid')),
+                'amount' => $amount,
+                'status' => match ($payment['payment_status']) {
+                    'due' => 'Won · Payment due',
+                    'paid' => 'Paid',
+                    'expired' => 'Payment expired',
+                    'verifying' => 'Checking payment',
+                    default => match ($auction->status) {
+                        'cancelled' => 'Cancelled',
+                        'closed' => 'Ended',
+                        default => $leading ? 'Leading' : 'Outbid',
+                    },
+                },
+                'payment_due_at' => $payment['payment_due_at'],
+                'payment_status' => $payment['payment_status'],
             ];
         })]);
+    }
+
+    public function checkout(Request $request, Auction $auction): JsonResponse
+    {
+        $fields = $request->validate([
+            'recipient_name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:20'],
+            'city' => ['required', 'string', 'max:80'],
+            'shipping_address' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $url = $this->payments->checkout($auction, $request->user()->id, $request->user()->email, $fields);
+        } catch (HttpClientException) {
+            throw ValidationException::withMessages(['payment_method' => 'Could not open Stripe. You can try again before the payment deadline.']);
+        }
+
+        return response()->json(['data' => ['checkout_url' => $url]]);
     }
 
     public function bid(Request $request, Auction $auction): JsonResponse

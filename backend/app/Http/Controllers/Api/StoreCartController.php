@@ -70,7 +70,7 @@ class StoreCartController
             $cart = $this->lockCart($request);
             $products = Product::query()->whereKey(array_keys($guestItems))
                 ->where('is_active', true)->whereHas('category', fn ($query) => $query->where('is_active', true))
-                ->whereDoesntHave('auctions', fn ($query) => $query->where('status', 'open'))
+                ->whereDoesntHave('auctions', fn ($query) => $query->blocksStorePurchase())
                 ->orderBy('id')->lockForUpdate()->get();
 
             foreach ($products as $product) {
@@ -200,7 +200,7 @@ class StoreCartController
     public function orders(Request $request): JsonResponse
     {
         return response()->json(['data' => $request->user()->orders()->latest()->paginate(
-            15, ['id', 'total', 'status', 'created_at']
+            15, ['id', 'total', 'status', 'created_at', 'auction_id', 'payment_status']
         )]);
     }
 
@@ -215,7 +215,7 @@ class StoreCartController
     private function checkStock(Product $product, int $quantity): void
     {
         if (! $product->is_active || ! $product->category()->where('is_active', true)->exists()
-            || $product->stock < $quantity || $product->auctions()->where('status', 'open')->exists()) {
+            || $product->stock < $quantity || $product->auctions()->blocksStorePurchase()->exists()) {
             throw ValidationException::withMessages(['quantity' => 'Availability changed for '.$product->name.'.']);
         }
     }

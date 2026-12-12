@@ -67,6 +67,7 @@ Route::prefix('store')->group(function () {
             Route::post('cart/claim', [StoreCartController::class, 'claim'])->block();
             Route::post('checkout', [StoreCartController::class, 'checkout']);
             Route::get('bids', [StoreAuctionController::class, 'myBids']);
+            Route::post('auctions/{auction}/checkout', [StoreAuctionController::class, 'checkout'])->middleware('throttle:10,1');
             Route::get('orders', [StoreCartController::class, 'orders']);
             Route::post('auctions/{auction}/bids', [StoreAuctionController::class, 'bid'])->middleware('throttle:30,1');
         });

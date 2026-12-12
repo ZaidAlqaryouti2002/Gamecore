@@ -57,3 +57,28 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Auction payments
+
+Use the existing Stripe Sandbox configuration and forward Checkout webhook events
+to the store webhook endpoint. Apply the auction payment migration and keep the
+Laravel scheduler running alongside the local API.
+
+```powershell
+php artisan migrate
+php artisan schedule:work
+```
+
+The scheduler closes auctions and checks overdue reservations every minute.
+The winner can pay from My Bids or the auction details page. If Stripe cannot
+confirm whether an overdue session was paid, the reservation stays in place
+until the scheduler can reconcile it. On a deployed instance, run Laravel's
+`schedule:run` every minute.
+
+To relist the latest closed auction for a product after no bids or an expired
+reservation, run this command from the backend directory using that auction's ID.
+The new listing has its own bidding history.
+
+```powershell
+php artisan auctions:relist <auction-id> --hours=72
+```

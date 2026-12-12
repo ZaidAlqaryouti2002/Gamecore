@@ -45,6 +45,10 @@
         justify-self: end; padding: 4px 9px; border-radius: 99px;
         background: var(--store-tint); color: var(--store-ink); text-transform: capitalize;
     }
+    .customer-history .customer-auction-actions { display: grid; justify-items: end; gap: 6px; grid-column: auto; }
+    .customer-auction-actions .store-button { min-height: 40px; border-radius: 35px; }
+    .customer-auction-actions small, .customer-auction-actions time { color: var(--store-muted); font-size: 12px; }
+    .customer-auction-actions time { display: inline; }
     .customer-history-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     @media (max-width: 700px) {
         .customer-account-layout { grid-template-columns: minmax(0, 1fr); }

@@ -68,7 +68,8 @@ function AuctionList() {
 
     return <div className="store-auctions-page">
         <header className="store-results-heading store-auctions-heading">
-            <div><h1>Auctions</h1><p>Browse gaming gear and place your bid.</p></div>
+            <div><h1>Auctions</h1><p>Bid on gaming gear. If you win, you have 24 hours to pay.</p></div>
+            <Button variant="outline" href={shop('profile?section=bids')}><Icon name="clock-history" /> My Bids</Button>
         </header>
         {error && <p className="store-error" role="alert">{error} <button type="button" className="store-text-button"
             onClick={() => setRevision(value => value + 1)}>Try again</button></p>}
@@ -199,7 +200,7 @@ function AuctionDetails({ id, session }) {
                         </div>
                         <strong className="store-price">{money(currentPrice(auction))}</strong>
                         <p className="store-auction-muted">{auction.bid_count} {auction.bid_count === 1 ? 'bid' : 'bids'}</p>
-                        {ended ? <AuctionOutcome auction={auction} /> : session === 'signed-in' ?
+                        {ended ? <AuctionOutcome auction={auction} session={session} /> : session === 'signed-in' ?
                             <form className="store-buy store-auction-bid" onSubmit={bid}>
                                 <label className="store-field">Your bid (JOD)
                                     <input name="amount" required type="number" min={auction.minimum_bid} step="0.01"
@@ -209,7 +210,7 @@ function AuctionDetails({ id, session }) {
                                 <p id="auction-minimum">Minimum bid: {money(auction.minimum_bid)}</p>
                                 {bidError && <p className="store-error" role="alert">{bidError}</p>}
                                 {message && <p role="status">{message}</p>}
-                            </form> : session === 'guest' ? <Button href={shop('login')}>Sign in to bid</Button> : null}
+                            </form> : session === 'guest' ? <Button href={shop('login?next=auction&auction=' + id)}>Sign in to bid</Button> : null}
                     </div>
                 </section>
             </div>
@@ -225,9 +226,21 @@ function AuctionDetails({ id, session }) {
     </div>;
 }
 
-function AuctionOutcome({ auction }) {
-    const message = !auction.ended ? 'Finalizing the auction…' : auction.you_won ? 'You won this auction.'
-        : auction.winner ? 'This auction has a winner.' : 'This auction ended without any bids.';
+function AuctionOutcome({ auction, session }) {
+    const status = auction.payment_status;
+    const message = status === 'paid' ? 'Your auction payment is complete.' : status === 'expired' ? 'Your payment window has expired.'
+        : status === 'verifying' ? 'The payment window has ended. We’re checking whether Stripe received your payment.'
+        : status === 'due' ? 'You won this auction.' : !auction.ended ? 'Finalizing the auction…'
+        : auction.has_winner ? 'This auction has a winner.' : 'This auction ended without any bids.';
 
-    return <div className="store-buy store-auction-outcome"><strong>{message}</strong></div>;
+    return <div className="store-buy store-auction-outcome">
+        <strong>{message}</strong>
+        {status === 'due' && <>
+            <p>Pay by <time dateTime={auction.payment_due_at}>{fullDate.format(new Date(auction.payment_due_at))}</time></p>
+            <Button href={shop('checkout?auction=' + auction.id)}><Icon name="credit-card" /> Pay for auction</Button>
+        </>}
+        {status === 'paid' && <Button href={shop('profile?section=orders')} variant="outline">View My Orders</Button>}
+        {session === 'guest' && auction.has_winner && <Button variant="outline"
+            href={shop('login?next=auction&auction=' + auction.id)}>Sign in to see your result</Button>}
+    </div>;
 }

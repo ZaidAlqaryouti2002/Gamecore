@@ -31,6 +31,9 @@ export default function OrderFields({ order, lookups }) {
         {fields.map(([name, label, type, mode]) => {
             if ((mode === 'create' && order) || (mode === 'edit' && !order)) return null;
             const value = order?.[name] ?? (name === 'shipping_fee' ? 0 : name === 'payment_method' ? 'cod' : '');
+            if (order?.auction_id && ['payment_method', 'payment_status'].includes(name)) {
+                return <label key={name}>{label}<input name={name} value={value} readOnly /></label>;
+            }
             const options = type === 'users' ? lookups.users.map(user => [user.id, user.name])
                 : Array.isArray(type) ? type.map(option => [option, option]) : null;
 

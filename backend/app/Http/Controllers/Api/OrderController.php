@@ -49,7 +49,7 @@ class OrderController extends AdminResourceController
 
             foreach ($items as $item) {
                 $product = Product::query()->lockForUpdate()->find($item['product_id']);
-                if (! $product || ! $product->is_active || $product->stock < $item['quantity']) {
+                if (! $product || ! $product->is_active || $product->stock < $item['quantity'] || $product->auctions()->blocksStorePurchase()->exists()) {
                     throw ValidationException::withMessages(['items' => 'A selected product is unavailable or has insufficient stock.']);
                 }
 
@@ -86,13 +86,17 @@ class OrderController extends AdminResourceController
 
     public function update(Request $request, Order $order): JsonResponse
     {
-        $fields = $request->validate($this->shippingRules() + [
+        $fields = $request->validate($this->shippingRules($order->auction_id ? ['stripe'] : ['cod', 'card']) + [
             'status' => ['required', Rule::in(self::STATUSES)],
             'payment_status' => ['required', Rule::in(['pending', 'paid', 'failed', 'refunded'])],
         ]);
 
         $updated = DB::transaction(function () use ($fields, $order) {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if ($locked->auction_id && ($fields['payment_status'] !== $locked->payment_status
+                || ($fields['status'] === 'cancelled' && $locked->status !== 'cancelled'))) {
+                throw ValidationException::withMessages(['status' => 'Auction payments and cancellations are managed through Stripe.']);
+            }
             if ($locked->status !== $fields['status']) {
                 $next = match ($locked->status) {
                     'pending' => ['processing', 'cancelled'],
@@ -120,6 +124,9 @@ class OrderController extends AdminResourceController
     {
         return DB::transaction(function () use ($order) {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if ($locked->auction_id) {
+                return response()->json(['message' => 'Auction orders are retained with their auction history.'], 409);
+            }
             if (! in_array($locked->status, ['pending', 'cancelled'], true) || $locked->payment_status === 'paid') {
                 return response()->json(['message' => 'Only unpaid pending or cancelled orders can be deleted.'], 409);
             }
@@ -140,14 +147,14 @@ class OrderController extends AdminResourceController
         }
     }
 
-    private function shippingRules(): array
+    private function shippingRules(array $methods = ['cod', 'card']): array
     {
         return [
             'recipient_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'city' => ['required', 'string', 'max:255'],
             'shipping_address' => ['required', 'string', 'max:2000'],
-            'payment_method' => ['required', Rule::in(['cod', 'card'])],
+            'payment_method' => ['required', Rule::in($methods)],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

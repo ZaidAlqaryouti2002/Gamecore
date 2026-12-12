@@ -163,6 +163,6 @@ class StoreCatalogController
             ->withCount(['reviews as visible_review_count' => fn ($query) => $query->where('is_visible', true)])
             ->where('is_active', true)
             ->whereHas('category', fn ($query) => $query->where('is_active', true))
-            ->whereDoesntHave('auctions', fn ($query) => $query->where('status', 'open'));
+            ->whereDoesntHave('auctions', fn ($query) => $query->blocksStorePurchase());
     }
 }

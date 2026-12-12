@@ -22,7 +22,8 @@ const titles = { '': 'Shop', catalog: 'Products', consoles: 'Consoles', games: '
 
 export default function Storefront() {
     const [, , page = '', id = ''] = window.location.pathname.split('/');
-    const needsCatalog = catalogPages.includes(page) || ['', 'product', 'cart', 'checkout'].includes(page);
+    const auctionCheckout = page === 'checkout' && new URLSearchParams(window.location.search).has('auction');
+    const needsCatalog = !auctionCheckout && (catalogPages.includes(page) || ['', 'product', 'cart', 'checkout'].includes(page));
     const catalog = useCatalog(needsCatalog);
     const session = useCustomerSession();
     const cart = useCart(session);

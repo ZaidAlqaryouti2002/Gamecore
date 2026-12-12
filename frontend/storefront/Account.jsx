@@ -33,9 +33,15 @@ export function AccountForm({ register, session }) {
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');
     const buy = params.get('buy');
+    const auction = params.get('auction');
+    const auctionId = /^[1-9]\d*$/.test(auction ?? '') ? auction : null;
     const direct = next === 'checkout' && /^[1-9]\d*$/.test(buy ?? '');
-    const destination = direct ? 'checkout?buy=' + buy : next === 'checkout' || next === 'cart' ? next : '';
-    const authQuery = destination ? '?' + new URLSearchParams(direct ? { next, buy } : { next }) : '';
+    const auctionCheckout = next === 'checkout' && auctionId;
+    const auctionDetails = next === 'auction' && auctionId;
+    const destination = auctionCheckout ? 'checkout?auction=' + auctionId : auctionDetails ? 'auctions/' + auctionId
+        : direct ? 'checkout?buy=' + buy : next === 'checkout' || next === 'cart' ? next : '';
+    const authQuery = destination ? '?' + new URLSearchParams(auctionCheckout || auctionDetails
+        ? { next, auction: auctionId } : direct ? { next, buy } : { next }) : '';
 
     async function submit(event) {
         event.preventDefault();
@@ -76,7 +82,7 @@ export function AccountForm({ register, session }) {
         <div className="store-auth-content">
             <h1>{title}</h1>
             <p>{register ? 'Sign up to create your GameCore account.' : 'Sign in to your GameCore account.'}</p>
-            {session === 'signed-in' ? <Button href={shop(destination || 'profile')}>{destination ? 'Continue to Checkout' : 'Go to My Profile'}</Button> :
+            {session === 'signed-in' ? <Button href={shop(destination || 'profile')}>{destination ? auctionDetails ? 'Back to auction' : 'Continue to Checkout' : 'Go to My Profile'}</Button> :
                 <form onSubmit={submit} noValidate>
                     {register && <Field name="name" label="Full Name" placeholder="Enter your full name" autoComplete="name"
                         minLength={2} maxLength={80} required error={fields.name?.[0]} />}
@@ -116,7 +122,10 @@ export function CustomerProfile({ session, cart }) {
 function SignedInAccount({ cart }) {
     const [customer, setCustomer] = useState(null);
     const [error, setError] = useState('');
-    const [section, setSection] = useState(() => new URLSearchParams(window.location.search).get('section') === 'orders' ? 'orders' : 'profile');
+    const [section, setSection] = useState(() => {
+        const requested = new URLSearchParams(window.location.search).get('section');
+        return accountSections.some(([value]) => value === requested) ? requested : 'profile';
+    });
 
     useEffect(() => {
         const controller = new AbortController();
@@ -209,12 +218,15 @@ function ProfileDetails({ customer, onSaved }) {
 }
 
 const orderDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium' });
+const paymentDeadline = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium', timeStyle: 'short' });
 
 function AccountHistory({ section }) {
     const [history, setHistory] = useState(null);
     const [page, setPage] = useState(1);
     const [error, setError] = useState('');
     const isOrders = section === 'orders';
+
+    const hasPendingAuctions = isOrders && history?.data.some(record => record.auction_id && record.status === 'awaiting_payment');
 
     useEffect(() => {
         const controller = new AbortController();
@@ -223,6 +235,17 @@ function AccountHistory({ section }) {
             .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
         return () => controller.abort();
     }, [isOrders, page]);
+
+    useEffect(() => {
+        if (!hasPendingAuctions) return;
+        const controller = new AbortController();
+        const timer = setInterval(() => {
+            storeRequest('orders?page=' + page, { signal: controller.signal })
+                .then(({ data }) => { if (!controller.signal.aborted) setHistory(data); })
+                .catch(() => {});
+        }, 5000);
+        return () => { controller.abort(); clearInterval(timer); };
+    }, [hasPendingAuctions, page]);
 
     function goToPage(next) {
         setError('');
@@ -240,12 +263,20 @@ function AccountHistory({ section }) {
             {history.data.map(record => (
                 <li key={record.id}>
                     <div>
-                        {isOrders ? <strong>Order #GC-{record.id}</strong> :
+                        {isOrders ? <strong>{record.auction_id ? 'Auction order' : 'Order'} #GC-{record.id}</strong> :
                             <a href={shop('auctions/' + encodeURIComponent(record.id))}>{record.name}</a>}
                         {isOrders && record.created_at && <time dateTime={record.created_at}>{orderDate.format(new Date(record.created_at))}</time>}
                     </div>
                     <strong>{money(isOrders ? record.total : record.amount)}</strong>
-                    <span className="customer-history-status">{record.status.replaceAll('_', ' ')}</span>
+                    <div className="customer-auction-actions">
+                        <span className="customer-history-status">{isOrders && record.auction_id && record.payment_status === 'paid'
+                            ? 'Paid · ' + record.status.replaceAll('_', ' ') : record.status.replaceAll('_', ' ')}</span>
+                        {!isOrders && record.payment_status === 'due' && <>
+                            <Button href={shop('checkout?auction=' + record.id)}>Pay for auction</Button>
+                            <small>Pay by <time dateTime={record.payment_due_at}>{paymentDeadline.format(new Date(record.payment_due_at))}</time></small>
+                        </>}
+                        {isOrders && record.auction_id && record.status === 'awaiting_payment' && <Button variant="outline" href={shop('auctions/' + record.auction_id)}>View auction</Button>}
+                    </div>
                 </li>
             ))}
         </ul>

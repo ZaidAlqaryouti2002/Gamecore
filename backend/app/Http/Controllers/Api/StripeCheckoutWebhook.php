@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\AuctionPayments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,8 +45,15 @@ class StripeCheckoutWebhook
         $reference = $session['client_reference_id'] ?? null;
         if (in_array($type, ['checkout.session.completed', 'checkout.session.expired'], true)
             && $request->input('livemode') === false && is_string($reference)) {
+            $auctionOrder = Order::query()->where('stripe_checkout_reference', $reference)->whereNotNull('auction_id')->first();
+            if ($auctionOrder) {
+                app(AuctionPayments::class)->receive($auctionOrder, $session);
+
+                return response()->json(['received' => true]);
+            }
+
             DB::transaction(function () use ($type, $session, $reference) {
-                $order = Order::query()->where('stripe_checkout_reference', $reference)->lockForUpdate()->first();
+                $order = Order::query()->where('stripe_checkout_reference', $reference)->whereNull('auction_id')->lockForUpdate()->first();
                 if (! $order || $order->status !== 'awaiting_payment' || $order->payment_status !== 'pending') {
                     return;
                 }

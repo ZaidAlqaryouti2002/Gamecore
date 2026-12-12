@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, CatalogStatus, EmptyState, Icon, ProductImage } from './StoreControls.jsx';
 import { storeRequest } from './storeRequest.js';
 import { money, shop } from './storefrontData.js';
@@ -10,17 +10,30 @@ export default function Checkout({ catalog, cart, session }) {
     const [order, setOrder] = useState(null);
     const params = new URLSearchParams(window.location.search);
     const buy = params.get('buy');
-    const direct = buy !== null;
+    const auctionId = params.get('auction');
+    const auctionCheckout = auctionId !== null;
+    const auctionPath = 'auctions/' + encodeURIComponent(auctionId);
+    const direct = auctionCheckout || buy !== null;
+    const [auction, setAuction] = useState(null);
+    const [auctionError, setAuctionError] = useState('');
     const [method, setMethod] = useState(direct ? 'stripe' : 'cod');
     const [directBusy, setDirectBusy] = useState(false);
     const [directError, setDirectError] = useState('');
     const pending = useRef(false);
 
+    useEffect(() => {
+        if (!auctionCheckout || session !== 'signed-in') return;
+        const controller = new AbortController();
+        storeRequest(auctionPath, { signal: controller.signal }).then(({ data }) => setAuction(data))
+            .catch(failure => { if (!controller.signal.aborted) setAuctionError(failure.message); });
+        return () => controller.abort();
+    }, [auctionCheckout, auctionPath, session]);
+
     if (order) return <div className="store-checkout-state store-order-confirmation"><EmptyState title={'Order #GC-' + order.id + ' confirmed'}
         icon="check-circle" action={<Button href={shop('profile?section=orders')}>View My Orders</Button>}>
         Pay {money(order.total)} when your order arrives.
     </EmptyState></div>;
-    if (params.get('payment') === 'cancelled') {
+    if (!auctionCheckout && params.get('payment') === 'cancelled') {
         return <EmptyState title="Payment cancelled" action={<Button href={shop('profile?section=orders')}>View My Orders</Button>}>
             Your unpaid order expires automatically.
         </EmptyState>;
@@ -28,12 +41,28 @@ export default function Checkout({ catalog, cart, session }) {
     if (session === 'loading' || (!direct && cart.loading)) return <p role="status">Loading checkout…</p>;
     if (!direct && !cart.count) return <div className="store-checkout-state"><EmptyState title="Your cart is empty" action={<Button href={shop('catalog')}>Continue Shopping</Button>} /></div>;
     if (session === 'guest') return <div className="store-checkout-state"><EmptyState title="Sign in to continue"
-        action={<Button href={shop('login?' + new URLSearchParams(direct ? { next: 'checkout', buy } : { next: 'checkout' }))}>Sign In</Button>}>
+        action={<Button href={shop('login?' + new URLSearchParams(auctionCheckout ? { next: 'checkout', auction: auctionId } : direct ? { next: 'checkout', buy } : { next: 'checkout' }))}>Sign In</Button>}>
         {direct ? 'Sign in to continue purchasing this product.' : 'Your products will still be in your cart when you return.'}
     </EmptyState></div>;
 
+    if (auctionCheckout && session !== 'signed-in') return <EmptyState title="Checkout unavailable">Try refreshing to check your session.</EmptyState>;
+    if (auctionCheckout && auctionError) return <EmptyState title="Auction checkout unavailable"
+        action={<Button href={shop(auctionPath)}>Back to auction</Button>}>{auctionError}</EmptyState>;
+    if (auctionCheckout && !auction) return <p role="status">Loading auction checkout…</p>;
+    if (auctionCheckout && auction.payment_status !== 'due') {
+        const title = { paid: 'Auction paid', expired: 'Payment expired', verifying: 'Checking payment' }[auction.payment_status]
+            ?? 'This auction is not available for payment';
+        return <EmptyState title={title} action={<Button href={shop(auction.payment_status === 'paid'
+            ? 'profile?section=orders' : auctionPath)}>{auction.payment_status === 'paid' ? 'View My Orders' : 'Back to auction'}</Button>} />;
+    }
+
     const items = direct ? [{ id: buy, quantity: 1 }] : cart.items;
-    const { rows, subtotal, canCheckout } = cartRows(catalog.products, items);
+    const { rows, subtotal, canCheckout } = auctionCheckout ? {
+        rows: [{ id: auction.id, product: { ...auction, price: auction.winning_amount }, quantity: 1, available: true }],
+        subtotal: Number(auction.winning_amount), canCheckout: true,
+    } : cartRows(catalog.products, items);
+    const delivery = auctionCheckout ? Number(auction.shipping_fee) : deliveryFee;
+    const CheckoutContent = auctionCheckout ? React.Fragment : CatalogStatus;
     const busy = direct ? directBusy : cart.busy;
     const error = direct ? directError : cart.error;
 
@@ -53,10 +82,10 @@ export default function Checkout({ catalog, cart, session }) {
         setDirectBusy(true);
         setDirectError('');
         try {
-            const { data } = await storeRequest('checkout', {
-                method: 'POST', data: { ...values, payment_method: 'stripe', buy_product: buy },
+            const { data } = await storeRequest(auctionCheckout ? auctionPath + '/checkout' : 'checkout', {
+                method: 'POST', data: auctionCheckout ? values : { ...values, payment_method: 'stripe', buy_product: buy },
             });
-            window.location.assign(data.checkout_url);
+            window.location.assign(data.checkout_url || shop('profile?section=orders'));
         } catch (failure) {
             setDirectError(failure.message);
             setDirectBusy(false);
@@ -65,10 +94,10 @@ export default function Checkout({ catalog, cart, session }) {
     }
 
     return <div className="store-checkout">
-        <a className="store-checkout-back" href={shop(direct ? 'product/' + encodeURIComponent(buy) : 'cart')}>
-            <Icon name="arrow-left" /> {direct ? 'Back to product' : 'Back to cart'}</a>
-        <h1>Checkout</h1>
-        <CatalogStatus catalog={catalog}>
+        <a className="store-checkout-back" href={shop(auctionCheckout ? auctionPath : direct ? 'product/' + encodeURIComponent(buy) : 'cart')}>
+            <Icon name="arrow-left" /> {auctionCheckout ? 'Back to auction' : direct ? 'Back to product' : 'Back to cart'}</a>
+        <h1>{auctionCheckout ? 'Auction checkout' : 'Checkout'}</h1>
+        <CheckoutContent {...(auctionCheckout ? {} : { catalog })}>
             <form className="store-checkout-layout" onSubmit={submit}>
                 <div className="store-checkout-details">
                     <section className="store-panel store-checkout-panel" aria-labelledby="checkout-delivery">
@@ -100,6 +129,10 @@ export default function Checkout({ catalog, cart, session }) {
                 </div>
                 <aside className="store-panel store-checkout-panel store-checkout-summary" aria-labelledby="checkout-summary">
                     <h2 id="checkout-summary">Order summary</h2>
+                    {auctionCheckout && <p className="store-auction-deadline">Pay by <time dateTime={auction.payment_due_at}>
+                        {new Date(auction.payment_due_at).toLocaleString('en-JO', { dateStyle: 'medium', timeStyle: 'short' })}
+                    </time></p>}
+                    {auctionCheckout && params.get('payment') === 'cancelled' && <p role="status">Payment was not completed. You can try again before the deadline.</p>}
                     <ul>{rows.map(({ id, product, quantity, available }) => <li key={id}>
                         {product && <div className="store-cart-image"><ProductImage product={product} /></div>}
                         <div><strong>{product?.name ?? 'Unavailable product'}</strong><small>Qty {quantity}</small></div>
@@ -107,10 +140,10 @@ export default function Checkout({ catalog, cart, session }) {
                     </li>)}</ul>
                     <dl>
                         <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
-                        <div><dt>Delivery</dt><dd>{money(deliveryFee)}</dd></div>
-                        <div><dt>Total</dt><dd>{money(subtotal + deliveryFee)}</dd></div>
+                        <div><dt>Delivery</dt><dd>{money(delivery)}</dd></div>
+                        <div><dt>Total</dt><dd>{money(subtotal + delivery)}</dd></div>
                         {method === 'stripe' && <div><dt>Stripe test total (USD)</dt>
-                            <dd>{sandboxUsd.format(Math.round((subtotal + deliveryFee) * 141) / 100)}</dd>
+                            <dd>{sandboxUsd.format(Math.round((subtotal + delivery) * 141) / 100)}</dd>
                         </div>}
                     </dl>
                     {!canCheckout && <p role="status">{direct ? 'This product is currently unavailable for purchase.' : 'Update unavailable quantities in your cart to continue.'}</p>}
@@ -118,6 +151,6 @@ export default function Checkout({ catalog, cart, session }) {
                     <Button type="submit" disabled={!canCheckout || busy}>{busy ? (method === 'stripe' ? 'Opening payment…' : 'Placing order…') : method === 'stripe' ? 'Continue to payment' : 'Place order'}</Button>
                 </aside>
             </form>
-        </CatalogStatus>
+        </CheckoutContent>
     </div>;
 }

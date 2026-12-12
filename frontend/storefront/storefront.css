@@ -297,6 +297,7 @@
     .store-auction-bid p { grid-column: 1 / -1; margin-top: 0; }
     .store-auction-outcome { display: grid; justify-items: start; gap: 8px; }
     .store-auction-outcome p { margin-top: 0; }
+    .store-auction-deadline { color: var(--store-action); }
     @media (max-width: 440px) {
         .store-auction-bid { grid-template-columns: 1fr; }
         .store-auction-bid #auction-minimum { grid-row: 2; }
