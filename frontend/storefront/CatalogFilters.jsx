@@ -85,12 +85,17 @@ export default function CatalogFilters({ open, setOpen, apply, reset, ...fields 
     }, [setOpen]);
 
     return <>
-        <aside className="store-panel store-filter-sidebar" aria-label="Catalog filters"><FilterFields {...fields} /><FilterActions apply={apply} reset={reset} invalid={fields.invalid} /></aside>
+        <aside className="store-panel store-filter-sidebar" aria-label="Catalog filters">
+            <div className="store-filter-body"><FilterFields {...fields} /></div>
+            <FilterActions apply={apply} reset={reset} invalid={fields.invalid} />
+        </aside>
         <dialog className="store-filter-drawer" aria-label="Catalog filters" ref={dialog}
             onClose={() => setOpen(false)}
             onClick={event => { if (event.target === dialog.current) setOpen(false); }}>
             <section>
-                <FilterFields {...fields}><button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><Icon name="x-lg" /></button></FilterFields>
+                <div className="store-filter-body">
+                    <FilterFields {...fields}><button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><Icon name="x-lg" /></button></FilterFields>
+                </div>
                 <FilterActions apply={apply} reset={reset} invalid={fields.invalid} />
             </section>
         </dialog>

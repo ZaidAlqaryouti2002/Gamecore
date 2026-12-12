@@ -95,8 +95,11 @@ function AuctionList() {
                             placeholder={key === 'min' ? 'Min' : 'Max'} aria-label={key === 'min' ? 'Minimum bid (JOD)' : 'Maximum bid (JOD)'}
                             onChange={event => setDraft({ ...draft, [key]: event.target.value })} />)}</div>
                     </fieldset>
-                    <Button type="submit" disabled={invalid}>Apply filters</Button>
-                    {(filtered || Object.values(draft).some(Boolean)) && <button className="store-text-button" type="button" onClick={reset}>Reset</button>}
+                    <div className="store-auction-filter-actions">
+                        <Button type="submit" disabled={invalid}>Apply Filters</Button>
+                        {(filtered || Object.values(draft).some(Boolean)) &&
+                            <Button variant="outline" onClick={reset}>Reset</Button>}
+                    </div>
                 </form>
                 <label className="store-sort">Sort by
                     <select value={sort} onChange={event => setSort(event.target.value)}>
