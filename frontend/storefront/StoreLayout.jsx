@@ -1,5 +1,5 @@
 import ProductComparison from './ProductComparison.jsx';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
@@ -77,10 +77,21 @@ function DesktopNavigation({ page }) {
 function Header({ page, count, session, lightTheme, toggleTheme }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButton = useRef(null);
+    const header = useRef(null);
     const accountPath = session === 'signed-in' ? 'profile' : 'login';
     const accountLabel = session === 'signed-in' ? 'My Account' : 'Sign In';
 
-    return <header className="store-header" onKeyDown={event => {
+    useLayoutEffect(() => {
+        const element = header.current;
+        const store = element.parentElement;
+        const updateHeight = () => store.style.setProperty('--store-header-height', element.offsetHeight + 'px');
+        updateHeight();
+        const observer = new ResizeObserver(updateHeight);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, []);
+
+    return <header ref={header} className="store-header" onKeyDown={event => {
         if (menuOpen && event.key === 'Escape' && !event.target.closest('dialog')) {
             setMenuOpen(false);
             menuButton.current?.focus();
