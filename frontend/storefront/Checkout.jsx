@@ -141,8 +141,8 @@ export default function Checkout({ catalog, cart, session }) {
                     <dl>
                         <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
                         <div><dt>Delivery</dt><dd>{money(delivery)}</dd></div>
-                        <div><dt>Total</dt><dd>{money(subtotal + delivery)}</dd></div>
-                        {method === 'stripe' && <div><dt>Stripe test total (USD)</dt>
+                        <div className="store-checkout-total"><dt>Total</dt><dd>{money(subtotal + delivery)}</dd></div>
+                        {method === 'stripe' && <div className="store-checkout-stripe-total"><dt>Stripe test total (USD)</dt>
                             <dd>{sandboxUsd.format(Math.round((subtotal + delivery) * 141) / 100)}</dd>
                         </div>}
                     </dl>

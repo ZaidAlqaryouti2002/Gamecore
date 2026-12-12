@@ -625,16 +625,18 @@
         .store-checkout-back:is(:focus-visible) i { transform: translateX(-3px); }
     }
     .store-checkout { max-width: 1080px; margin-inline: auto; }
-    .store-checkout-back { display: inline-flex; align-items: center; gap: 8px; color: var(--store-action); margin-bottom: 10px; }
-    .store-checkout-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 20px; }
-    .store-checkout-details { display: grid; gap: 16px; }
-    .store-checkout-panel { padding: clamp(16px, 2.5vw, 24px); }
-    .store-checkout-panel h2 { margin-bottom: 16px; }
+    .store-checkout h1 { font-size: clamp(30px, 4vw, 44px); }
+    .store-checkout-back { display: inline-flex; align-items: center; gap: 8px; color: var(--store-action); margin-bottom: 6px; }
+    .store-checkout-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(12px, 2vw, 20px); align-items: start; margin-top: 12px; }
+    .store-checkout-details { display: grid; gap: 12px; min-width: 0; }
+    .store-checkout-panel { min-width: 0; padding: clamp(14px, 2vw, 22px); }
+    .store-checkout-panel h2 { font-size: clamp(20px, 2.4vw, 27px); margin-bottom: 10px; }
     .store-checkout-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .store-checkout-fields .store-field input { min-height: 44px; }
     .store-payment-options { display: grid; gap: 8px; }
     .store-checkout-method {
         display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center;
-        gap: 10px; padding: 12px; cursor: pointer;
+        gap: 8px; padding: 9px 10px; cursor: pointer;
         border: 1px solid var(--store-line); border-radius: 10px;
     }
     .store-checkout-method:is(:has(:checked)) { background: var(--store-tint); }
@@ -644,15 +646,19 @@
     .store-checkout-method small { display: block; }
     .store-checkout-method small, .store-checkout-summary small { color: var(--store-muted); }
     .store-checkout-summary ul { padding: 0; margin: 0; list-style: none; }
-    .store-checkout-summary li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding-block: 10px; border-bottom: 1px solid var(--store-line); }
+    .store-checkout-summary li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-block: 7px; border-bottom: 1px solid var(--store-line); }
     .store-checkout-summary li .store-cart-image { width: 40px; height: 40px; }
     .store-checkout-summary li > div:not(.store-cart-image) { grid-column: 2; }
     .store-checkout-summary li small { display: block; }
-    .store-checkout-summary dl { display: grid; gap: 8px; margin-block: 14px; }
+    .store-checkout-summary li > strong { text-align: end; font-variant-numeric: tabular-nums; }
+    .store-checkout-summary dl { display: grid; gap: 5px; margin-block: 10px 12px; }
     .store-checkout-summary dl div { display: flex; justify-content: space-between; gap: 8px; }
-    .store-checkout-summary dl div:last-child { border-top: 1px solid var(--store-line); padding-top: 12px; font-weight: 800; }
-    .store-checkout-summary dd { margin: 0; }
-    .store-checkout-summary .store-button { width: 100%; }
+    .store-checkout-total { border-top: 1px solid var(--store-line); padding-top: 8px; margin-top: 2px; font-size: 17px; font-weight: 800; }
+    .store-checkout-stripe-total { padding: 6px 8px; border: 1px solid var(--store-line); border-radius: 8px; background: var(--store-tint); color: var(--store-muted); font-size: 13px; }
+    .store-checkout-stripe-total dd { color: var(--store-ink); font-weight: 750; }
+    .store-checkout-summary dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .store-checkout-summary .store-button { width: 100%; min-height: 44px; }
+    .store-checkout-summary > :is([role="alert"], [role="status"]) { margin-block: 8px; }
     @media (max-width: 760px) {
         .store-checkout-layout { grid-template-columns: 1fr; }
     }
