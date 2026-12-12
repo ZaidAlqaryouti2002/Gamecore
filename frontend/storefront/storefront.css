@@ -879,8 +879,15 @@
         .store-comparison :is(.store-comparison-submit, form .store-button) { width: 100%; min-height: 44px; }
         .store-comparison :is(th, td) { font-size: 13px; }
     }
-    @media (max-width: 600px), (pointer: coarse) {
-        .store-card-bottom .store-button, .store-quantity button, .store-compare-nav-button { min-height: 44px; min-width: 44px; }
+    @media (width < 1025px), (pointer: coarse) {
+        .store-button, .store-quantity button { min-height: 44px; min-width: 44px; }
+        .store-catalog-actions .store-filter-trigger.store-button { min-height: 44px; }
+        .store-card-bottom .store-button { min-height: 44px; min-width: 44px; padding-inline: 10px; }
+        .store-product-card { container-type: inline-size; }
+        @container (max-width: 220px) {
+            .store-card-bottom { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+            .store-card-bottom .store-button { width: 100%; white-space: normal; }
+        }
     }
     @media (max-width: 359px) {
         :is(.store-product-grid, .store-catalog-layout .store-product-grid) { grid-template-columns: minmax(0, 1fr); }
