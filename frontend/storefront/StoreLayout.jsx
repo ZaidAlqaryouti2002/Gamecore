@@ -33,8 +33,8 @@ function DesktopNavigation({ page }) {
             const entries = categoryMenus[path];
             const open = expanded === path;
             return <div className="store-nav-item" key={path}
-                onPointerEnter={event => { if (event.pointerType === 'mouse') setExpanded(entries ? path : null); }}
-                onPointerLeave={event => { if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) setExpanded(null); }}
+                onPointerEnter={event => { if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches) setExpanded(entries ? path : null); }}
+                onPointerLeave={event => { if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && !event.currentTarget.contains(document.activeElement)) setExpanded(null); }}
                 onKeyDown={event => {
                     if (event.key === 'Escape' && open) {
                         event.currentTarget.querySelector('button').focus();

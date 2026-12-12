@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { adminRequest } from '../adminRequest.js';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 
@@ -9,8 +9,44 @@ const groups = [
 
 export default function AdminLayout({ title, description, tools, activePage = title, children }) {
     const [open, setOpen] = useState(false);
+    const toggle = useRef(null);
+    const sidebar = useRef(null);
+    const closeButton = useRef(null);
     const [loggingOut, setLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState('');
+
+    useEffect(() => {
+        if (!open) return;
+        closeButton.current?.focus();
+        const desktop = window.matchMedia('(min-width: 992px)');
+        const handleResize = event => {
+            if (event.matches) setOpen(false);
+        };
+        desktop.addEventListener('change', handleResize);
+        return () => desktop.removeEventListener('change', handleResize);
+    }, [open]);
+
+    function closeNavigation() {
+        setOpen(false);
+        requestAnimationFrame(() => toggle.current?.focus());
+    }
+
+    function handleNavigationKeys(event) {
+        if (!open) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeNavigation();
+        }
+        if (event.key === 'Tab') {
+            const links = sidebar.current.querySelectorAll('a[href], button:not(:disabled)');
+            const first = links[0];
+            const last = links[links.length - 1];
+            if (event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
+            }
+        }
+    }
 
     async function logout() {
         setLoggingOut(true);
@@ -34,11 +70,12 @@ export default function AdminLayout({ title, description, tools, activePage = ti
         </a>
     );
     return <>
-        <a className="admin-skip-link" href="#admin-content">Skip to content</a>
-        <aside className="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar" data-react-open={open}>
+        <a className="admin-skip-link" href="#admin-content" inert={open}>Skip to content</a>
+        <aside className="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar" data-react-open={open} ref={sidebar}
+            role={open ? 'dialog' : undefined} aria-modal={open || undefined} onKeyDown={handleNavigationKeys}>
             <div className="admin-brand">
                 <a href="/dashboard"><img src={mark} alt="" width="44" height="28" /><span>Game<span className="admin-brand-accent">Core</span></span></a>
-                <button type="button" className="admin-nav-close" aria-label="Close navigation" onClick={() => setOpen(false)}><i className="bi bi-x-lg" /></button>
+                <button type="button" className="admin-nav-close" aria-label="Close navigation" ref={closeButton} onClick={closeNavigation}><i className="bi bi-x-lg" /></button>
             </div>
             <nav className="admin-nav" aria-label="Admin navigation">
                 {groups.map(([name, links]) => <React.Fragment key={name}><h2 className="admin-nav-label">{name}</h2>{links.map(link)}</React.Fragment>)}
@@ -50,10 +87,10 @@ export default function AdminLayout({ title, description, tools, activePage = ti
                 {logoutError && <p role="alert">{logoutError}</p>}
             </div>
         </aside>
-        <div className="admin-backdrop" hidden={!open} onClick={() => setOpen(false)} />
-        <div className="admin-main">
+        <div className="admin-backdrop" hidden={!open} onClick={closeNavigation} />
+        <div className="admin-main" inert={open}>
             <header className="admin-topbar">
-                <button type="button" className="admin-nav-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="admin-sidebar" onClick={() => setOpen(!open)}><i className="bi bi-list" /></button>
+                <button type="button" className="admin-nav-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="admin-sidebar" ref={toggle} onClick={() => setOpen(true)}><i className="bi bi-list" /></button>
                 <div className="admin-topbar-heading">
                     <h1>{title}</h1>
                     <p className={title === 'Dashboard' ? 'dashboard-description' : 'management-description'}>{description}</p>

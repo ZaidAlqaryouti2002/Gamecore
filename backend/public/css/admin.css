@@ -21,7 +21,6 @@
     --gamecore-blue: #243882;
     --gamecore-primary: #c4c9ff;
     --gamecore-on-primary: #282829;
-    --gamecore-primary-hover: #e9e7f2;
     --gamecore-danger-text: #ffabab;
 }
 
@@ -156,7 +155,7 @@ button { font: inherit; }
     font-weight: 800;
 }
 
-.admin-sidebar .admin-nav-item:not([aria-current="page"]):is(:hover, :focus-visible) {
+.admin-sidebar .admin-nav-item:not([aria-current="page"]):is(:focus-visible) {
     background: var(--gamecore-tint);
     color: var(--gamecore-dark);
 }
@@ -212,7 +211,7 @@ button { font: inherit; }
     cursor: pointer;
 }
 
-.admin-logout:is(:hover, :focus-visible) { background: rgb(255 255 255 / 12%); }
+.admin-logout:is(:focus-visible) { background: rgb(255 255 255 / 12%); }
 
 .admin-login {
     display: grid;
@@ -269,16 +268,6 @@ button { font: inherit; }
     color: var(--gamecore-on-primary);
     transition: background-color 160ms ease, border-color 160ms ease;
 }
-@media (hover: hover) {
-    .management-card .management-primary:enabled:hover,
-    .dashboard-recent-heading .dashboard-tool:hover,
-    .dashboard-insights-button:hover,
-    .dashboard-revenue-filter-form button:enabled:hover {
-        background-color: var(--gamecore-primary-hover);
-        border-color: transparent;
-        transition-delay: 60ms;
-    }
-}
 @media (prefers-reduced-motion: reduce) {
     .management-card .management-primary,
     .dashboard-recent-heading .dashboard-tool,
@@ -286,5 +275,35 @@ button { font: inherit; }
     .dashboard-revenue-filter-form button {
         transition-duration: 0s;
         transition-delay: 0s !important;
+    }
+}
+
+.admin-topbar-heading { min-inline-size: 0; overflow-wrap: anywhere; }
+.admin-content > * { min-inline-size: 0; }
+@media (max-width: 991px) {
+    .admin-sidebar { overscroll-behavior-y: contain; }
+    .admin-nav-close { inline-size: 44px; block-size: 44px; }
+    body:has(.admin-sidebar[data-react-open="true"]) { overflow: hidden; }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+
+:root {
+    --gamecore-primary-hover: #e9e7f2;
+}
+
+.admin-sidebar .admin-nav-item:not([aria-current="page"]):is(:hover, :focus-visible) {
+    background: var(--gamecore-tint);
+    color: var(--gamecore-dark);
+}
+
+.admin-logout:is(:hover, :focus-visible) { background: rgb(255 255 255 / 12%); }
+    .management-card .management-primary:enabled:hover,
+    .dashboard-recent-heading .dashboard-tool:hover,
+    .dashboard-insights-button:hover,
+    .dashboard-revenue-filter-form button:enabled:hover {
+        background-color: var(--gamecore-primary-hover);
+        border-color: transparent;
+        transition-delay: 60ms;
     }
 }

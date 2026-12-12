@@ -28,7 +28,6 @@
     font: inherit;
 }
 .management-card button { cursor: pointer; }
-.management-card button:hover { background: var(--gamecore-tint); }
 .management-card button:disabled { opacity: .55; cursor: default; }
 .management-card .management-primary { border-color: transparent; background: var(--gamecore-primary); font-weight: 700; }
 [data-status] { margin: 8px 0; color: var(--gamecore-muted); }
@@ -41,7 +40,6 @@
 .management-card tr > :first-child { text-align: start; }
 .management-card thead th:last-child { width: 1%; text-align: center; white-space: nowrap; overflow-wrap: normal; }
 .management-card tr > :last-child { padding-inline: 12px; }
-.management-card tbody tr:hover { background: var(--gamecore-tint); }
 .management-card tbody tr:last-child td { border-bottom: 0; }
 .management-row-actions { display: flex; justify-content: center; gap: 6px; }
 .management-row-actions button {
@@ -55,9 +53,7 @@
     color: var(--gamecore-accent);
     font-size: 13px;
 }
-.management-row-actions button:hover { background: var(--gamecore-tint-hover); }
 .management-row-actions button:has(.bi-trash3) { color: var(--gamecore-danger-text); }
-.management-row-actions button:has(.bi-trash3):hover { background: #482638; }
 .management-pagination { justify-content: flex-end; margin-top: 12px; }
 .management-dialog {
     width: min(640px, calc(100% - 24px));
@@ -117,13 +113,11 @@
     color: var(--gamecore-danger-text);
     font-size: 12px;
 }
-.management-dialog-header > button[aria-label="Close"]:hover { background: #573044; }
 .management-dialog [data-fields] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .management-dialog [data-fields] > :is(label:has(textarea), fieldset) { grid-column: 1 / -1; }
 .management-dialog footer { padding-top: 8px; border-top: 1px solid var(--gamecore-border); }
 .management-delete { width: min(420px, calc(100% - 24px)); }
 .management-card .management-danger { background: #782039; border-color: transparent; color: #fff; font-weight: 700; }
-.management-card .management-danger:hover { background: #992e49; }
 .management-back { color: var(--gamecore-accent); font-weight: 600; }
 .management-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin: 0; }
 .management-facts > div { padding: 10px 12px; background: var(--gamecore-page); border-radius: 8px; overflow-wrap: anywhere; }
@@ -148,3 +142,34 @@
     border-top: 1px solid var(--gamecore-border);
 }
 .admin-profile-success { margin: 0 0 12px; color: #ace9c6; }
+
+.management-card, .management-items, .management-dialog [data-fields] > *,
+.management-dialog label :is(input, select, textarea), .management-line > * { min-inline-size: 0; }
+.management-table-wrap { max-inline-size: 100%; overscroll-behavior-x: contain; }
+.management-card .management-dialog { overflow: auto; overscroll-behavior: contain; }
+.management-dialog-header > h2 { min-inline-size: 0; overflow-wrap: anywhere; }
+.management-dialog-header > button[aria-label="Close"] { min-inline-size: 44px; min-block-size: 44px; }
+
+@media (max-width: 600px) {
+    .management-search { flex: 1 0 100%; }
+    .management-search input { flex: 1; inline-size: 0; min-inline-size: 0; }
+    .management-toolbar [data-filter] { max-inline-size: 100%; }
+    .management-toolbar :is(button, select, input), .management-pagination button, .management-dialog footer button {
+        min-block-size: 44px;
+    }
+    .management-dialog { padding-inline: 12px; }
+    .management-line { grid-template-columns: minmax(0, 1fr) minmax(64px, auto) auto; }
+    .management-line label:first-child { grid-column: 1 / -1; }
+    .management-line label:nth-child(2) { grid-column: 2; }
+    .management-line button { min-inline-size: 44px; min-block-size: 44px; }
+    .management-row-actions button { flex-basis: 44px; min-block-size: 44px; }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+.management-card button:hover { background: var(--gamecore-tint); }
+.management-card tbody tr:hover { background: var(--gamecore-tint); }
+.management-row-actions button:hover { background: var(--gamecore-tint-hover); }
+.management-row-actions button:has(.bi-trash3):hover { background: #482638; }
+.management-dialog-header > button[aria-label="Close"]:hover { background: #573044; }
+.management-card .management-danger:hover { background: #992e49; }
+}

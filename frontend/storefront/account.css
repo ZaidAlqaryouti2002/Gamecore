@@ -21,7 +21,6 @@
         background: transparent; border: 1px solid transparent; border-radius: 8px;
         color: var(--store-ink); text-align: start; cursor: pointer;
     }
-    .customer-account-sidebar nav button:hover { background: var(--store-tint); }
     .customer-account-sidebar nav button[aria-pressed="true"] {
         background: #243882; border-color: var(--store-action); color: white; font-weight: 800;
     }
@@ -39,7 +38,6 @@
         border-bottom: 1px solid var(--store-line); overflow-wrap: anywhere;
     }
     .customer-history a { font-weight: 750; }
-    .customer-history a:hover { color: var(--store-action); }
     .customer-history time { display: block; font-size: 13px; color: var(--store-muted); }
     .customer-history-status {
         justify-self: end; padding: 4px 9px; border-radius: 99px;
@@ -66,4 +64,27 @@
     .store-google-signin { display: grid; gap: 8px; margin-top: 16px; }
     .store-google-signin .store-button { min-height: 44px; border-radius: 35px; }
     .customer-account .store-google-signin { justify-items: start; }
+}
+
+@scope (.gamecore-store) {
+    :is(.customer-account-panel, .customer-account-sidebar) { min-inline-size: 0; overflow-wrap: anywhere; }
+
+    @media (max-width: 700px) {
+        .customer-account-layout { gap: 12px; }
+        .customer-account-sidebar { gap: 10px; }
+        .customer-account-sidebar nav {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+        }
+        .customer-account-sidebar nav button {
+            justify-content: center; padding-inline: 5px; column-gap: 4px; font-size: 13px;
+        }
+        .customer-history li > div:not(.customer-auction-actions) { grid-column: 1 / -1; }
+        .customer-history .customer-auction-actions { min-inline-size: 0; text-align: end; }
+    }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {@scope (.gamecore-store) {
+    .customer-account-sidebar nav button:hover { background: var(--store-tint); }
+    .customer-history a:hover { color: var(--store-action); }
+}
 }

@@ -31,7 +31,6 @@ body {
 }
 
 a { color: var(--action); }
-a:hover { color: #923600; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
@@ -138,7 +137,6 @@ button { cursor: pointer; }
 }
 
 .back-to-store { display: inline-flex; gap: 6px; margin-bottom: 12px; text-decoration: none; }
-.back-to-store:hover { text-decoration: underline; }
 .auth-heading { margin-bottom: 10px; }
 .auth-heading h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
 .auth-heading p { margin: 0; color: var(--muted); }
@@ -155,8 +153,6 @@ button { cursor: pointer; }
   background: white;
   color: var(--text);
 }
-
-.form-field input:hover { border-color: #c88b65; }
 .form-field input:focus {
   border-color: var(--action);
   outline: 2px solid transparent;
@@ -178,7 +174,6 @@ button { cursor: pointer; }
   color: var(--muted);
   font-size: 17px;
 }
-.password-toggle:hover { background: #fff0e5; color: var(--action); }
 
 .field-help { margin: 0; color: var(--muted); font-size: 12px; }
 .checkbox-label { display: flex; align-items: center; gap: 8px; }
@@ -194,7 +189,6 @@ button { cursor: pointer; }
   color: #ffffff;
   font-weight: 700;
 }
-.auth-submit:hover { background-color: color-mix(in srgb, var(--orange) 88%, white); }
 .auth-switch { margin: 8px 0 0; text-align: center; color: var(--muted); }
 .auth-switch a { font-weight: 600; }
 .auth-message { margin: 0; padding: 10px 12px 10px 30px; border-radius: 10px; background: #fff0f0; color: #962525; }
@@ -224,12 +218,29 @@ button { cursor: pointer; }
   background: radial-gradient(ellipse 920px 650px at 57% 5%, #2a1940, transparent 100%), #100d1c;
 }
 .auth-theme-admin .auth-heading h1 { font-family: "Space Grotesk", Arial, sans-serif; }
-.auth-theme-admin a:hover { color: var(--text); }
 .auth-theme-admin :is(.skip-link, .auth-panel, .form-field input) { background: var(--auth-admin-surface); border-color: var(--auth-admin-border); }
-.auth-theme-admin .form-field input:is(:hover, :focus) { border-color: var(--action); }
+.auth-theme-admin .form-field input:is(:focus) { border-color: var(--action); }
 .auth-theme-admin .auth-panel { box-shadow: 0 12px 40px rgb(6 4 12 / 40%); }
 .auth-theme-admin .auth-backdrop { display: none; }
-.auth-theme-admin .password-toggle:hover { background: #251d38; }
 .auth-theme-admin .auth-submit { color: #282829; }
-.auth-theme-admin .auth-submit:hover { background-color: #e9e7f2; }
 .auth-theme-admin .auth-message { background: #402333; color: #ffabab; }
+
+@media (max-width: 600px) {
+  .auth-layout { padding: 16px 12px; }
+  .auth-panel { min-inline-size: 0; overflow-wrap: anywhere; }
+  .auth-panel :is(input, button) { min-block-size: 44px; }
+  .password-field { min-inline-size: 0; }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+a:hover { color: #923600; }
+.back-to-store:hover { text-decoration: underline; }
+
+.form-field input:hover { border-color: #c88b65; }
+.password-toggle:hover { background: #fff0e5; color: var(--action); }
+.auth-submit:hover { background-color: color-mix(in srgb, var(--orange) 88%, white); }
+.auth-theme-admin a:hover { color: var(--text); }
+.auth-theme-admin .form-field input:is(:hover, :focus) { border-color: var(--action); }
+.auth-theme-admin .password-toggle:hover { background: #251d38; }
+.auth-theme-admin .auth-submit:hover { background-color: #e9e7f2; }
+}

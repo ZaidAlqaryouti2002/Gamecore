@@ -1,13 +1,6 @@
 .admin-sidebar[data-react-open="true"] { transform: translateX(0); visibility: visible; }
-@media (max-width: 600px) {
-    .admin-topbar:has(.dashboard-header-tools) { flex-wrap: wrap; }
-    .admin-topbar:has(.dashboard-header-tools) .admin-topbar-heading { flex: 1; }
-    .dashboard-header-tools { flex: 0 0 100%; min-width: 0; }
-    .dashboard-quick-actions > .dashboard-tool-panel { max-width: min(220px, 55vw); }
-}
 
 .dashboard-insights-link { text-decoration: none; }
-.dashboard-header-tools .dashboard-tool:hover { background: var(--gamecore-tint); }
 .dashboard-product-insights-lists {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -30,9 +23,6 @@
     overflow-wrap: anywhere;
 }
 :is(.dashboard, .product-details) .dashboard-insights-button i { color: inherit; }
-@media (hover: hover) {
-    :is(.dashboard, .product-details) .dashboard-insights-button:hover { background-color: var(--gamecore-primary-hover); }
-}
 
 .dashboard-insights-period {
     display: flex;
