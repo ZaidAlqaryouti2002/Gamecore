@@ -128,20 +128,20 @@
         accent-color: var(--store-primary-fill);
     }
     :focus-visible { outline: 2px solid var(--store-action); outline-offset: 2px; }
-    :is(input:not([type="checkbox"]), select):focus {
+    :is(input:not([type="checkbox"]), select, textarea):focus {
         border-color: var(--store-action);
         outline: 2px solid transparent;
         box-shadow: 0 0 0 2px color-mix(in srgb, var(--store-action) 22%, transparent);
     }
     @media (forced-colors: active) {
-        :is(input:not([type="checkbox"]), select):focus { outline-color: Highlight; }
+        :is(input:not([type="checkbox"]), select, textarea):focus { outline-color: Highlight; }
     }
     .store-error { color: var(--store-error); }
     .store-skip { position: absolute; z-index: 2; padding: 12px; background: var(--store-surface); transform: translateY(-120%); }
     .store-skip:focus { transform: none; }
 
     .store-container { width: min(1280px, calc(100% - 64px)); margin-inline: auto; }
-    .store-main { flex: 1; padding-block: 24px 44px; }
+    .store-main { flex: 1; padding-block: 8px 44px; }
     .store-panel { background: var(--store-surface); border: 1px solid var(--store-line); border-radius: var(--store-radius); }
     .store-button {
         display: inline-flex;
@@ -643,7 +643,7 @@
 
 
     .store-auth-page { min-height: 100dvh; }
-    .store-main.store-auth-main { flex: 1 0 auto; display: grid; place-items: center; padding-block: 16px; }
+    .store-main.store-auth-main { flex: 1 0 auto; display: grid; place-items: center; padding-block-end: 16px; }
     .store-auth { width: min(100%, 440px); }
     @media (min-height: 700px) {
         .store-auth-main:has(input[autocomplete="current-password"]) { padding-block-end: 56px; }
@@ -709,7 +709,7 @@
 
     @media (max-width: 620px) {
         .store-container { width: calc(100% - 32px); }
-        .store-main { padding-block: 12px 28px; }
+        .store-main { padding-block-end: 28px; }
         .store-header-inner {
             grid-template-columns: minmax(0, 1fr) auto;
             grid-template-areas: "brand actions" "search search";
