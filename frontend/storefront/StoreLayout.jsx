@@ -1,5 +1,5 @@
 import ProductComparison from './ProductComparison.jsx';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLinks, shop } from './storefrontData.js';
@@ -26,6 +26,11 @@ const categoryMenus = {
 
 function DesktopNavigation({ page }) {
     const [expanded, setExpanded] = useState(null);
+    const dismissTimer = useRef(null);
+    const canHover = event => event.pointerType === 'mouse'
+        && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches;
+
+    useEffect(() => () => clearTimeout(dismissTimer.current), []);
 
     return <nav className="store-nav" aria-label="Main navigation"
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(null); }}>
@@ -33,10 +38,19 @@ function DesktopNavigation({ page }) {
             const entries = categoryMenus[path];
             const open = expanded === path;
             return <div className="store-nav-item" key={path}
-                onPointerEnter={event => { if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches) setExpanded(entries ? path : null); }}
-                onPointerLeave={event => { if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && !event.currentTarget.contains(document.activeElement)) setExpanded(null); }}
+                onPointerEnter={event => {
+                    if (!canHover(event)) return;
+                    clearTimeout(dismissTimer.current);
+                    setExpanded(entries ? path : null);
+                }}
+                onPointerLeave={event => {
+                    if (!canHover(event) || !entries || event.currentTarget.contains(document.activeElement)) return;
+                    clearTimeout(dismissTimer.current);
+                    dismissTimer.current = setTimeout(() => setExpanded(current => current === path ? null : current), 130);
+                }}
                 onKeyDown={event => {
                     if (event.key === 'Escape' && open) {
+                        clearTimeout(dismissTimer.current);
                         event.currentTarget.querySelector('button').focus();
                         setExpanded(null);
                     }
@@ -47,11 +61,11 @@ function DesktopNavigation({ page }) {
                 {entries && <>
                     <button type="button" className="store-nav-toggle" aria-label={'Browse ' + label}
                         aria-expanded={open} aria-controls={'store-nav-' + path}
-                        onClick={() => setExpanded(open ? null : path)}><Icon name={open ? 'chevron-up' : 'chevron-down'} /></button>
-                    <div className="store-nav-panel" id={'store-nav-' + path} hidden={!open}>
+                        onClick={() => { clearTimeout(dismissTimer.current); setExpanded(open ? null : path); }}><Icon name={open ? 'chevron-up' : 'chevron-down'} /></button>
+                    <div className="store-nav-panel" id={'store-nav-' + path} data-open={open} inert={!open}>
                         <ul>{entries.map(([name, key, value, entryIcon]) => <li key={name}>
                             <a href={shop(path) + '?' + new URLSearchParams({ [key]: value })}>
-                                <Icon name={entryIcon} />{name}
+                                <span className="store-nav-entry-icon"><Icon name={entryIcon} /></span>{name}
                             </a>
                         </li>)}</ul>
                     </div>
@@ -62,10 +76,17 @@ function DesktopNavigation({ page }) {
 }
 
 function Header({ page, count, session }) {
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuButton = useRef(null);
     const accountPath = session === 'signed-in' ? 'profile' : 'login';
     const accountLabel = session === 'signed-in' ? 'My Account' : 'Sign In';
 
-    return <header className="store-header">
+    return <header className="store-header" onKeyDown={event => {
+        if (menuOpen && event.key === 'Escape' && !event.target.closest('dialog')) {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+        }
+    }}>
         <div className="store-container store-header-inner">
             <Brand />
             <form className="store-search" role="search" action={shop('catalog')}>
@@ -74,13 +95,18 @@ function Header({ page, count, session }) {
                 <button type="submit" aria-label="Submit product search"><Icon name="search" /></button>
             </form>
             <div className="store-header-actions">
+                <button type="button" className="store-icon-button store-mobile-menu-button" ref={menuButton}
+                    aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}
+                    aria-controls="store-navigation" onClick={() => setMenuOpen(open => !open)}>
+                    <Icon name={menuOpen ? 'x-lg' : 'list'} />
+                </button>
                 <a className="store-icon-button store-account-link" href={shop(accountPath)} aria-label={accountLabel}><Icon name="person" /></a>
                 <a className="store-icon-button store-cart-link" href={shop('cart')} aria-label={`Shopping cart, ${count} items`}>
                     <Icon name="bag" />{count > 0 && <strong key={count}>{count}</strong>}
                 </a>
             </div>
         </div>
-        <div className="store-container store-navigation-row">
+        <div className="store-container store-navigation-row" id="store-navigation" data-menu-open={menuOpen}>
         <DesktopNavigation page={page} />
         <nav className="store-mobile-nav" aria-label="Main navigation">
             <NavigationLinks page={page} />
