@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AdminThemeToggle from './AdminThemeToggle.jsx';
 import { adminRequest } from '../adminRequest.js';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 
@@ -95,6 +96,7 @@ export default function AdminLayout({ title, description, tools, activePage = ti
                     <h1>{title}</h1>
                     <p className={title === 'Dashboard' ? 'dashboard-description' : 'management-description'}>{description}</p>
                 </div>
+                <AdminThemeToggle />
                 {tools}
             </header>
             <main id="admin-content" className="admin-content" tabIndex={-1}>{children}</main>

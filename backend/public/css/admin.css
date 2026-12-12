@@ -22,6 +22,18 @@
     --gamecore-primary: #c4c9ff;
     --gamecore-on-primary: #282829;
     --gamecore-danger-text: #ffabab;
+    --gamecore-primary-hover: #e9e7f2;
+    --admin-success-bg: #1c352e;
+    --admin-success-text: #ace9c6;
+    --admin-warning-bg: #3d2d1e;
+    --admin-warning-text: #ffdb93;
+    --admin-info-bg: #222e52;
+    --admin-info-text: #bfd0ff;
+    --admin-danger-bg: #402333;
+    --admin-status-danger: #ffb5b5;
+    --admin-danger-border: #694055;
+    --admin-danger-hover: #482638;
+    --admin-danger-close-hover: #573044;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -41,7 +53,7 @@ a { color: inherit; }
 button { font: inherit; }
 .admin-main, .admin-sidebar, .admin-skip-link {
     --admin-focus-color: var(--gamecore-accent);
-    --admin-focus-glow: rgb(196 201 255 / 22%);
+    --admin-focus-glow: color-mix(in srgb, var(--gamecore-accent) 22%, transparent);
 }
 
 :is(.admin-main, .admin-sidebar) :focus-visible, .admin-skip-link:focus-visible {
@@ -211,7 +223,7 @@ button { font: inherit; }
     cursor: pointer;
 }
 
-.admin-logout:is(:focus-visible) { background: rgb(255 255 255 / 12%); }
+.admin-logout:is(:focus-visible) { background: var(--gamecore-tint-hover); }
 
 .admin-login {
     display: grid;
@@ -288,16 +300,13 @@ button { font: inherit; }
 
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
 
-:root {
-    --gamecore-primary-hover: #e9e7f2;
-}
 
 .admin-sidebar .admin-nav-item:not([aria-current="page"]):is(:hover, :focus-visible) {
     background: var(--gamecore-tint);
     color: var(--gamecore-dark);
 }
 
-.admin-logout:is(:hover, :focus-visible) { background: rgb(255 255 255 / 12%); }
+.admin-logout:is(:hover, :focus-visible) { background: var(--gamecore-tint-hover); }
     .management-card .management-primary:enabled:hover,
     .dashboard-recent-heading .dashboard-tool:hover,
     .dashboard-insights-button:hover,
@@ -306,4 +315,56 @@ button { font: inherit; }
         border-color: transparent;
         transition-delay: 60ms;
     }
+}
+
+:root[data-admin-theme="light"] {
+    --gamecore-dark: #191d36;
+    --gamecore-orange: #243882;
+    --gamecore-page: #f3f5fa;
+    --gamecore-border: #cbd1e0;
+    --gamecore-white: #ffffff;
+    --gamecore-chrome: #ffffff;
+    --gamecore-muted: #565c74;
+    --gamecore-accent: #243882;
+    --gamecore-tint: #f0f3fb;
+    --gamecore-tint-hover: #e3eafd;
+    --gamecore-primary: #243882;
+    --gamecore-on-primary: #ffffff;
+    --gamecore-primary-hover: #354b9d;
+    --gamecore-danger-text: #a11d3e;
+    --admin-success-bg: #e1f5ea;
+    --admin-success-text: #185c42;
+    --admin-warning-bg: #fff0d2;
+    --admin-warning-text: #754600;
+    --admin-info-bg: #e7edff;
+    --admin-info-text: #263e89;
+    --admin-danger-bg: #fce7ec;
+    --admin-status-danger: #8a2340;
+    --admin-danger-border: #d6a3b0;
+    --admin-danger-hover: #f9d9e2;
+    --admin-danger-close-hover: #f5cdd9;
+}
+:root[data-admin-theme="light"] body { color-scheme: light; }
+:root[data-admin-theme="light"] .admin-brand img { filter: brightness(0) saturate(100%) invert(19%) sepia(64%) saturate(1487%) hue-rotate(211deg) brightness(94%) contrast(94%); }
+
+.admin-theme-toggle {
+    display: inline-grid;
+    flex: 0 0 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--gamecore-border);
+    background: var(--gamecore-white);
+    color: var(--gamecore-accent);
+    cursor: pointer;
+}
+.admin-theme-toggle[aria-pressed="false"] .bi-sun,
+.admin-theme-toggle[aria-pressed="true"] .bi-moon-stars { display: none; }
+.admin-theme-toggle:focus-visible { outline: 2px solid var(--gamecore-accent); outline-offset: 2px; }
+.admin-topbar > .admin-theme-toggle:last-child { margin-inline-start: auto; }
+.admin-topbar:has(.dashboard-header-tools) > .admin-theme-toggle { margin-inline-start: auto; }
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+    .admin-theme-toggle:hover { background: var(--gamecore-tint-hover); }
 }

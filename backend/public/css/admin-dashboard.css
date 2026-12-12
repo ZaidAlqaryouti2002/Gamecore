@@ -73,9 +73,9 @@ body:has(.dashboard) {
 .dashboard-metric > .dashboard-icon,
 .dashboard-card-heading > .dashboard-icon { margin-inline-end: -6px; }
 
-.dashboard-metric:nth-child(2) .dashboard-icon { background: #402333; color: #ffb5b5; }
-.dashboard-metric:nth-child(3) .dashboard-icon { background: #222e52; color: #bfd0ff; }
-.dashboard-metric:nth-child(4) .dashboard-icon { background: #3d2d1e; color: #ffdb93; }
+.dashboard-metric:nth-child(2) .dashboard-icon { background: var(--admin-danger-bg); color: var(--admin-status-danger); }
+.dashboard-metric:nth-child(3) .dashboard-icon { background: var(--admin-info-bg); color: var(--admin-info-text); }
+.dashboard-metric:nth-child(4) .dashboard-icon { background: var(--admin-warning-bg); color: var(--admin-warning-text); }
 
 .dashboard .dashboard-revenue-total { font-size: 28px; font-weight: 800; line-height: 1.2; }
 .dashboard-revenue-total small { font-size: 13px; font-weight: 700; }
@@ -111,9 +111,9 @@ body:has(.dashboard) {
 .dashboard-table tbody th { font-weight: 600; }
 .dashboard-number { text-align: right; }
 .dashboard-status { padding: 3px 7px; border-radius: 999px; background: var(--gamecore-tint); font-size: 12px; font-weight: 700; }
-.dashboard-status--delivered { color: #ace9c6; background: #1c352e; }
-.dashboard-status--processing { color: #bfd0ff; background: #222e52; }
-.dashboard-status--pending { color: #ffdb93; background: #3d2d1e; }
+.dashboard-status--delivered { color: var(--admin-success-text); background: var(--admin-success-bg); }
+.dashboard-status--processing { color: var(--admin-info-text); background: var(--admin-info-bg); }
+.dashboard-status--pending { color: var(--admin-warning-text); background: var(--admin-warning-bg); }
 
 .dashboard-recent-heading { flex-wrap: wrap; }
 .dashboard-recent-heading .dashboard-tool {
@@ -141,9 +141,9 @@ body:has(.dashboard) {
 .dashboard-activity li { display: flex; align-items: flex-start; gap: 10px; padding-block: 8px; overflow-wrap: anywhere; }
 .dashboard-activity li + li { border-top: 1px solid var(--gamecore-border); }
 .dashboard-activity p { color: var(--dashboard-muted); }
-.dashboard-event-customer { background: #222e52; color: #bfd0ff; }
-.dashboard-event-review { background: #3d2d1e; color: #ffdb93; }
-.dashboard-status--cancelled { background: #402333; color: #ffb5b5; }
+.dashboard-event-customer { background: var(--admin-info-bg); color: var(--admin-info-text); }
+.dashboard-event-review { background: var(--admin-warning-bg); color: var(--admin-warning-text); }
+.dashboard-status--cancelled { background: var(--admin-danger-bg); color: var(--admin-status-danger); }
 
 .dashboard-catalog-grid {
     grid-column: 1 / -1;
@@ -283,7 +283,7 @@ body:has(.dashboard) {
     cursor: pointer;
 }
 .dashboard-metric-switch button[aria-pressed="true"] { background: var(--gamecore-primary); color: var(--gamecore-on-primary); font-weight: 700; }
-.dashboard-chart[data-metric="orders"] { --chart-color: #bfd0ff; }
+.dashboard-chart[data-metric="orders"] { --chart-color: var(--admin-info-text); }
 .dashboard-chart-line { stroke: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-chart-area, .dashboard-chart-point:is(:focus) { fill: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-chart-point { stroke: var(--chart-color, var(--dashboard-accent)); }
@@ -403,7 +403,7 @@ body:has(.dashboard) {
     .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 600px) {
+@media (width < 1025px), (pointer: coarse) {
     .admin-topbar:has(.dashboard-header-tools) { flex-wrap: wrap; }
     .admin-topbar:has(.dashboard-header-tools) .admin-topbar-heading { flex: 1; }
     .dashboard-header-tools {
@@ -441,5 +441,5 @@ body:has(.dashboard) {
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-period-options label:is(:hover, :has(:checked)) { background: var(--gamecore-tint); }
 .dashboard-calendar button:enabled:hover { background: var(--gamecore-tint); }.dashboard-header-tools .dashboard-tool:hover { background: var(--gamecore-tint); }
-:is(.dashboard, .product-details) .dashboard-insights-button:hover { background-color: #e9e7f2; }
+:is(.dashboard, .product-details) .dashboard-insights-button:hover { background-color: var(--gamecore-primary-hover); }
 }

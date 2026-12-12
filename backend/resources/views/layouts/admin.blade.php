@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&amp;display=swap">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <script type="module" src="{{ asset('js/admin-theme.js') }}"></script>
     @stack('styles')
     <script src="{{ asset('js/admin-navigation.js') }}" defer></script>
 </head>
@@ -26,6 +27,7 @@
                 <h1>@yield('title', 'Dashboard')</h1>
                 @yield('topbar-description')
             </div>
+            <button type="button" class="admin-theme-toggle" data-admin-theme-toggle aria-label="Light mode" aria-pressed="false"><i class="bi bi-sun" aria-hidden="true"></i><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
             @yield('topbar-end')
         </header>
 

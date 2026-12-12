@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AdminThemeToggle from '../components/AdminThemeToggle.jsx';
 import { adminRequest } from '../adminRequest.js';
 
 export default function Login() {
@@ -42,6 +43,7 @@ export default function Login() {
         <a className="skip-link" href="#account-form">Skip to sign in</a>
         <main className="auth-layout">
             <section className="auth-panel" aria-labelledby="auth-title">
+                <AdminThemeToggle />
                 <a className="back-to-store" href="http://127.0.0.1:8000/">Back to home</a>
                 <header className="auth-heading"><h1 id="auth-title">Welcome Back</h1><p>Sign in to manage GameCore.</p></header>
                 <form id="account-form" onSubmit={signIn}>
