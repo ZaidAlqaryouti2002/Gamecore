@@ -5,6 +5,9 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\StoreGoogleController::class, 'callback'])
+    ->middleware('throttle:20,1');
+
 Route::get('/', function () {
     return view('welcome');
 })->name('home');

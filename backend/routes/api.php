@@ -60,6 +60,8 @@ Route::prefix('store')->group(function () {
         Route::get('cart', [StoreCartController::class, 'show']);
         Route::put('cart/{product}', [StoreCartController::class, 'update'])->block();
         Route::get('session', [StoreAccountController::class, 'session']);
+        Route::get('auth/google', [\App\Http\Controllers\Auth\StoreGoogleController::class, 'redirect'])
+            ->middleware('throttle:20,1');
         Route::get('auctions/{auction}', [StoreAuctionController::class, 'show']);
 
         Route::middleware(['auth:customer', RequireStoreCustomer::class])->group(function () {

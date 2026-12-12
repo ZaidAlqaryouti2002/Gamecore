@@ -24,6 +24,16 @@ function Field({ name, label, type = 'text', error, hint, ...props }) {
     </div>;
 }
 
+const googleFeedback = {
+    cancelled: 'Google sign-in was cancelled. You can try again.',
+    failed: 'Could not sign in with Google. Please try again.',
+    unverified: 'Use a Google account with a verified email address.',
+    existing: 'This email already has a GameCore account. Sign in with your password, then connect Google in My Profile.',
+    unavailable: 'Google sign-in is unavailable for this account.',
+    link_failed: 'Could not connect Google. Use the Google account with your GameCore email address.',
+    linked: 'Google is connected to your account.',
+};
+
 export function AccountForm({ register, session }) {
     const [busy, setBusy] = useState(false);
     const [fields, setFields] = useState({});
@@ -42,6 +52,11 @@ export function AccountForm({ register, session }) {
         : direct ? 'checkout?buy=' + buy : next === 'checkout' || next === 'cart' ? next : '';
     const authQuery = destination ? '?' + new URLSearchParams(auctionCheckout || auctionDetails
         ? { next, auction: auctionId } : direct ? { next, buy } : { next }) : '';
+
+    const googleQuery = new URLSearchParams(authQuery);
+    if (register) googleQuery.set('register', '1');
+    const status = params.get('google');
+    const googleMessage = Object.hasOwn(googleFeedback, status) ? googleFeedback[status] : null;
 
     async function submit(event) {
         event.preventDefault();
@@ -97,6 +112,12 @@ export function AccountForm({ register, session }) {
                     {error && <p role="alert" className="store-error">{error}</p>}
                     <Button type="submit" disabled={busy || session === 'loading'}>{busy ? 'Please wait…' : action}</Button>
                 </form>}
+            {session !== 'signed-in' && <div className="store-google-signin">
+                <Button variant="outline" href={'/api/store/auth/google?' + googleQuery}>
+                    <Icon name="google" /> Continue with Google
+                </Button>
+                {googleMessage && <p role="status">{googleMessage}</p>}
+            </div>}
             <p className="store-auth-switch">{register ? 'Already have an account? ' : 'New to GameCore? '}
                 <a href={shop((register ? 'login' : 'register') + authQuery)}>{register ? 'Sign In' : 'Sign Up'}</a></p>
         </div>
@@ -160,10 +181,22 @@ function SignedInAccount({ cart }) {
             <div hidden={section !== 'profile'}>
                 {error && <p role="alert" className="store-error">{error}</p>}
                 {!customer && !error && <p role="status">Loading profile…</p>}
-                {customer && <ProfileDetails customer={customer} onSaved={setCustomer} />}
+                {customer && <>
+                    <ProfileDetails customer={customer} onSaved={setCustomer} />
+                    <GoogleConnection connected={customer.google_connected} />
+                </>}
             </div>
             {section !== 'profile' && <AccountHistory key={section} section={section} />}
         </section>
+    </div>;
+}
+
+function GoogleConnection({ connected }) {
+    const status = new URLSearchParams(window.location.search).get('google');
+    return <div className="store-google-signin">
+        {connected ? <p><Icon name="google" /> Google connected</p>
+            : <Button href="/api/store/auth/google?link=1" variant="outline"><Icon name="google" /> Connect Google</Button>}
+        {Object.hasOwn(googleFeedback, status) && <p role="status">{googleFeedback[status]}</p>}
     </div>;
 }
 

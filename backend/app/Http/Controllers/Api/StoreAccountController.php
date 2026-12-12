@@ -34,6 +34,6 @@ class StoreAccountController
 
     private function customer(User $user): array
     {
-        return $user->only(['id', 'name', 'email']);
+        return $user->only(['id', 'name', 'email']) + ['google_connected' => $user->google_id !== null];
     }
 }

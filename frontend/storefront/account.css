@@ -61,3 +61,9 @@
         .customer-account .store-button { transition: none; }
     }
 }
+
+@scope (.gamecore-store) {
+    .store-google-signin { display: grid; gap: 8px; margin-top: 16px; }
+    .store-google-signin .store-button { min-height: 44px; border-radius: 35px; }
+    .customer-account .store-google-signin { justify-items: start; }
+}
