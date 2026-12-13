@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import consoles from './assets/category-consoles.webp';
 import games from './assets/campaign-jason-lucia.jpg';
 import accessories from './assets/category-accessories.webp';
@@ -22,9 +22,36 @@ const campaigns = [
     { path: 'accessories', label: 'Accessories', title: 'Lock in', accent: 'your setup.', description: 'Find the headsets, keyboards and gear that make it yours.', product: 'Wireless Gaming Headset' },
 ];
 
+const rotationDelay = 8000;
+const rotationMedia = '(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+
 export default function Campaign({ products }) {
     const [active, setActive] = useState(0);
-    const step = direction => setActive(previous => (previous + direction + campaigns.length) % campaigns.length);
+    const [canRotate, setCanRotate] = useState(() => window.matchMedia(rotationMedia).matches);
+    const [hovered, setHovered] = useState(false);
+    const [keyboardFocused, setKeyboardFocused] = useState(false);
+    const rotating = canRotate && !hovered && !keyboardFocused;
+
+    useEffect(() => {
+        const media = window.matchMedia(rotationMedia);
+        const update = () => {
+            setCanRotate(media.matches);
+            if (!media.matches) setHovered(false);
+        };
+        media.addEventListener('change', update);
+        update();
+        return () => media.removeEventListener('change', update);
+    }, []);
+
+    useEffect(() => {
+        if (!rotating) return;
+        const timer = window.setTimeout(() => setActive((active + 1) % campaigns.length), rotationDelay);
+        return () => window.clearTimeout(timer);
+    }, [active, rotating]);
+
+    function step(direction) {
+        setActive(previous => (previous + direction + campaigns.length) % campaigns.length);
+    }
 
     function onKeyDown(event) {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -36,7 +63,12 @@ export default function Campaign({ products }) {
         step(direction);
     }
 
-    return <section className="campaign" aria-label="Shop by campaign" aria-roledescription="carousel" onKeyDown={onKeyDown}>
+    return <section className="campaign" aria-label="Shop by campaign" aria-roledescription="carousel"
+        onKeyDown={onKeyDown}
+        onPointerEnter={event => { if (canRotate && event.pointerType === 'mouse') setHovered(true); }}
+        onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(false); }}
+        onFocus={event => setKeyboardFocused(event.target.matches(':focus-visible'))}
+        onBlur={() => setKeyboardFocused(false)}>
         <div className="slides">
             {campaigns.map(({ path, label, title, accent, description, product, productLabel = product }, index) => {
                 const featured = products.find(item => item.category === path && item.name === product);
@@ -77,7 +109,9 @@ export default function Campaign({ products }) {
                         onClick={() => setActive(index)} />
                 ))}
             </div>
-            <span className="store-sr-only" role="status">{campaigns[active].label}, {active + 1} of {campaigns.length}</span>
+            <span className="store-sr-only" role="status" aria-live={rotating ? 'off' : 'polite'}>
+                {campaigns[active].label}, {active + 1} of {campaigns.length}
+            </span>
         </div>
     </section>;
 }
