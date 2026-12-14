@@ -4,7 +4,7 @@ import { money, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 
 const fullDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium', timeStyle: 'short' });
-const emptyFilters = { min: '', max: '', condition: '' };
+const emptyFilters = { min: '', max: '' };
 const currentPrice = auction => Number(auction.highest_bid ?? auction.starting_price);
 const conditionLabel = condition => condition === 'used' ? 'Used' : 'New';
 const detailsUrl = id => 'auctions/' + encodeURIComponent(id);
@@ -55,8 +55,7 @@ function AuctionList() {
     const filtered = Object.values(filters).some(Boolean);
     const visible = open.filter(auction => {
         const price = currentPrice(auction);
-        return price >= Number(filters.min) && (filters.max === '' || price <= Number(filters.max))
-            && (!filters.condition || filters.condition === conditionLabel(auction.condition));
+        return price >= Number(filters.min) && (filters.max === '' || price <= Number(filters.max));
     }).sort((a, b) => sort === 'ending'
         ? Date.parse(a.ends_at) - Date.parse(b.ends_at)
         : (currentPrice(a) - currentPrice(b)) * (sort === 'low' ? 1 : -1));
@@ -68,7 +67,7 @@ function AuctionList() {
 
     return <div className="store-auctions-page">
         <header className="store-results-heading store-auctions-heading">
-            <div><h1>Auctions</h1><p>Bid on gaming gear. If you win, you have 24 hours to pay.</p></div>
+            <div><h1>Auctions</h1><p>Bid on used gaming gear. If you win, you have 24 hours to pay.</p></div>
             <Button variant="outline" href={shop('profile?section=bids')}><Icon name="clock-history" /> My Bids</Button>
         </header>
         {error && <p className="store-error" role="alert">{error} <button type="button" className="store-text-button"
@@ -82,13 +81,6 @@ function AuctionList() {
                     event.preventDefault();
                     if (!invalid) setFilters(draft);
                 }}>
-                    <label>Condition
-                        <select value={draft.condition} onChange={event => setDraft({ ...draft, condition: event.target.value })}>
-                            <option value="">All conditions</option>
-                            <option value="New">New</option>
-                            <option value="Used">Used</option>
-                        </select>
-                    </label>
                     <fieldset>
                         <legend>Bid range (JOD)</legend>
                         <div>{['min', 'max'].map(key => <input key={key} type="number" min="0" step="0.01" value={draft[key]}

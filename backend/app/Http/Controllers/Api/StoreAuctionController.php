@@ -18,7 +18,8 @@ class StoreAuctionController
     public function index(): JsonResponse
     {
         $auctions = Auction::query()->where('status', 'open')->where('starts_at', '<=', now())
-            ->where('ends_at', '>', now())->whereHas('product', fn ($query) => $query->where('is_active', true))
+            ->where('ends_at', '>', now())
+            ->whereHas('product', fn ($query) => $query->where('is_active', true)->where('condition', 'used'))
             ->with('product.images')->withMax('bids', 'amount')->withCount('bids')->orderBy('ends_at')->get();
 
         return response()->json(['data' => $auctions->map(fn (Auction $auction) => $this->data($auction))]);
@@ -28,6 +29,8 @@ class StoreAuctionController
     {
         abort_unless(in_array($auction->status, ['open', 'closed'], true)
             && Carbon::parse($auction->starts_at)->lte(now()) && $auction->product->is_active, 404);
+        abort_if($auction->status === 'open' && Carbon::parse($auction->ends_at)->isFuture()
+            && $auction->product->condition !== 'used', 404);
 
         $auction = $this->payments->finalize($auction);
         $auction->load(['product.images', 'winningBid', 'order'])->loadMax('bids', 'amount')->loadCount('bids');
@@ -97,7 +100,8 @@ class StoreAuctionController
         return DB::transaction(function () use ($request, $auction, $amount) {
             $auction = Auction::query()->lockForUpdate()->findOrFail($auction->id);
             if ($auction->status !== 'open' || Carbon::parse($auction->starts_at)->gt(now())
-                || Carbon::parse($auction->ends_at)->lte(now()) || ! $auction->product->is_active) {
+                || Carbon::parse($auction->ends_at)->lte(now()) || ! $auction->product->is_active
+                || $auction->product->condition !== 'used') {
                 throw ValidationException::withMessages(['amount' => 'This auction is no longer open.']);
             }
             $highest = $auction->bids()->max('amount');
