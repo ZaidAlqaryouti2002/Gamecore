@@ -25,7 +25,7 @@ function Product({ product, products, cart }) {
         <BackLink href={shop(categoryPath)}>Back to {categoryPath === 'catalog' ? 'Shop' : category}</BackLink>
         <div className="store-detail">
             <div className="store-panel store-detail-image">
-                <ProductImage product={product} />
+                <ProductImage fitArtwork key={product.image} product={product} />
             </div>
             <div className="store-detail-main">
                 {product.brand && <p className="store-eyebrow">{product.brand}</p>}

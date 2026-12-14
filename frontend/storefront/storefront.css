@@ -296,6 +296,28 @@
     .store-card-image img, .store-detail-image img, .store-cart-image img { mix-blend-mode: multiply; }
     .store-card-image img { height: calc(100% - 18px); }
     .store-detail-image { min-width: 0; }
+    :is(.store-card-image, .store-detail-image):has(> .store-game-art) {
+        display: flex; justify-content: center; aspect-ratio: auto;
+        padding: 0; border: 0; background: transparent; max-height: none;
+    }
+    .store-purchase-card .store-card-image {
+        --art-height: clamp(132px, 76cqi, 184px);
+        height: var(--art-height);
+        aspect-ratio: auto;
+        align-items: center;
+    }
+    .store-game-art {
+        position: relative; display: block; overflow: hidden; border-radius: 6px;
+        aspect-ratio: var(--art-ratio);
+        width: min(100%, calc(var(--art-ratio) * var(--art-height, 340px)));
+    }
+    .store-detail-image .store-game-art { --art-height: min(540px, 70vh); }
+    .store-game-art > img {
+        position: absolute; inset: auto; max-width: none; height: auto; mix-blend-mode: normal;
+    }
+    @media (max-width: 700px) {
+        .store-detail-image .store-game-art { --art-height: min(360px, 52vh); }
+    }
     .store-image-fallback { color: #635b73; font-size: 28px; display: grid; place-items: center; }
     .store-card-meta { padding-top: 2px; }
     .store-discount { position: absolute; top: 0; left: 0; border-radius: 4px; padding: 3px 9px; background: var(--store-tint); color: var(--store-action); font-weight: 700; font-size: 13px; }

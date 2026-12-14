@@ -49,8 +49,40 @@ export function CatalogStatus({ catalog, children }) {
     return children;
 }
 
-export function ProductImage({ product }) {
+// Normalized insets (top, right, bottom, left) for whitespace baked into retail scans.
+const ps5Insets = [4.9, 10.8, 6.6, 9.6];
+const switchInsets = [0.6, 19.5, 0.6, 20];
+const coverInsets = new Map([
+    ['catalog-returnal.jpg', ps5Insets],
+    ['catalog-sm2.jpg', ps5Insets],
+    ['catalog-lbp3.jpg', [0, 10, 0, 10]],
+    ['catalog-spyro.jpg', [0, 11.5, 0, 11.5]],
+    ['catalog-luigi.jpg', switchInsets],
+    ['catalog-astro.jpg', ps5Insets],
+    ['catalog-gt7.jpg', ps5Insets],
+    ['catalog-rift.jpg', ps5Insets],
+    ['demo-gta-vi.jpg', [0.2, 5.9, 0.8, 4.2]],
+    ['catalog-mk8.jpg', switchInsets],
+    ['catalog-odyssey.jpg', switchInsets],
+    ['catalog-fh5.jpg', [2.6, 3.5, 2.9, 3.6]],
+    ['catalog-minecraft.jpg', [0, 11.5, 0, 11.5]],
+]);
+
+export function ProductImage({ product, fitArtwork = false }) {
+    const [ratio, setRatio] = useState(null);
     const [failed, setFailed] = useState(false);
+    if (fitArtwork && product.category === 'games' && product.image && !failed) {
+        const file = product.image.split('?')[0].split('/').pop();
+        const [top, right, bottom, left] = coverInsets.get(file) ?? [0, 0, 0, 0];
+        const width = 100 - left - right;
+        const height = 100 - top - bottom;
+        return <span className="store-game-art" style={{ '--art-ratio': ratio ?? 1 }}>
+            <img src={product.image} alt={product.name}
+                onLoad={({ currentTarget: img }) => setRatio(img.naturalWidth * width / (img.naturalHeight * height))}
+                onError={() => setFailed(true)}
+                style={{ width: 10000 / width + '%', left: -100 * left / width + '%', top: -100 * top / height + '%' }} />
+        </span>;
+    }
     return product.image && !failed
         ? <img src={product.image} alt={product.name} onError={() => setFailed(true)} />
         : <span className="store-image-fallback" role="img" aria-label="Product image unavailable"><Icon name="image" /></span>;

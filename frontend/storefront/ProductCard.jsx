@@ -11,7 +11,7 @@ export default function ProductCard({ product, cart }) {
 
     return <article className="store-panel store-product-card store-purchase-card">
         <a className="store-card-image" href={href} aria-label={product.name}>
-            <ProductImage key={product.image} product={product} />
+            <ProductImage fitArtwork key={product.image} product={product} />
             {percent >= 1 && <span className="store-discount">−{Math.round(percent)}%</span>}
         </a>
         <div className="store-card-meta">
