@@ -504,9 +504,9 @@
     .store-empty h2 { font-size: var(--store-panel-heading-size); overflow-wrap: anywhere; }
     .store-empty p { max-width: 360px; }
 
-    .store-product-back {
-        display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
-        color: var(--store-action); font-weight: 700;
+    .store-button.store-back-link {
+        min-height: var(--store-button-height); padding: 6px 13px; border-radius: 35px;
+        font-size: 14px; color: var(--store-action);
     }
     .store-detail {
         display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
@@ -634,18 +634,15 @@
     }
     .store-checkout-state { max-width: 480px; margin-inline: auto; }
     .store-order-confirmation .store-icon-tile { border-radius: 50%; }
-    .store-checkout-back:is(:focus-visible) { color: var(--store-ink); }
     @media (prefers-reduced-motion: no-preference) {
         .store-cart-summary, .store-checkout-layout, .store-checkout-state { animation: store-checkout-enter 260ms ease-out both; }
         :is(.store-cart-page, .store-checkout, .store-checkout-state) .store-button--primary {
             transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
         }
-        .store-checkout-back i { transition: transform 180ms ease; }
-        .store-checkout-back:is(:focus-visible) i { transform: translateX(-3px); }
     }
     .store-checkout { max-width: 1080px; margin-inline: auto; }
     .store-checkout h1 { font-size: var(--store-page-heading-size); }
-    .store-checkout-back { display: inline-flex; align-items: center; gap: 8px; color: var(--store-action); margin-bottom: 6px; }
+    .store-checkout > .store-back-link { margin-bottom: 6px; }
     .store-checkout-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--store-layout-gap); align-items: start; margin-top: 12px; }
     .store-checkout-details { display: grid; gap: 12px; min-width: 0; }
     .store-checkout-panel { min-width: 0; padding: var(--store-panel-padding); }
@@ -1028,12 +1025,9 @@
         :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
     }
     .store-filter-choice:is(:hover, :focus-within, :has(:checked)) { background: var(--store-tint); }
-    .store-product-back:hover { color: var(--store-ink); }
     .store-quantity button:hover:not(:disabled) { background: var(--store-tint); }
     .store-cart-suggestions .store-button:hover:not(:disabled) { background: #354b9d; }
-    .store-checkout-back:is(:hover, :focus-visible) { color: var(--store-ink); }
     @media (prefers-reduced-motion: no-preference) {
-        .store-checkout-back:is(:hover, :focus-visible) i { transform: translateX(-3px); }
             :is(.store-cart-page, .store-checkout, .store-checkout-state) .store-button--primary:hover:not(:disabled) {
                 box-shadow: 0 4px 14px var(--store-shadow);
             }

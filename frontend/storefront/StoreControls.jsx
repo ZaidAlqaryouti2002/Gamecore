@@ -12,6 +12,12 @@ export function Button({ href, children, variant = 'primary', className = '', ..
         : <button type="button" className={classes} {...props}>{children}</button>;
 }
 
+export function BackLink({ href, children }) {
+    return <Button href={href} variant="outline" className="store-back-link">
+        <Icon name="arrow-left" /> {children}
+    </Button>;
+}
+
 export function Pagination({ page, pageCount, onPageChange, label }) {
     if (pageCount <= 1) return null;
 

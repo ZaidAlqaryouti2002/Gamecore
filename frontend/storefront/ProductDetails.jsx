@@ -1,7 +1,7 @@
 import { ProductGrid } from './ProductCard.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
-import { Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
+import { BackLink, Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
 import { discount, shop, productOptions } from './storefrontData.js';
 
 function Product({ product, products, cart }) {
@@ -22,9 +22,7 @@ function Product({ product, products, cart }) {
         && Number(item.stock) > 0).slice(0, 4);
 
     return <div className="store-product-page">
-        <a className="store-product-back" href={shop(categoryPath)}>
-            <Icon name="arrow-left" /> Back to {categoryPath === 'catalog' ? 'Shop' : category}
-        </a>
+        <BackLink href={shop(categoryPath)}>Back to {categoryPath === 'catalog' ? 'Shop' : category}</BackLink>
         <div className="store-detail">
             <div className="store-panel store-detail-image">
                 <ProductImage product={product} />
@@ -68,7 +66,7 @@ function Product({ product, products, cart }) {
                 <ProductComparison product={product} products={products} />
                 {['consoles', 'accessories', 'games'].includes(product.category) && <a className="store-product-help"
                     href={shop('support?product=' + encodeURIComponent(product.id) + '#setup-help')}>
-                    <Icon name="headset" /> Get setup help
+                    <Icon name="headset" /> Get help
                 </a>}
             </div>
         </div>

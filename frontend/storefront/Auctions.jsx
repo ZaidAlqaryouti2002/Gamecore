@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
+import { BackLink, Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
 import { money, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 
@@ -195,7 +195,7 @@ function AuctionDetails({ id, session }) {
 
     const ended = auction && (auction.ended || Date.parse(auction.ends_at) <= now);
     return <div className="store-product-page store-auction-detail">
-        <a className="store-product-back" href={shop('auctions')}><Icon name="arrow-left" /> Back to Auctions</a>
+        <BackLink href={shop('auctions')}>Back to Auctions</BackLink>
         {loadError && <p className="store-error" role="alert">{loadError} <button type="button" className="store-text-button"
             onClick={() => setRevision(value => value + 1)}>Try again</button></p>}
         {!auction && !loadError && <p role="status">Loading auction…</p>}

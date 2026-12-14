@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, CatalogStatus, EmptyState, Icon, ProductImage } from './StoreControls.jsx';
+import { BackLink, Button, CatalogStatus, EmptyState, Icon, ProductImage } from './StoreControls.jsx';
 import { storeRequest } from './storeRequest.js';
 import { money, shop } from './storefrontData.js';
 import { cartRows, deliveryFee } from './cartSummary.js';
@@ -94,8 +94,9 @@ export default function Checkout({ catalog, cart, session }) {
     }
 
     return <div className="store-checkout">
-        <a className="store-checkout-back" href={shop(auctionCheckout ? auctionPath : direct ? 'product/' + encodeURIComponent(buy) : 'cart')}>
-            <Icon name="arrow-left" /> {auctionCheckout ? 'Back to auction' : direct ? 'Back to product' : 'Back to cart'}</a>
+        <BackLink href={shop(auctionCheckout ? auctionPath : direct ? 'product/' + encodeURIComponent(buy) : 'cart')}>
+            {auctionCheckout ? 'Back to auction' : direct ? 'Back to product' : 'Back to cart'}
+        </BackLink>
         <h1>{auctionCheckout ? 'Auction checkout' : 'Checkout'}</h1>
         <CheckoutContent {...(auctionCheckout ? {} : { catalog })}>
             <form className="store-checkout-layout" onSubmit={submit}>
