@@ -73,7 +73,7 @@ button { cursor: pointer; }
   border: 1px solid #cbd2e6;
   border-radius: 18px;
   background: white;
-  box-shadow: 0 12px 40px rgb(10 12 40 / 10%);
+  box-shadow: 0 3px 10px -3px rgb(25 35 65 / 8%);
 }
 
 .auth-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -221,7 +221,7 @@ a:hover { color: var(--action); }
   background: radial-gradient(ellipse 920px 650px at 57% 5%, #e7ebfb, transparent 100%), var(--gamecore-page);
 }
 :root[data-admin-theme="light"] .auth-theme-admin .auth-submit { color: var(--gamecore-on-primary); }
-:root[data-admin-theme="light"] .auth-theme-admin .auth-panel { box-shadow: 0 12px 40px rgb(36 56 130 / 12%); }
+:root[data-admin-theme="light"] .auth-theme-admin .auth-panel { box-shadow: 0 3px 10px -3px rgb(25 35 65 / 8%); }
 :root[data-admin-theme="light"] .auth-theme-admin .auth-message { background: var(--admin-danger-bg); color: var(--gamecore-danger-text); }
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   :root[data-admin-theme="light"] .auth-theme-admin .password-toggle:hover { background: var(--gamecore-tint); }

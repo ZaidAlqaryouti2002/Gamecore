@@ -1,3 +1,12 @@
+:root {
+    --dashboard-shadow: 0 4px 16px rgb(6 4 12 / 22%);
+    --dashboard-menu-shadow: 0 8px 24px rgb(6 4 12 / 45%);
+}
+:root[data-admin-theme="light"] {
+    --dashboard-shadow: 0 1px 3px rgb(25 35 65 / 6%);
+    --dashboard-menu-shadow: 0 6px 16px -4px rgb(25 35 65 / 14%);
+}
+
 .dashboard {
     --dashboard-accent: var(--gamecore-accent);
     --dashboard-muted: var(--gamecore-muted);
@@ -39,7 +48,7 @@ body:has(.dashboard) {
     border: 1px solid var(--gamecore-border);
     border-radius: var(--dashboard-radius);
     background: var(--gamecore-white);
-    box-shadow: 0 4px 16px rgb(6 4 12 / 22%);
+    box-shadow: var(--dashboard-shadow);
 }
 .dashboard-metric {
     display: grid;
@@ -246,7 +255,7 @@ body:has(.dashboard) {
     font-size: 13px;
     border-radius: var(--dashboard-radius, 10px);
     background: var(--gamecore-white);
-    box-shadow: 0 4px 16px rgb(6 4 12 / 22%);
+    box-shadow: var(--dashboard-shadow);
 }
 .dashboard-quick-actions { position: relative; }
 .dashboard-quick-actions > .dashboard-tool-panel {
@@ -266,7 +275,7 @@ body:has(.dashboard) {
     border: 1px solid var(--gamecore-border);
     border-radius: 8px;
     background: var(--gamecore-white);
-    box-shadow: 0 8px 24px rgb(6 4 12 / 45%);
+    box-shadow: var(--dashboard-menu-shadow);
 }
 .dashboard-tool-panel a {
     display: block;

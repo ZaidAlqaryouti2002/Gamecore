@@ -25,7 +25,9 @@
         --store-search-line: #504365;
         --store-page-glow: #2a1940;
         --store-logo: #f7f4ff;
-        --store-shadow: rgb(0 0 0 / 32%);
+        --store-button-shadow: 0 3px 14px rgb(0 0 0 / 32%);
+        --store-hover-shadow: 0 4px 14px rgb(0 0 0 / 32%);
+        --store-auth-shadow: 0 12px 36px rgb(10 12 40 / 10%);
         --store-popover-shadow: #08061180;
         --store-hover-tint: #c2b9fa20;
         --store-feature-bg: #242449;
@@ -93,9 +95,11 @@
         --store-search-bg: #f3f5fa;
         --store-search-line: #cbd1e0;
         --store-page-glow: #e7ebfb;
-        --store-campaign-shadow: 0 5px 14px -4px rgb(25 35 65 / 20%);
+        --store-campaign-shadow: 0 3px 8px -2px rgb(25 35 65 / 8%);
         --store-logo: #243882;
-        --store-shadow: rgb(36 56 130 / 15%);
+        --store-button-shadow: 0 1px 3px rgb(25 35 65 / 6%);
+        --store-hover-shadow: 0 3px 8px -2px rgb(25 35 65 / 9%);
+        --store-auth-shadow: 0 3px 10px -3px rgb(25 35 65 / 8%);
         --store-popover-shadow: rgb(26 34 68 / 18%);
         --store-hover-tint: #e8edfb;
         --store-feature-bg: #e6ebff;
@@ -171,7 +175,7 @@
     .store-button--primary { color: var(--store-primary-text); background: var(--store-primary-fill); }
     :is(.store-home, .store-card-bottom, .store-buy) .store-button--primary {
         border-radius: 35px;
-        box-shadow: 0 3px 14px var(--store-shadow);
+        box-shadow: var(--store-button-shadow);
     }
     .store-button--outline { background: var(--store-surface); border-color: var(--store-line); color: var(--store-ink); }
     .store-button--dark { background: var(--store-primary); border-color: var(--store-line); color: var(--store-on-brand); }
@@ -772,7 +776,7 @@
         min-height: 44px;
         padding: 10px 20px;
         border-radius: 35px;
-        box-shadow: 0 3px 14px var(--store-shadow);
+        box-shadow: var(--store-button-shadow);
     }
     .store-checkout-state { max-width: 480px; margin-inline: auto; }
     .store-order-confirmation .store-icon-tile { border-radius: 50%; }
@@ -827,7 +831,7 @@
 
     .store-auth-page { min-height: 100dvh; }
     .store-main.store-auth-main { flex: 1 0 auto; display: grid; place-items: center; padding-block: 8px 16px; }
-    .store-auth { width: min(100%, 440px); min-width: 0; box-shadow: 0 12px 36px rgb(10 12 40 / 10%); }
+    .store-auth { width: min(100%, 440px); min-width: 0; box-shadow: var(--store-auth-shadow); }
     .store-auth-content { padding: clamp(14px, 3vw, 20px); }
     .store-auth-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-block: 8px; }
     .store-auth-bar .store-back-link { justify-self: start; }
@@ -1183,7 +1187,7 @@
     .store-footer nav a:hover { background: var(--store-hover-tint); color: var(--store-ink); }
     :is(.store-purchase-card, .store-match-card, .home-explore-card):hover {
         border-color: var(--store-action);
-        box-shadow: 0 4px 14px var(--store-shadow);
+        box-shadow: var(--store-hover-shadow);
     }
     @media (prefers-reduced-motion: no-preference) {
         :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
@@ -1193,7 +1197,7 @@
     .store-cart-suggestions .store-button:hover:not(:disabled) { background: #354b9d; }
     @media (prefers-reduced-motion: no-preference) {
             :is(.store-cart-page, .store-checkout, .store-checkout-state) .store-button--primary:hover:not(:disabled) {
-                box-shadow: 0 4px 14px var(--store-shadow);
+                box-shadow: var(--store-hover-shadow);
             }
     }
     .store-checkout-method:is(:hover, :has(:checked)) { background: var(--store-tint); }
