@@ -20,7 +20,7 @@ export function CategoryLinks() {
 
 const categoryArt = { 'gaming-devices': consolesArt, games: gamesArt, accessories: accessoriesArt };
 
-const platforms = [['PlayStation', 'playstation'], ['Xbox', 'xbox'], ['Nintendo', 'nintendo-switch'], ['Handheld', 'tablet-landscape']];
+const platforms = [['PlayStation', 'playstation'], ['Xbox', 'xbox'], ['Nintendo', 'nintendo-switch']];
 
 function SectionHeading({ id, title, href, label }) {
     return <div className="section-heading"><h2 id={id}>{title}</h2>

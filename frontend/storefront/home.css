@@ -120,7 +120,7 @@
 }
 .platform-section h2 { align-self: center; font-size: 16px; letter-spacing: -.025em; }
 .platform-section h2 br { display: none; }
-.platform-links { display: grid; grid-template-columns: repeat(4, auto); }
+.platform-links { display: grid; grid-auto-flow: column; }
 .platform-links a {
     display: grid; grid-template-columns: auto minmax(0, max-content); align-items: center; justify-content: center;
     gap: var(--s2); min-height: 48px; padding-inline: var(--s4); border-left: 1px solid var(--store-line); font-weight: 800;
@@ -193,8 +193,9 @@
     .campaign-controls { display: flex; align-items: center; justify-content: space-between; padding: 3px var(--s3); border-top: 1px solid #ffffff2b; }
     .campaign-controls .store-icon-button { position: static; translate: none; }
     .platform-section { width: 100%; grid-template-columns: 1fr; padding: var(--s3); }
-    .platform-links { grid-template-columns: 1fr 1fr; }
-    .platform-links a { border: 0; border-top: 1px solid var(--store-line); gap: var(--s2); padding-inline: var(--s1); min-height: 46px; }
+    .platform-section h2 { text-align: center; }
+    .platform-links { grid-auto-columns: minmax(0, 1fr); }
+    .platform-links a { grid-template-columns: 1fr; justify-items: center; overflow-wrap: anywhere; padding-block: var(--s2); border: 0; border-top: 1px solid var(--store-line); gap: var(--s2); padding-inline: var(--s1); min-height: 46px; }
     .section { margin-top: 20px; }
     .section-heading .store-button { padding-inline: var(--s3); }
     .category-grid { grid-template-columns: 1fr 1fr; grid-template-rows: clamp(168px, 46vw, 205px) clamp(120px, 31vw, 150px); }
