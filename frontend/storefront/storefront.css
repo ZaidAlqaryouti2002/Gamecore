@@ -152,7 +152,7 @@
     .store-skip:focus { transform: none; }
 
     .store-container { width: min(1280px, calc(100% - 64px)); margin-inline: auto; }
-    .store-main { flex: 1; padding-block: 9px 44px; }
+    .store-main { flex: 1; padding-block: 11px 44px; }
     :is(.store-main, .store-main [id], .store-main :focus-visible) { scroll-margin-block-start: calc(var(--store-header-height, 0px) + 9px); }
     .store-panel { background: var(--store-surface); border: 1px solid var(--store-line); border-radius: var(--store-radius); }
     .store-button {
@@ -830,7 +830,7 @@
 
 
     .store-auth-page { min-height: 100dvh; }
-    .store-main.store-auth-main { flex: 1 0 auto; display: grid; place-items: center; padding-block: 8px 16px; }
+    .store-main.store-auth-main { flex: 1 0 auto; display: grid; place-items: center; padding-block-end: 16px; }
     .store-auth { width: min(100%, 440px); min-width: 0; box-shadow: var(--store-auth-shadow); }
     .store-auth-content { padding: clamp(14px, 3vw, 20px); }
     .store-auth-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-block: 8px; }
