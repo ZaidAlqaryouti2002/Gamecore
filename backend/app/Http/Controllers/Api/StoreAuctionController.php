@@ -105,8 +105,7 @@ class StoreAuctionController
                 throw ValidationException::withMessages(['amount' => 'This auction is no longer open.']);
             }
             $highest = $auction->bids()->max('amount');
-            $minimum = $highest === null ? $this->cents($auction->starting_price)
-                : $this->cents($highest) + $this->cents($auction->min_increment);
+            $minimum = $this->minimumBidInCents($auction, $highest);
 
             if ($this->cents($amount) < $minimum) {
                 throw ValidationException::withMessages(['amount' => 'The minimum bid is '.number_format($minimum / 100, 2).' JOD.']);
@@ -115,6 +114,11 @@ class StoreAuctionController
 
             return response()->json(['message' => 'Bid placed.'], 201);
         }, 3);
+    }
+
+    private function minimumBidInCents(Auction $auction, $highest): int
+    {
+        return $highest === null ? $this->cents($auction->starting_price) : $this->cents($highest) + 100;
     }
 
     private function cents($amount): int
@@ -136,8 +140,7 @@ class StoreAuctionController
             'bid_count' => $auction->bids_count,
             'starting_price' => $auction->starting_price,
             'highest_bid' => $highest,
-            'minimum_bid' => ($highest === null ? $this->cents($auction->starting_price)
-                : $this->cents($highest) + $this->cents($auction->min_increment)) / 100,
+            'minimum_bid' => $this->minimumBidInCents($auction, $highest) / 100,
             'ends_at' => Carbon::parse($auction->ends_at)->toIso8601String(),
             'ended' => $auction->status === 'closed' || Carbon::parse($auction->ends_at)->lte(now()),
         ];

@@ -411,6 +411,13 @@
     .store-auction-detail .store-product-offer .store-price { font-family: var(--store-display); }
     .store-auction-bid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
     .store-auction-bid p { grid-column: 1 / -1; margin-top: 0; }
+    .store-auction-bid-error {
+        display: flex; align-items: baseline; gap: 8px;
+        padding: 8px 10px; border-radius: 8px; font-size: 13px;
+        color: var(--store-error);
+        border: 1px solid color-mix(in srgb, var(--store-error) 30%, var(--store-line));
+        background: color-mix(in srgb, var(--store-error) 9%, var(--store-surface));
+    }
     .store-auction-outcome { display: grid; justify-items: start; gap: 8px; }
     .store-auction-outcome p { margin-top: 0; }
     .store-auction-deadline { color: var(--store-action); }

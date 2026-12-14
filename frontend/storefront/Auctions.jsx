@@ -168,16 +168,24 @@ function AuctionDetails({ id, session }) {
     async function bid(event) {
         event.preventDefault();
         if (submitting.current) return;
+        setMessage('');
+        if (!/^\d+(?:\.\d{1,2})?$/.test(amount)) {
+            setBidError(amount ? 'Enter a bid with up to two decimal places.' : 'Enter your bid amount.');
+            return;
+        }
+        if (Number(amount) < auction.minimum_bid) {
+            setBidError('Enter at least ' + money(auction.minimum_bid) + ' to place a bid.');
+            return;
+        }
         submitting.current = true;
         setBusy(true);
         setBidError('');
-        setMessage('');
         try {
             const { message } = await storeRequest(path + '/bids', { method: 'POST', data: { amount } });
             setMessage(message);
             setAmount('');
         } catch (failure) {
-            setBidError(failure.fields.amount?.[0] ?? failure.message);
+            setBidError(failure.fields?.amount?.[0] ?? failure.message);
         } finally {
             setBusy(false);
             submitting.current = false;
@@ -208,14 +216,20 @@ function AuctionDetails({ id, session }) {
                         <strong className="store-price">{money(currentPrice(auction))}</strong>
                         <p className="store-auction-muted">{auction.bid_count} {auction.bid_count === 1 ? 'bid' : 'bids'}</p>
                         {ended ? <AuctionOutcome auction={auction} session={session} /> : session === 'signed-in' ?
-                            <form className="store-buy store-auction-bid" onSubmit={bid}>
+                            <form className="store-buy store-auction-bid" onSubmit={bid} noValidate>
                                 <label className="store-field">Your bid (JOD)
                                     <input name="amount" required type="number" min={auction.minimum_bid} step="0.01"
-                                        value={amount} onChange={event => setAmount(event.target.value)} aria-describedby="auction-minimum" />
+                                        value={amount} onChange={event => {
+                                            setAmount(event.target.value);
+                                            setBidError('');
+                                        }} aria-invalid={bidError ? true : undefined}
+                                        aria-describedby={bidError ? 'auction-minimum auction-bid-error' : 'auction-minimum'} />
                                 </label>
                                 <Button type="submit" disabled={busy}>{busy ? 'Placing bid…' : 'Place bid'}</Button>
                                 <p id="auction-minimum">Minimum bid: {money(auction.minimum_bid)}</p>
-                                {bidError && <p className="store-error" role="alert">{bidError}</p>}
+                                {bidError && <p id="auction-bid-error" className="store-auction-bid-error" role="alert">
+                                    <Icon name="exclamation-circle" /> {bidError}
+                                </p>}
                                 {message && <p role="status">{message}</p>}
                             </form> : session === 'guest' ? <Button href={shop('login?next=auction&auction=' + id)}>Sign in to bid</Button> : null}
                     </div>
