@@ -2,6 +2,13 @@ import React from 'react';
 import { Button, Icon, Price, ProductImage } from './StoreControls.jsx';
 import { discount, productOptions, shop } from './storefrontData.js';
 
+// Avoid restoring pointer focus on Back while preserving keyboard navigation.
+function releasePointerFocus(event) {
+    if (event.detail > 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        event.currentTarget.blur();
+    }
+}
+
 export default function ProductCard({ product, cart }) {
     const percent = discount(product);
     const stock = Number(product.stock);
@@ -10,7 +17,7 @@ export default function ProductCard({ product, cart }) {
     const subtitle = productOptions(product, 'platform').join(' · ') || product.brand;
 
     return <article className="store-panel store-product-card store-purchase-card">
-        <a className="store-card-image" href={href} aria-label={product.name}>
+        <a className="store-card-image" href={href} onClick={releasePointerFocus} aria-label={product.name}>
             <ProductImage fitArtwork key={product.image} product={product} />
             {percent >= 1 && <span className="store-discount">−{Math.round(percent)}%</span>}
         </a>
@@ -18,7 +25,7 @@ export default function ProductCard({ product, cart }) {
             <span>{subtitle}</span>
             <span>{stock > 0 ? stock + ' in stock' : 'Out of stock'}</span>
         </div>
-        <h3><a href={href}>{product.name}</a></h3>
+        <h3><a href={href} onClick={releasePointerFocus}>{product.name}</a></h3>
         <div className="store-card-bottom">
             <Price product={product} />
             <Button disabled={cart.loading || cart.busy || (quantity === 0 && stock <= 0)}
