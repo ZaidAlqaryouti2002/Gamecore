@@ -12,6 +12,20 @@ export function Button({ href, children, variant = 'primary', className = '', ..
         : <button type="button" className={classes} {...props}>{children}</button>;
 }
 
+export function Pagination({ page, pageCount, onPageChange, label }) {
+    if (pageCount <= 1) return null;
+
+    return <nav className="store-pagination" aria-label={label}>
+        {Array.from({ length: pageCount }, (_, index) => {
+            const number = index + 1;
+            const current = number === page;
+            return <Button key={number} variant={current ? 'primary' : 'outline'}
+                aria-label={'Page ' + number} aria-current={current ? 'page' : undefined}
+                onClick={() => onPageChange(number)}>{number}</Button>;
+        })}
+    </nav>;
+}
+
 export function EmptyState({ title, children, icon, action }) {
     return <div className="store-panel store-empty">
         {icon && <span className="store-icon-tile"><Icon name={icon} /></span>}

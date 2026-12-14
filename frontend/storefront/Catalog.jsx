@@ -2,7 +2,7 @@ import { matchesCatalogSearch, catalogSearchScore } from './catalogSearch.js';
 import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
-import { Button, CatalogStatus, EmptyState, Icon } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, Icon, Pagination } from './StoreControls.jsx';
 import { discount, productOptions, shop } from './storefrontData.js';
 
 const options = {
@@ -176,11 +176,7 @@ export default function Catalog({ page, catalog, cart }) {
                     </div>}
                     {results.length ? <ProductGrid products={results.slice((resultPage - 1) * perPage, resultPage * perPage)} cart={cart} />
                         : <EmptyState title="No products found">Try another search or adjust your filters.</EmptyState>}
-                    {pageCount > 1 && <nav className="store-pagination" aria-label="Catalog pages">
-                        {Array.from({ length: pageCount }, (_, index) => <Button key={index} variant={resultPage === index + 1 ? 'primary' : 'outline'}
-                            aria-label={'Page ' + (index + 1)} aria-current={resultPage === index + 1 ? 'page' : undefined}
-                            onClick={() => setResultPage(index + 1)}>{index + 1}</Button>)}
-                    </nav>}
+                    <Pagination page={resultPage} pageCount={pageCount} onPageChange={setResultPage} label="Catalog pages" />
                 </section>
             </div>
         </CatalogStatus>

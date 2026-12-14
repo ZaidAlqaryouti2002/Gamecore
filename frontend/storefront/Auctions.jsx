@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, Icon, ProductImage } from './StoreControls.jsx';
+import { Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
 import { money, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 
 const fullDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium', timeStyle: 'short' });
 const emptyFilters = { min: '', max: '' };
+const perPage = 6;
 const currentPrice = auction => Number(auction.highest_bid ?? auction.starting_price);
 const conditionLabel = condition => condition === 'used' ? 'Used' : 'New';
 const detailsUrl = id => 'auctions/' + encodeURIComponent(id);
@@ -25,6 +26,7 @@ function AuctionList() {
     const [filters, setFilters] = useState(emptyFilters);
     const [draft, setDraft] = useState(emptyFilters);
     const [sort, setSort] = useState('ending');
+    const [resultPage, setResultPage] = useState(1);
     const [auctions, setAuctions] = useState(null);
     const [error, setError] = useState('');
     const [revision, setRevision] = useState(0);
@@ -53,16 +55,20 @@ function AuctionList() {
     const open = auctions?.filter(auction => Date.parse(auction.ends_at) > now) ?? [];
     const invalid = draft.max !== '' && Number(draft.max) < Number(draft.min);
     const filtered = Object.values(filters).some(Boolean);
-    const visible = open.filter(auction => {
+    const results = open.filter(auction => {
         const price = currentPrice(auction);
         return price >= Number(filters.min) && (filters.max === '' || price <= Number(filters.max));
     }).sort((a, b) => sort === 'ending'
         ? Date.parse(a.ends_at) - Date.parse(b.ends_at)
         : (currentPrice(a) - currentPrice(b)) * (sort === 'low' ? 1 : -1));
+    const pageCount = Math.ceil(results.length / perPage);
+    const currentPage = Math.min(resultPage, Math.max(1, pageCount));
+    const visible = results.slice((currentPage - 1) * perPage, currentPage * perPage);
 
     function reset() {
         setDraft(emptyFilters);
         setFilters(emptyFilters);
+        setResultPage(1);
     }
 
     return <div className="store-auctions-page">
@@ -79,7 +85,9 @@ function AuctionList() {
             <div className="store-panel store-auction-toolbar">
                 <form className="store-auction-filters" aria-label="Auction filters" onSubmit={event => {
                     event.preventDefault();
-                    if (!invalid) setFilters(draft);
+                    if (invalid) return;
+                    setFilters(draft);
+                    setResultPage(1);
                 }}>
                     <fieldset>
                         <legend>Bid range (JOD)</legend>
@@ -94,7 +102,10 @@ function AuctionList() {
                     </div>
                 </form>
                 <label className="store-sort">Sort by
-                    <select value={sort} onChange={event => setSort(event.target.value)}>
+                    <select value={sort} onChange={event => {
+                        setSort(event.target.value);
+                        setResultPage(1);
+                    }}>
                         <option value="ending">Ending soon</option>
                         <option value="low">Lowest bid</option>
                         <option value="high">Highest bid</option>
@@ -102,7 +113,7 @@ function AuctionList() {
                 </label>
                 {invalid && <p className="store-error" role="alert">Maximum bid must be at least the minimum.</p>}
             </div>
-            <p className="store-auction-count" role="status">{visible.length} {visible.length === 1 ? 'auction' : 'auctions'}</p>
+            <p className="store-auction-count" role="status">{results.length} {results.length === 1 ? 'auction' : 'auctions'}</p>
             {visible.length ? <div className="store-product-grid">
                 {visible.map(auction => <a className="store-panel store-product-card store-purchase-card store-auction-card"
                     key={auction.id} href={shop(detailsUrl(auction.id))}>
@@ -118,6 +129,7 @@ function AuctionList() {
                     </div>
                 </a>)}
             </div> : <EmptyState title="No matching auctions" action={<Button variant="outline" onClick={reset}>Clear filters</Button>} />}
+            <Pagination page={currentPage} pageCount={pageCount} onPageChange={setResultPage} label="Auction pages" />
         </section>}
     </div>;
 }
