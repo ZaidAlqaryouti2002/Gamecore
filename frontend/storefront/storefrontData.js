@@ -9,6 +9,16 @@ const currency = new Intl.NumberFormat('en-JO', { style: 'currency', currency: '
 export const money = value => currency.format(Number(value));
 export const shop = (path = '') => '/shop' + (path ? '/' + path : '');
 
+// Twelve cards fill complete rows in the one-, two-, three- and four-column layouts.
+const cardsPerPage = 12;
+
+export function paginateCards(results, requestedPage) {
+    const pageCount = Math.ceil(results.length / cardsPerPage);
+    const currentPage = Math.min(requestedPage, Math.max(1, pageCount));
+    const start = (currentPage - 1) * cardsPerPage;
+    return { currentPage, pageCount, visible: results.slice(start, start + cardsPerPage) };
+}
+
 export function discount(product) {
     const price = Number(product.price);
     const original = Number(product.originalPrice);

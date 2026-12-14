@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import { Button, CatalogStatus, EmptyState, Icon, Pagination } from './StoreControls.jsx';
-import { discount, productOptions, shop } from './storefrontData.js';
+import { discount, productOptions, paginateCards, shop } from './storefrontData.js';
 
 const options = {
     consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', defaultOpen: ['brand'], fields: [['brand', 'Brand']] },
@@ -44,7 +44,6 @@ const sorts = {
     name: (a, b) => a.name.localeCompare(b.name),
     discount: (a, b) => discount(b) - discount(a),
 };
-const perPage = 6;
 
 export default function Catalog({ page, catalog, cart }) {
     const { title, description, fields, defaultOpen } = options[page];
@@ -82,7 +81,7 @@ export default function Catalog({ page, catalog, cart }) {
             catalogSearchScore(product, query) + catalogSearchScore(product, localSearch)]));
         results.sort((a, b) => relevance.get(b.id) - relevance.get(a.id));
     }
-    const pageCount = Math.ceil(results.length / perPage);
+    const { currentPage, pageCount, visible } = paginateCards(results, resultPage);
     const resultTitle = query ? `Results for “${query}”` : platformPattern ? platform + ' products' : page === 'catalog' ? 'All products' : 'All ' + title;
 
     function change(key, value) {
@@ -174,9 +173,9 @@ export default function Catalog({ page, catalog, cart }) {
                         </button>)}
                         <button type="button" className="store-filter-more" onClick={clearAll}>Clear all</button>
                     </div>}
-                    {results.length ? <ProductGrid products={results.slice((resultPage - 1) * perPage, resultPage * perPage)} cart={cart} />
+                    {results.length ? <ProductGrid products={visible} cart={cart} />
                         : <EmptyState title="No products found">Try another search or adjust your filters.</EmptyState>}
-                    <Pagination page={resultPage} pageCount={pageCount} onPageChange={setResultPage} label="Catalog pages" />
+                    <Pagination page={currentPage} pageCount={pageCount} onPageChange={setResultPage} label="Catalog pages" />
                 </section>
             </div>
         </CatalogStatus>

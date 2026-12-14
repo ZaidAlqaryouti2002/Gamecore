@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BackLink, Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
-import { money, shop } from './storefrontData.js';
+import { money, paginateCards, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 
 const fullDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium', timeStyle: 'short' });
 const emptyFilters = { min: '', max: '' };
-const perPage = 6;
 const currentPrice = auction => Number(auction.highest_bid ?? auction.starting_price);
 const conditionLabel = condition => condition === 'used' ? 'Used' : 'New';
 const detailsUrl = id => 'auctions/' + encodeURIComponent(id);
@@ -61,9 +60,7 @@ function AuctionList() {
     }).sort((a, b) => sort === 'ending'
         ? Date.parse(a.ends_at) - Date.parse(b.ends_at)
         : (currentPrice(a) - currentPrice(b)) * (sort === 'low' ? 1 : -1));
-    const pageCount = Math.ceil(results.length / perPage);
-    const currentPage = Math.min(resultPage, Math.max(1, pageCount));
-    const visible = results.slice((currentPage - 1) * perPage, currentPage * perPage);
+    const { currentPage, pageCount, visible } = paginateCards(results, resultPage);
 
     function reset() {
         setDraft(emptyFilters);

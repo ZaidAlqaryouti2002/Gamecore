@@ -450,7 +450,19 @@
         .store-auction-bid #auction-minimum { grid-row: 2; }
     }
     .store-catalog-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: var(--store-layout-gap); margin-top: 16px; }
-    .store-catalog-layout .store-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .store-catalog-layout > section { container: catalog / inline-size; min-width: 0; }
+    .store-catalog-layout .store-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(10px, 1.6cqi, 16px);
+    }
+    @container catalog (min-width: 610px) {
+        .store-catalog-layout .store-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @container catalog (min-width: 900px) {
+        .store-catalog-layout .store-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .store-catalog-layout .store-product-card { padding: clamp(9px, 1.3cqi, 12px); }
+    .store-catalog-toolbar h2 { font-size: clamp(22px, 3cqi, 28px); }
     .store-catalog-toolbar, .store-catalog-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .store-catalog-toolbar { margin-bottom: 14px; }
     .store-catalog-toolbar p { margin-top: 4px; }
@@ -811,8 +823,8 @@
         .store-category-links a { padding: 9px 12px; }
         .store-platforms { padding: 16px; margin-top: 24px; }
         .store-platforms > div:nth-child(2) { grid-template-columns: 1fr 1fr; gap: 8px; }
-        .store-platforms .store-button { min-height: 38px; }
-        .store-product-grid, .store-catalog-layout .store-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .store-platforms .store-button { min-height: 44px; }
+        .store-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .store-product-card { padding: 9px; }
         .store-card-image { aspect-ratio: 1.2; }
         .store-card-meta { font-size: 11px; }
@@ -927,9 +939,6 @@
     @media (max-width: 960px) {
         .store-checkout-layout { grid-template-columns: minmax(0, 1fr); }
         .store-cart-layout { grid-template-columns: minmax(0, 1fr); }
-    }
-    @media (max-width: 840px) {
-        .store-catalog-layout .store-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 700px) {
         .store-detail, .store-specs { grid-template-columns: minmax(0, 1fr); }
