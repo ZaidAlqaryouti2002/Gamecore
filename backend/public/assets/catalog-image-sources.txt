@@ -9,3 +9,35 @@ Game artwork from the publishers' Steam listings.
 catalog-terraria.jpg https://store.steampowered.com/app/105600/Terraria/
 catalog-deadcells.jpg https://store.steampowered.com/app/588650/Dead_Cells/
 catalog-cuphead.jpg https://store.steampowered.com/app/268910/Cuphead/
+
+Console game covers from Best Buy product listings. Artwork belongs to the respective rights holders.
+demo-gta-vi.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6684/6684968_sd.jpg
+catalog-astro.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6586/6586163_sd.jpg
+catalog-gt7.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6501/6501071_sd.jpg
+catalog-rift.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6463/6463683_sd.jpg
+catalog-sackboy.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430149_sd.jpg
+catalog-mk8.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723304_sd.jpg
+catalog-odyssey.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5721/5721722_sd.jpg
+catalog-totk.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6464/6464080_sd.jpg
+catalog-wonder.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509210_sd.jpg
+catalog-fh5.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6466/6466929_sd.jpg
+catalog-minecraft.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6300/6300830_sd.jpg
+catalog-ori.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6352/6352367_sd.jpg
+catalog-sonic.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509099_sd.jpg
+
+Console and handheld catalog — Best Buy product photography and publisher artwork.
+catalog-ally.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6542/6542964_sd.jpg
+catalog-legion.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6559/6559605_sd.jpg
+catalog-lite.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6257/6257139_rd.jpg
+catalog-oled.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470923_rd.jpg
+catalog-swcase.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470929_sd.jpg
+catalog-acnh.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723316_sd.jpg
+catalog-kirby.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6483/6483496_sd.jpg
+catalog-luigi.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6255/6255379_sd.jpg
+catalog-splat3.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6414/6414120_sd.jpg
+catalog-pikmin.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535552_sd.jpg
+catalog-spyro.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6237/6237203_sd.jpg
+catalog-rare.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9095/9095112_sd.jpg
+catalog-lbp3.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9135/9135011_sd.jpg
+catalog-returnal.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430755_sd.jpg
+catalog-sm2.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6566/6566050_sd.jpg
