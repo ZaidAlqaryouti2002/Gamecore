@@ -1,3 +1,4 @@
+import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
 import DataTable from '../components/DataTable.jsx';
@@ -93,7 +94,7 @@ function ProductFields({ product, categories, brands }) {
             </div>;
         } else {
             const number = type === 'number' || type?.endsWith('money');
-            control = <input name={name} defaultValue={value} type={number ? 'number' : 'text'} required={required}
+            control = <NumberInput name={name} defaultValue={value} type={number ? 'number' : 'text'} required={required}
                 min={number ? 0 : undefined} step={type?.endsWith('money') ? '0.01' : undefined} maxLength={number ? undefined : 255} />;
         }
         return <label key={name}>{label}{control}</label>;

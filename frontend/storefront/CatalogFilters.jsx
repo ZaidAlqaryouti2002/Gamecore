@@ -1,3 +1,4 @@
+import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
 import { categoryLabel, productOptions } from './storefrontData.js';
@@ -59,7 +60,7 @@ function FilterFields({ products, fields, defaultOpen, selections, change, inval
             <legend>Price range</legend>
             <div className="store-filter-price">
                 {[['min', 'Min'], ['max', 'Max']].map(([key, label]) => <label key={key}>{label}
-                    <input
+                    <NumberInput
                     type="number" min="0" step="0.001" placeholder={currency} value={selections[key]}
                     onChange={event => change(key, event.target.value)} aria-invalid={invalid || undefined} /></label>)}
             </div>

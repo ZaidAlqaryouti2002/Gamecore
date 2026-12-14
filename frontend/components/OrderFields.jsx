@@ -1,3 +1,4 @@
+import NumberInput from './NumberInput.jsx';
 import React, { useState } from 'react';
 import tables from '../admin-tables.json';
 
@@ -43,7 +44,7 @@ export default function OrderFields({ order, lookups }) {
                     {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
                 </select> : type?.endsWith('textarea') ? <textarea name={name} required={type === 'textarea'}
                     defaultValue={value} maxLength={fieldsWithLimits[name]} />
-                    : <input name={name} type={type === 'money' ? 'number' : 'text'} defaultValue={value} required
+                    : <NumberInput name={name} type={type === 'money' ? 'number' : 'text'} defaultValue={value} required
                         maxLength={fieldsWithLimits[name]} min={type === 'money' ? 0 : undefined}
                         max={type === 'money' ? 99999999.99 : undefined} step={type === 'money' ? '.01' : undefined} />}
             </label>;
@@ -56,7 +57,7 @@ export default function OrderFields({ order, lookups }) {
                         <option value="">Choose product</option>
                         {lookups.products.map(product => <option value={product.id} key={product.id}>{product.name}</option>)}
                     </select></label>
-                    <label>Quantity<input name={'quantity_' + line} type="number" min="1" max="10000" defaultValue="1" required /></label>
+                    <label>Quantity<NumberInput name={'quantity_' + line} type="number" min="1" max="10000" defaultValue="1" required /></label>
                     <button type="button" aria-label={'Remove item ' + (index + 1)} disabled={lines.length === 1}
                         onClick={() => setLines(lines.filter(key => key !== line))}><i className="bi bi-x-lg" aria-hidden="true" /></button>
                 </div>)}

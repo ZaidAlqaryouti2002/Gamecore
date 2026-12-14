@@ -1,3 +1,4 @@
+import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackLink, Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
 import { money, paginateCards, shop } from './storefrontData.js';
@@ -88,7 +89,7 @@ function AuctionList() {
                 }}>
                     <fieldset>
                         <legend>Bid range (JOD)</legend>
-                        <div>{['min', 'max'].map(key => <input key={key} type="number" min="0" step="0.01" value={draft[key]}
+                        <div>{['min', 'max'].map(key => <NumberInput key={key} type="number" min="0" step="0.01" value={draft[key]}
                             placeholder={key === 'min' ? 'Min' : 'Max'} aria-label={key === 'min' ? 'Minimum bid (JOD)' : 'Maximum bid (JOD)'}
                             onChange={event => setDraft({ ...draft, [key]: event.target.value })} />)}</div>
                     </fieldset>
@@ -215,7 +216,7 @@ function AuctionDetails({ id, session }) {
                         {ended ? <AuctionOutcome auction={auction} session={session} /> : session === 'signed-in' ?
                             <form className="store-buy store-auction-bid" onSubmit={bid} noValidate>
                                 <label className="store-field">Your bid (JOD)
-                                    <input name="amount" required type="number" min={auction.minimum_bid} step="0.01"
+                                    <NumberInput name="amount" required type="number" min={auction.minimum_bid} step="0.01"
                                         value={amount} onChange={event => {
                                             setAmount(event.target.value);
                                             setBidError('');

@@ -1,3 +1,4 @@
+import NumberInput from '../components/NumberInput.jsx';
 import React, { useState } from 'react';
 import { Button, Icon, ProductImage } from './StoreControls.jsx';
 import { money, shop } from './storefrontData.js';
@@ -42,7 +43,7 @@ export default function FindMyMatch({ products }) {
             </label>
             <div className="store-match-actions">
                 <label className="store-field">Budget (JOD, optional)
-                    <input name="budget" type="number" min="0.01" max="999999" step="0.01" />
+                    <NumberInput name="budget" type="number" min="0.01" max="999999" step="0.01" />
                 </label>
                 <Button type="submit" disabled={busy}>{busy ? 'Finding matches…' : 'Find matches'}</Button>
             </div>

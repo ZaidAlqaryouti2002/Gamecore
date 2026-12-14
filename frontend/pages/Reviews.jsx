@@ -1,3 +1,4 @@
+import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
 import DataTable from '../components/DataTable.jsx';
@@ -26,7 +27,7 @@ function ReviewFields({ review, lookups }) {
             <option value="">Choose product</option>
             {lookups.products.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
         </select></label>
-        <label>Rating (1–5)<input name="rating" type="number" min={1} max={5} required defaultValue={review?.rating} /></label>
+        <label>Rating (1–5)<NumberInput name="rating" type="number" min={1} max={5} required defaultValue={review?.rating} /></label>
         <label>Comment<textarea name="comment" maxLength={5000} defaultValue={review?.comment ?? ''} /></label>
         <label>Visible<select name="is_visible" defaultValue={review && !Number(review.is_visible) ? '0' : '1'}>
             <option value="1">Yes</option><option value="0">No</option>

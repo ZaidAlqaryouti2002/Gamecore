@@ -1,0 +1,48 @@
+.gc-number {
+    position: relative;
+    display: grid;
+    min-width: 0;
+}
+.gc-number > input[type="number"] {
+    appearance: textfield;
+    min-width: 0;
+    padding-inline-end: 31px !important;
+}
+.gc-number > input::-webkit-inner-spin-button,
+.gc-number > input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+.gc-number > .gc-steppers {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 2px;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    width: 27px;
+    color: var(--store-muted, var(--gamecore-muted, currentColor));
+}
+.gc-number .gc-steppers > span {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 6px;
+    user-select: none;
+    touch-action: manipulation;
+}
+.gc-steppers > span::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(2px) rotate(225deg);
+}
+.gc-steppers > span:last-child::before {
+    transform: translateY(-2px) rotate(45deg);
+}
+.gc-number .gc-steppers > span:is(:hover, :active) {
+    color: var(--store-action, currentColor);
+    background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.gc-number > input:is(:disabled, :read-only) + .gc-steppers { display: none; }
