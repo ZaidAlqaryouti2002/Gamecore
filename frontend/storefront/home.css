@@ -63,7 +63,7 @@
 }
 .slide h1 em { font-style: normal; color: var(--glow); }
 .slide-description { max-width: 29ch; color: #f4edf1; margin-bottom: var(--s4); }
-.slide .store-button { position: relative; left: -12px; gap: 12px; padding-inline: var(--slide-action-inset); border-radius: 35px; font-weight: 800; }
+.slide .store-button { position: relative; left: -12px; min-height: 44px; gap: 8px; padding-inline: var(--slide-action-inset); border-radius: 35px; font-weight: 800; }
 .campaign-product-action { margin-top: 4px; }
 .campaign-product-link {
     display: inline-flex; align-items: center; gap: 8px;
@@ -139,7 +139,7 @@
     margin-bottom: var(--s3);
 }
 .section-heading h2 { letter-spacing: -.055em; }
-.section-heading .store-button { min-height: 44px; gap: 12px; padding-inline: 18px; border-radius: 35px; font-weight: 800; }
+.section-heading .store-button { gap: 6px; padding-inline: 14px; border-radius: 35px; font-weight: 800; }
 .text-link { display: inline-flex; min-height: 44px; align-items: center; gap: var(--s2); color: var(--store-action); font-weight: 800; }
 @media (prefers-reduced-motion: no-preference) {
     .category-grid > .category { animation: home-enter 320ms ease-out both; }

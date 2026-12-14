@@ -58,6 +58,8 @@
         --s8: 64px;
         color-scheme: dark;
         --store-radius: 12px;
+        --store-button-height: 40px;
+        --store-button-compact: 36px;
         --store-panel-padding: clamp(14px, 2vw, 22px);
         --store-layout-gap: clamp(12px, 2vw, 20px);
         --store-page-heading-size: clamp(30px, 4vw, 44px);
@@ -155,9 +157,11 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        min-height: 48px;
-        padding: 8px 18px;
+        gap: 6px;
+        min-height: var(--store-button-height);
+        padding: 7px 15px;
+        font-size: 14px;
+        line-height: 1.25;
         border: 1px solid transparent;
         border-radius: 8px;
         font-weight: 700;
@@ -169,8 +173,6 @@
         border-radius: 35px;
         box-shadow: 0 3px 14px var(--store-shadow);
     }
-    .store-card-bottom { flex-wrap: wrap; }
-    .store-card-bottom .store-button--primary { gap: 4px; padding: 6px 11px; white-space: nowrap; }
     .store-button--outline { background: var(--store-surface); border-color: var(--store-line); color: var(--store-ink); }
     .store-button--dark { background: var(--store-primary); border-color: var(--store-line); color: var(--store-on-brand); }
     @media (prefers-reduced-motion: reduce) { .store-button { transition: none; } }
@@ -301,9 +303,9 @@
     .store-product-card h3 { margin: 3px 0 14px; overflow-wrap: anywhere; }
     .store-card-bottom {
         margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-        align-items: end; gap: 8px;
+        align-items: center; gap: 8px;
     }
-    .store-card-bottom .store-button { min-height: 44px; padding: 5px 9px; font-size: 13px; }
+    .store-card-bottom .store-button { min-height: var(--store-button-compact); padding: 5px 9px; gap: 5px; font-size: 13px; white-space: nowrap; }
     .store-price { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .store-price strong { font-weight: 750; }
     .store-price del { color: var(--store-muted); font-size: .56em; font-weight: 500; }
@@ -311,7 +313,7 @@
         display: flex; flex-direction: column-reverse; gap: 3px;
         font-size: clamp(16px, 7cqi, 23px); overflow-wrap: anywhere;
     }
-    @container product-card (max-width: 235px) {
+    @container product-card (max-width: 215px) {
         .store-card-bottom { grid-template-columns: minmax(0, 1fr); }
         .store-card-bottom .store-button { width: 100%; white-space: normal; }
     }
@@ -496,6 +498,7 @@
     .store-filter-drawer { margin: 0 0 0 auto; border: 0; padding: 0; height: 100dvh; max-height: 100dvh; width: min(340px, 92vw); max-width: 100%; background: var(--store-surface); color: var(--store-ink); }
     .store-filter-drawer::backdrop { background: #100d1cbe; }
     .store-filter-drawer > section { height: 100%; }
+    .store-pagination .store-button { min-width: var(--store-button-height); padding-inline: 8px; }
     .store-pagination { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
     .store-empty { display: grid; justify-items: center; gap: 12px; text-align: center; padding: clamp(22px, 4vw, 38px) var(--store-panel-padding); margin-top: 12px; }
     .store-empty h2 { font-size: var(--store-panel-heading-size); overflow-wrap: anywhere; }
@@ -538,7 +541,7 @@
     .store-product-offer > .store-button { justify-self: start; }
     .store-buy { border-top: 1px solid var(--store-line); padding-top: 10px; }
     .store-buy > div { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 6px; }
-    .store-buy > div > .store-button { flex: 1 1 130px; }
+    .store-buy > div > .store-button { flex: 1 1 auto; min-height: 44px; padding-inline: 12px; }
     .store-buy p { margin-top: 6px; font-size: 13px; }
     .store-quantity { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--store-line); border-radius: 8px; background: var(--store-surface); font-weight: 700; }
     .store-quantity button { min-width: 36px; min-height: 36px; background: none; border: 0; color: inherit; }
@@ -548,7 +551,7 @@
     .store-specs > section:only-child { grid-column: 1 / -1; }
     .store-product-related { margin-top: 24px; }
     .store-product-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .store-product-section-heading .store-button { min-height: 38px; border-radius: 35px; }
+    .store-product-section-heading .store-button { min-height: var(--store-button-height); border-radius: 35px; }
     .store-specs p, .store-specs dl { margin-top: 10px; }
     .store-specs dl > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--store-line); padding-block: 9px; }
     .store-specs dt { color: var(--store-muted); }
@@ -621,7 +624,7 @@
     :is(.store-cart-items, .store-cart-summary, .store-specs) h2 { font-size: var(--store-panel-heading-size); }
     .store-cart-summary > div strong:last-child { text-align: end; overflow-wrap: anywhere; }
     .store-cart-summary > div { display: flex; justify-content: space-between; border-top: 1px solid var(--store-line); padding-block: 14px; margin-top: 8px; gap: 8px; }
-    .store-cart-summary .store-button { width: 100%; }
+    .store-cart-summary .store-button { width: 100%; min-height: 44px; }
     .store-cart-summary > p { margin-bottom: 12px; color: var(--store-muted); }
     :is(.store-cart-page, .store-checkout, .store-checkout-state) .store-button--primary {
         min-height: 44px;
@@ -837,7 +840,7 @@
     .store-navigation-row { position: relative; }
     :is(.store-help-nav, .store-compare-nav) { display: flex; justify-content: center; padding-block: 4px 8px; }
     .store-help-nav .store-button[aria-current="page"] { background: var(--store-tint); border-color: var(--store-action); }
-    .store-compare-nav-button { min-height: 40px; border-radius: 35px; }
+    .store-compare-nav-button { min-height: var(--store-button-height); border-radius: 35px; }
     .store-compare-nav-button i { color: var(--store-action); }
     @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
         .store-navigation-row {
@@ -875,7 +878,7 @@
     .store-comparison header { display: flex; align-items: center; gap: 8px; }
     .store-comparison header h2 { flex: 1; font-size: clamp(19px, 3vw, 28px); }
     .store-comparison h2:focus { outline: none; }
-    .store-comparison-edit.store-button { min-height: 36px; padding: 5px 10px; font-size: 13px; border-radius: 20px; }
+    .store-comparison-edit.store-button { min-height: var(--store-button-compact); padding: 5px 10px; font-size: 13px; border-radius: 20px; }
     .store-comparison form input { min-height: 44px; }
     .store-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; overflow-wrap: anywhere; }
     .store-comparison :is(th, td) { padding: 4px 6px; text-align: start; border-bottom: 1px solid var(--store-line); }
@@ -939,9 +942,10 @@
         .store-comparison :is(th, td) { font-size: 13px; }
     }
     @media (width < 1025px), (pointer: coarse) {
+        :scope { --store-button-height: 44px; --store-button-compact: 44px; }
         .store-button, .store-quantity button { min-height: 44px; min-width: 44px; }
         .store-catalog-actions .store-filter-trigger.store-button { min-height: 44px; }
-        .store-card-bottom .store-button { min-height: 44px; min-width: 44px; padding-inline: 10px; }
+        .store-card-bottom .store-button { padding-inline: 9px; }
     }
     @media (max-width: 359px) {
         :is(.store-product-grid, .store-catalog-layout .store-product-grid) { grid-template-columns: minmax(0, 1fr); }
