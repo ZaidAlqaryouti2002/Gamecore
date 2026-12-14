@@ -295,6 +295,14 @@
     .store-card-image, .store-detail-image, .store-cart-image { background: var(--store-image-surface); border-radius: 8px; }
     .store-card-image img, .store-detail-image img, .store-cart-image img { mix-blend-mode: multiply; }
     .store-card-image img { height: calc(100% - 18px); }
+    :scope[data-store-theme="dark"] :is(.store-card-image, .store-detail-image, .store-cart-image):has(> img) {
+        background: radial-gradient(ellipse at 50% 42%, #aaa7bd, #817e97);
+        isolation: isolate;
+    }
+    /* The catalog PNGs are transparent. Only white-backed photos need blending. */
+    :scope[data-store-theme="dark"] :is(.store-card-image, .store-detail-image, .store-cart-image) > img[src$=".png" i] {
+        mix-blend-mode: normal;
+    }
     .store-detail-image { min-width: 0; }
     :is(.store-card-image, .store-detail-image):has(> .store-game-art) {
         display: flex; justify-content: center; aspect-ratio: auto;
