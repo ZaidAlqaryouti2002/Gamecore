@@ -33,12 +33,20 @@ class GameCoreExpandedCatalogSeeder extends Seeder
             ['Accessories', 'Nintendo', 'SWITCHPRO', 'Nintendo Switch Pro Controller', 'Nintendo Switch', 'A full-size wireless controller for Nintendo Switch.'],
             ['Accessories', 'Sony', 'MOVE', 'PlayStation Move', 'PlayStation', 'A handheld PlayStation motion controller.'],
             ['Accessories', 'Nintendo', 'GCPAD', 'Nintendo GameCube Controller', 'GameCube', 'A wired controller for Nintendo GameCube.'],
+            ['Consoles', 'Nintendo', 'WII', 'Nintendo Wii', 'Wii', 'The original motion-control Wii console. Includes a Wii Remote.'],
+            ['Consoles', 'Sony', 'PS3SLIM', 'PlayStation 3 Slim', 'PS3', 'Slim PlayStation 3 console with a Blu-ray disc drive.'],
+            ['Consoles', 'Microsoft', 'X360S', 'Xbox 360 S', 'Xbox 360', 'Matte black Xbox 360 S with a wireless controller.'],
+            ['Consoles', 'Nintendo', 'GAMECUBE', 'Nintendo GameCube', 'GameCube', 'Indigo home console for Nintendo GameCube discs.'],
+            ['Games', 'Re-Logic', 'TERRARIA', 'Terraria', 'PC', 'A sandbox adventure with underground exploration, building, crafting, and bosses.'],
+            ['Games', 'Motion Twin', 'DEADCELLS', 'Dead Cells', 'PC', 'A fast-paced roguelite action platformer with branching routes and unlockable weapons.'],
+            ['Games', 'Studio MDHR', 'CUPHEAD', 'Cuphead', 'PC', 'A run-and-gun action game with animated boss fights and local co-op.'],
         ];
+        $retroPrices = ['WII' => 69.90, 'PS3SLIM' => 109.90, 'X360S' => 89.90, 'GAMECUBE' => 119.90];
         $prices = ['Consoles' => [95, 410], 'Games' => [12, 55], 'Accessories' => [18, 65]];
         $fake = Factory::create();
         $fake->seed(4207);
 
-        DB::transaction(function () use ($catalog, $prices, $fake) {
+        DB::transaction(function () use ($catalog, $retroPrices, $prices, $fake) {
             foreach ($catalog as $index => [$categoryName, $brandName, $code, $name, $platform, $description]) {
                 [$minimum, $maximum] = $prices[$categoryName];
                 $price = $fake->numberBetween($minimum, $maximum) + 0.90;
@@ -53,26 +61,29 @@ class GameCoreExpandedCatalogSeeder extends Seeder
                     'brand' => $brand->name,
                     'description' => $description,
                     'platform' => $platform,
-                    'price' => $price,
-                    'sale_price' => $index % 5 === 1 ? round($price * 0.85, 2) : null,
+                    'price' => $retroPrices[$code] ?? $price,
+                    'sale_price' => ! isset($retroPrices[$code]) && $index % 5 === 1 ? round($price * 0.85, 2) : null,
                     'stock' => $stock,
-                    'condition' => 'new',
+                    'condition' => isset($retroPrices[$code]) ? 'used' : 'new',
                     'is_active' => true,
                 ]);
                 $this->addImage($product, 'catalog-'.strtolower($code));
             }
 
-            // Existing fictional demo products use illustrative category imagery.
-            $illustrations = [
-                'GC-DEMO-101' => 'catalog-portal2',
-                'GC-DEMO-102' => 'catalog-hades',
-                'GC-DEMO-201' => 'catalog-deck',
-                'GC-DEMO-202' => 'catalog-wiiu',
-                'GC-DEMO-301' => 'catalog-xboxpad',
-                'GC-DEMO-302' => 'demo-headset',
+            // Retain legacy rows for orders and reviews; the accurate listings are the public entries.
+            $placeholders = [
+                'GC-DEMO-101' => 'Neon Circuit',
+                'GC-DEMO-102' => 'Orbital Quest',
+                'GC-DEMO-201' => 'Arcade Pocket',
+                'GC-DEMO-202' => 'Arcade Station',
+                'GC-DEMO-301' => 'Pulse Wireless Controller',
             ];
-            foreach (Product::query()->whereIn('sku', array_keys($illustrations))->get() as $product) {
-                $this->addImage($product, $illustrations[$product->sku]);
+            if (Product::query()->where('sku', 'GC-SHOWCASE-HEADSET')->where('is_active', true)->exists()) {
+                $placeholders['GC-DEMO-302'] = 'Signal Gaming Headset';
+            }
+            foreach ($placeholders as $sku => $name) {
+                Product::query()->where('sku', $sku)->where('name', $name)->where('is_active', true)
+                    ->update(['is_active' => false]);
             }
         }, 3);
     }

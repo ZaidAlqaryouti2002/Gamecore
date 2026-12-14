@@ -14,6 +14,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(GameCoreDemoSeeder::class);
+        $this->call([
+            GameCoreDemoSeeder::class,
+            GameCoreCatalogSeeder::class,
+            GameCoreExpandedCatalogSeeder::class,
+            GameCoreAuctionSeeder::class,
+            GameCoreShowcaseSeeder::class,
+        ]);
     }
 }

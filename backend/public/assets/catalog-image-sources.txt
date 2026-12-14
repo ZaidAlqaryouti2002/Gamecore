@@ -1,0 +1,11 @@
+Console photographs by Evan-Amos, Wikimedia Commons (public domain).
+catalog-wii.jpg https://commons.wikimedia.org/wiki/File:Wii-console.jpg
+catalog-ps3slim.png https://commons.wikimedia.org/wiki/File:PS3-slim-console.png
+catalog-x360s.jpg https://commons.wikimedia.org/wiki/File:Xbox-360S-Console-Set.jpg
+catalog-gamecube.jpg https://commons.wikimedia.org/wiki/File:GameCube-Set.jpg
+catalog-ps4.jpg https://commons.wikimedia.org/wiki/File:PS4-Console-wDS4.jpg
+
+Game artwork from the publishers' Steam listings.
+catalog-terraria.jpg https://store.steampowered.com/app/105600/Terraria/
+catalog-deadcells.jpg https://store.steampowered.com/app/588650/Dead_Cells/
+catalog-cuphead.jpg https://store.steampowered.com/app/268910/Cuphead/
