@@ -16,15 +16,6 @@
   <link rel="stylesheet" href="{{ asset('css/gamecore-auth.css') }}">
 </head>
 <body class="auth-theme-soft{{ ($adminLogin ?? false) ? ' auth-theme-admin' : '' }}">
-  <div class="auth-backdrop" aria-hidden="true">
-    <span><i class="bi bi-controller"></i></span>
-    <span><i class="bi bi-headset"></i></span>
-    <span><i class="bi bi-lightning"></i></span>
-    <span><i class="bi bi-joystick"></i></span>
-  </div>
-  @if ($adminLogin ?? false)
-    <button type="button" class="admin-theme-toggle" data-admin-theme-toggle aria-label="Light mode" aria-pressed="false"><i class="bi bi-sun" aria-hidden="true"></i><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
-  @endif
   @yield('content')
   <script src="{{ asset('js/password-toggle.js') }}" defer></script>
 </body>

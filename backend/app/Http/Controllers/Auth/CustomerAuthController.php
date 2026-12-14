@@ -38,6 +38,15 @@ class CustomerAuthController extends Controller
     {
         $request->merge(['email' => is_string($request->email) ? strtolower($request->email) : $request->email]);
 
+        // Keep accepting the original single-name payload from existing clients.
+        if ($request->hasAny(['first_name', 'last_name'])) {
+            $names = $request->validate([
+                'first_name' => ['required', 'string', 'max:78'],
+                'last_name' => ['required', 'string', 'max:78'],
+            ]);
+            $request->merge(['name' => trim($names['first_name']).' '.trim($names['last_name'])]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:80'],
             'email' => ['required', 'email', 'max:254', 'unique:users,email'],

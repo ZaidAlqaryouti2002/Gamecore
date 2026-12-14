@@ -6,12 +6,13 @@ import { submitAccountForm } from './useCustomerSession.js';
 import { storeRequest } from './storeRequest.js';
 import { money, shop } from './storefrontData.js';
 
-function Field({ name, label, type = 'text', error, hint, ...props }) {
+function Field({ icon, name, label, type = 'text', error, hint, ...props }) {
     const [visible, setVisible] = useState(false);
     const password = type === 'password';
     return <div className="store-field">
         <label htmlFor={'account-' + name}>{label}</label>
-        <div className={password ? 'store-password' : undefined}>
+        <div className={password ? 'store-input-icon store-password' : icon ? 'store-input-icon' : undefined}>
+            {icon && <Icon name={icon} />}
             <input id={'account-' + name} name={name} type={password && visible ? 'text' : type}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={[hint && name + '-hint', error && name + '-error'].filter(Boolean).join(' ') || undefined} {...props} />
@@ -63,7 +64,15 @@ export function AccountForm({ register, session }) {
         const form = event.currentTarget;
         const data = new FormData(form);
         const errors = {};
-        if (register && String(data.get('name')).trim().length < 2) errors.name = ['Enter your full name.'];
+        if (register) {
+            const first = data.get('first_name').trim();
+            const last = data.get('last_name').trim();
+            if (!first) errors.first_name = ['Enter your first name.'];
+            if (!last) errors.last_name = ['Enter your last name.'];
+            if (first && last && [...first, ' ', ...last].length > 80) {
+                errors.last_name = ['Use up to 80 characters for both names combined.'];
+            }
+        }
         if (!form.elements.email.value.trim()) errors.email = ['Enter your email address.'];
         else if (form.elements.email.validity.typeMismatch) errors.email = ['Enter a valid email address.'];
         if (!data.get('password')) errors.password = ['Enter your password.'];
@@ -96,21 +105,26 @@ export function AccountForm({ register, session }) {
     return <section className="store-panel store-auth">
         <div className="store-auth-content">
             <h1>{title}</h1>
-            <p>{register ? 'Sign up to create your GameCore account.' : 'Sign in to your GameCore account.'}</p>
+            <p>{register ? 'Track orders and manage your purchases.' : 'Sign in to your GameCore account.'}</p>
             {session === 'signed-in' ? <Button href={shop(destination || 'profile')}>{destination ? auctionDetails ? 'Back to auction' : 'Continue to Checkout' : 'Go to My Profile'}</Button> :
-                <form onSubmit={submit} noValidate>
-                    {register && <Field name="name" label="Full Name" placeholder="Enter your full name" autoComplete="name"
-                        minLength={2} maxLength={80} required error={fields.name?.[0]} />}
-                    <Field name="email" label="Email Address" type="email" placeholder="Enter your email" autoComplete="username"
+                <form className={register ? "store-register-form" : undefined} onSubmit={submit} noValidate>
+                    {register && <div className="store-name-row">
+                        <Field icon="person" name="first_name" label="First Name" placeholder="First name" autoComplete="given-name"
+                            maxLength={78} required error={fields.first_name?.[0]} />
+                        <Field icon="person" name="last_name" label="Last Name" placeholder="Last name" autoComplete="family-name"
+                            maxLength={78} required error={fields.last_name?.[0]} />
+                    </div>}
+                    <Field icon="envelope" name="email" label="Email Address" type="email" placeholder="Enter your email" autoComplete="username"
                         maxLength={254} required error={fields.email?.[0]} />
-                    <Field name="password" label="Password" type="password" placeholder={register ? 'Create a password' : 'Enter your password'}
+                    <Field icon="lock" name="password" label="Password" type="password" placeholder={register ? 'Create a password' : 'Enter your password'}
                         autoComplete={register ? 'new-password' : 'current-password'} maxLength={register ? 72 : 255}
                         required hint={register ? 'Use at least 8 characters, including a number.' : undefined} error={fields.password?.[0]} />
-                    {register ? <Field name="password_confirmation" label="Confirm Password" type="password" placeholder="Confirm your password"
+                    {register ? <Field icon="shield-check" name="password_confirmation" label="Confirm Password" type="password" placeholder="Confirm your password"
                         autoComplete="new-password" maxLength={72} required error={fields.password_confirmation?.[0]} />
                         : <label className="store-remember"><input type="checkbox" name="remember" value="1" /> Remember me</label>}
                     {error && <p role="alert" className="store-error">{error}</p>}
-                    <Button type="submit" disabled={busy || session === 'loading'}>{busy ? 'Please wait…' : action}</Button>
+                    <Button type="submit" disabled={busy || session === 'loading'}>
+                        <Icon name={register ? 'person-plus' : 'box-arrow-in-right'} /> {busy ? 'Please wait…' : action}</Button>
                 </form>}
             {session !== 'signed-in' && <div className="store-google-signin">
                 <Button variant="outline" href={'/api/store/auth/google?' + googleQuery}>
@@ -118,8 +132,8 @@ export function AccountForm({ register, session }) {
                 </Button>
                 {googleMessage && <p role="status">{googleMessage}</p>}
             </div>}
-            <p className="store-auth-switch">{register ? 'Already have an account? ' : 'New to GameCore? '}
-                <a href={shop((register ? 'login' : 'register') + authQuery)}>{register ? 'Sign In' : 'Sign Up'}</a></p>
+            {session !== 'signed-in' && <p className="store-auth-switch">{register ? 'Already have an account? ' : 'New to GameCore? '}
+                <a href={shop((register ? 'login' : 'register') + authQuery)}>{register ? 'Sign In' : 'Sign Up'}</a></p>}
         </div>
     </section>;
 }
