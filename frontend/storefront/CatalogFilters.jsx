@@ -2,25 +2,34 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
 import { productOptions } from './storefrontData.js';
 
-const visibleChoices = 5;
+const visibleChoices = 4;
 
 function FilterGroup({ label, options, selected, toggle, initiallyOpen }) {
     const [showAll, setShowAll] = useState(false);
-    const hasMore = options.length > visibleChoices;
-    const shown = showAll ? options : options.filter(([value], index) => index < visibleChoices || selected.includes(value));
+    const [search, setSearch] = useState('');
+    const searchable = options.length > 8;
+    const query = searchable ? search.trim().toLowerCase() : '';
+    const matches = query ? options.filter(([, text]) => text.toLowerCase().includes(query)) : options;
+    const collapsed = matches.filter(([value], index) => index < visibleChoices || selected.includes(value));
+    const hiddenCount = matches.length - collapsed.length;
+    const shown = showAll ? matches : collapsed;
 
     return <details className="store-filter-group" open={initiallyOpen}>
         <summary>
             <span>{label}{selected.length > 0 && <small className="store-filter-count">{selected.length} selected</small>}</span>
             <Icon name="chevron-down" />
         </summary>
+        {searchable && <input type="search" className="store-filter-search"
+            aria-label={'Search ' + label} placeholder={'Search ' + label.toLowerCase() + '…'}
+            value={search} onChange={event => { setSearch(event.target.value); setShowAll(false); }} />}
+        {!matches.length && <p role="status">No matches found.</p>}
         {shown.map(([value, text, count]) => <label className="store-filter-choice" key={value}>
             <input type="checkbox" checked={selected.includes(value)} onChange={() => toggle(value)} />
             <span>{text}</span><small>{count}</small>
         </label>)}
-        {hasMore && (showAll || shown.length < options.length) && <button type="button" className="store-filter-more"
-            aria-expanded={shown.length === options.length}
-            onClick={() => setShowAll(previous => !previous)}>{showAll ? 'Show less' : 'Show more'}</button>}
+        {hiddenCount > 0 && <button type="button" className="store-filter-more"
+            aria-expanded={showAll}
+            onClick={() => setShowAll(previous => !previous)}>{showAll ? 'Show less' : '+ Show ' + hiddenCount + ' more'}</button>}
     </details>;
 }
 
@@ -72,6 +81,11 @@ function FilterActions({ apply, reset, invalid }) {
 
 export default function CatalogFilters({ open, setOpen, apply, reset, ...fields }) {
     const dialog = useRef(null);
+    const [resetKey, setResetKey] = useState(0);
+    function resetFilters() {
+        reset();
+        setResetKey(key => key + 1);
+    }
     useEffect(() => {
         if (open && !dialog.current.open) dialog.current.showModal();
         else if (!open && dialog.current.open) dialog.current.close();
@@ -86,17 +100,17 @@ export default function CatalogFilters({ open, setOpen, apply, reset, ...fields 
 
     return <>
         <aside className="store-panel store-filter-sidebar" aria-label="Catalog filters">
-            <div className="store-filter-body"><FilterFields {...fields} /></div>
-            <FilterActions apply={apply} reset={reset} invalid={fields.invalid} />
+            <div className="store-filter-body"><FilterFields key={resetKey} {...fields} /></div>
+            <FilterActions apply={apply} reset={resetFilters} invalid={fields.invalid} />
         </aside>
         <dialog className="store-filter-drawer" aria-label="Catalog filters" ref={dialog}
             onClose={() => setOpen(false)}
             onClick={event => { if (event.target === dialog.current) setOpen(false); }}>
             <section>
                 <div className="store-filter-body">
-                    <FilterFields {...fields}><button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><Icon name="x-lg" /></button></FilterFields>
+                    <FilterFields key={resetKey} {...fields}><button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><Icon name="x-lg" /></button></FilterFields>
                 </div>
-                <FilterActions apply={apply} reset={reset} invalid={fields.invalid} />
+                <FilterActions apply={apply} reset={resetFilters} invalid={fields.invalid} />
             </section>
         </dialog>
     </>;

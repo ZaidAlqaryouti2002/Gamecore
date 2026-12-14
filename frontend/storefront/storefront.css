@@ -479,20 +479,20 @@
         inset-block-start: calc(var(--store-header-height, 0px) + 12px);
         max-height: max(160px, calc(100dvh - var(--store-header-height, 0px) - 24px));
     }
-    .store-filter-body { min-height: 0; overflow-y: auto; padding: 14px 14px 5px; }
+    .store-filter-body { min-height: 0; overflow-y: auto; padding: 12px 12px 4px; font-size: 14px; line-height: 1.4; scrollbar-width: thin; }
     .store-filter-drawer .store-filter-body { flex: 1; }
     .store-filter-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block-end: 6px; border-bottom: 1px solid var(--store-line); }
-    .store-filter-title h2 { font-size: 24px; }
-    .store-filter-title button { padding: 4px; border: 0; background: none; color: var(--store-action); font-weight: 700; }
-    .store-filter-sidebar fieldset, .store-filter-drawer fieldset { margin: 10px 0 0; padding: 0 4px; border: 0; min-width: 0; }
+    .store-filter-title h2 { font-size: 20px; }
+    .store-filter-title button { width: 44px; height: 44px; padding: 4px; border: 0; background: none; color: var(--store-action); font-weight: 700; }
+    .store-filter-sidebar fieldset, .store-filter-drawer fieldset { margin: 8px 0 0; padding: 0 4px; border: 0; min-width: 0; }
     fieldset legend { float: left; width: 100%; padding: 0 0 8px; font-weight: 650; }
     fieldset legend + * { clear: left; }
-    .store-filter-choice { display: flex; align-items: center; gap: 8px; min-height: 32px; color: var(--store-muted); }
+    .store-filter-choice { display: flex; align-items: center; gap: 7px; min-height: 29px; color: var(--store-muted); }
     .store-filter-choice input, .store-remember input { width: 17px; min-height: 0; height: 17px; margin: 0; }
     .store-filter-choice small { margin-inline-start: auto; }
     .store-sort { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
     .store-sort select { min-width: 0; }
-    .store-filter-group { margin-top: 8px; }
+    .store-filter-group { margin-top: 6px; }
     .store-filter-group summary { cursor: pointer; padding: 5px 4px; font-weight: 650; }
     .store-filter-group summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; list-style: none; }
     .store-filter-group summary::-webkit-details-marker { display: none; }
@@ -518,15 +518,27 @@
     @media (max-width: 840px), (pointer: coarse) {
         .store-filter-chip, .store-filter-more, .store-filter-group summary, .store-filter-choice { min-height: 44px; }
     }
-    .store-filter-group > .store-filter-more { margin-top: 2px; }
-    .store-filter-choice { padding-inline: 6px; border-radius: 8px; cursor: pointer; }
+    .store-filter-group > .store-filter-more { padding-inline: 4px; text-decoration: none; }
+    .store-filter-choice { padding-inline: 4px; border-radius: 8px; cursor: pointer; }
     .store-filter-choice:is(:focus-within, :has(:checked)) { background: var(--store-tint); }
-    .store-filter-choice input { accent-color: var(--store-action); }
+    .store-filter-choice input { flex: none; accent-color: var(--store-action); }
     .store-filter-price { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .store-filter-price label { display: grid; gap: 4px; color: var(--store-muted); }
-    .store-filter-price input { width: 100%; min-width: 0; }
-    .store-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 14px 12px; background: var(--store-surface); }
-    .store-filter-actions > .store-button { flex: 1 0 auto; min-height: 44px; padding-inline: 10px; border-radius: 35px; }
+    .store-filter-search { margin-block: 2px 6px; }
+    .store-filter-body :is(.store-filter-price input, .store-filter-search, select) {
+        width: 100%; min-width: 0; min-height: var(--store-button-compact); padding: 6px 8px;
+    }
+    @media (min-width: 841px) and (pointer: fine) {
+        .store-filter-group > .store-filter-more { min-height: 30px; }
+    }
+    .store-filter-actions {
+        display: grid; grid-template-columns: 3fr 2fr; gap: 4px;
+        flex: none; padding: 8px 12px 12px; background: var(--store-surface);
+    }
+    .store-filter-actions > .store-button {
+        min-height: var(--store-button-compact); padding: 6px 8px;
+        font-size: 13px; border-radius: 35px;
+    }
     .store-filter-actions .store-reset-filters { color: var(--store-action); border-color: currentColor; }
     .store-filter-trigger.store-button { display: none; }
     .store-filter-drawer { margin: 0 0 0 auto; border: 0; padding: 0; height: 100dvh; max-height: 100dvh; width: min(340px, 92vw); max-width: 100%; background: var(--store-surface); color: var(--store-ink); }
