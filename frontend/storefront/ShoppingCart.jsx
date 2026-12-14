@@ -16,20 +16,20 @@ export default function ShoppingCart({ catalog, cart }) {
             <div className="store-cart-layout">
                 <section className="store-cart-items" aria-labelledby="cart-items-title">
                     <h2 id="cart-items-title">Items in your cart</h2>
-                    {rows.map(({ id, product, quantity }) => {
+                    {rows.map(({ id, product, quantity, name }) => {
                         const stock = Number(product?.stock ?? 0);
                         const current = Math.min(quantity, stock);
                         return <article className="store-panel store-cart-row" key={id}>
                             {product && <div className="store-cart-image"><ProductImage key={product.image} product={product} /></div>}
                             <div className="store-cart-name">
                                 <small>{product?.brand}</small>
-                                <h3>{product ? <a href={shop('product/' + encodeURIComponent(product.id))}>{product.name}</a> : 'Product unavailable'}</h3>
-                                <p>{stock <= 0 ? 'Unavailable' : money(product.price) + ' each'}</p>
+                                <h3>{product ? <a href={shop('product/' + encodeURIComponent(product.id))}>{product.name}</a>  : (name ?? 'Unavailable item')}</h3>
+                                <p>{!product ? 'No longer listed · Qty ' + quantity : stock <= 0 ? 'Out of stock' : money(product.price) + ' each'}</p>
                                 {stock > 0 && quantity > stock && <p>Only {stock} available. The total reflects current stock.</p>}
                             </div>
                             {stock > 0 && <Quantity value={current} max={stock} onChange={value => cart.updateQuantity(id, value, stock)} label={product.name + ' quantity'} />}
                             <button type="button" className="store-text-button" onClick={() => cart.updateQuantity(id, 0, stock)}
-                                aria-label={'Remove ' + (product?.name ?? 'unavailable product')}>Remove</button>
+                                aria-label={'Remove ' + (product?.name ?? name ?? 'unavailable product')}>Remove</button>
                             {stock > 0 && <strong className="store-cart-line-price">{money(current * Number(product.price))}</strong>}
                         </article>;
                     })}
@@ -38,7 +38,9 @@ export default function ShoppingCart({ catalog, cart }) {
                     <h2 id="cart-summary-title">Cart summary</h2>
                     <div><strong>Subtotal</strong><strong>{money(subtotal)}</strong></div>
                     <p>Delivery is added at checkout.</p>
-                    {!canCheckout && <p role="status">Update unavailable quantities before checking out.</p>}
+                    {!canCheckout && <p role="status">{rows.some(row => !row.product || Number(row.product.stock) <= 0)
+                        ? 'Remove unavailable items to continue. They are excluded from the subtotal.'
+                        : 'Reduce quantities to match available stock before checking out.'}</p>}
                     {canCheckout
                         ? <Button href={shop(cart.needsAccount ? 'login?next=checkout' : 'checkout')}>Proceed to Checkout</Button>
                         : <Button disabled>Proceed to Checkout</Button>}

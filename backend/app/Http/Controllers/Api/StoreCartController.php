@@ -22,7 +22,7 @@ class StoreCartController
             ? $this->items($customer->cart)
             : array_values($request->session()->get(self::GUEST_CART, []));
 
-        return response()->json(['data' => $items]);
+        return $this->cartResponse($items);
     }
 
     public function update(Request $request, Product $product): JsonResponse
@@ -40,7 +40,7 @@ class StoreCartController
             }
             $request->session()->put(self::GUEST_CART, $items);
 
-            return response()->json(['data' => array_values($items)]);
+            return $this->cartResponse(array_values($items));
         }
 
         return DB::transaction(function () use ($request, $product, $quantity) {
@@ -55,7 +55,7 @@ class StoreCartController
                 $item->forceFill(['quantity' => $quantity])->save();
             }
 
-            return response()->json(['data' => $this->items($cart)]);
+            return $this->cartResponse($this->items($cart));
         }, 3);
     }
 
@@ -89,7 +89,7 @@ class StoreCartController
 
         $request->session()->forget(self::GUEST_CART);
 
-        return response()->json(['data' => $items]);
+        return $this->cartResponse($items);
     }
 
     public function checkout(Request $request): JsonResponse
@@ -218,6 +218,17 @@ class StoreCartController
             || $product->stock < $quantity || $product->auctions()->blocksStorePurchase()->exists()) {
             throw ValidationException::withMessages(['quantity' => 'Availability changed for '.$product->name.'.']);
         }
+    }
+
+    private function cartResponse(array $items): JsonResponse
+    {
+        // A cart can outlive a listing. Keep its name available for removal.
+        $names = Product::query()->whereKey(array_column($items, 'id'))->pluck('name', 'id');
+        foreach ($items as $index => $item) {
+            $items[$index]['name'] = $names->get($item['id']);
+        }
+
+        return response()->json(['data' => $items]);
     }
 
     private function items(?Cart $cart): array
