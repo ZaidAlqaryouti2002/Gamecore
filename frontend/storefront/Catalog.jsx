@@ -3,32 +3,50 @@ import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import { Button, CatalogStatus, EmptyState, Icon, Pagination } from './StoreControls.jsx';
-import { discount, productOptions, paginateCards, shop } from './storefrontData.js';
+import { categoryLabel, accessoryTypes, discount, isHandheld, productOptions, paginateCards, shop } from './storefrontData.js';
 
 const options = {
-    consoles: { title: 'Consoles', description: 'Find your next console from PlayStation, Xbox, or Nintendo.', defaultOpen: ['brand'], fields: [['brand', 'Brand']] },
+    'gaming-devices': { title: 'Gaming Devices', description: 'Browse home consoles and handhelds.', defaultOpen: ['brand', 'availability'], fields: [['brand', 'Brand']] },
     games: { title: 'Games', description: 'Find your next game by platform.', defaultOpen: ['platform', 'genre'], fields: [['platform', 'Platform'], ['genre', 'Genre']] },
     accessories: { title: 'Accessories', description: 'Find gear that fits the way you play.', defaultOpen: ['type', 'platform'], fields: [['type', 'Type'], ['platform', 'Platform'], ['brand', 'Brand']] },
-    deals: { title: 'Deals', description: 'Current deals on games, consoles, and gear.', defaultOpen: ['category'], fields: [['category', 'Category'], ['brand', 'Brand']] },
-    catalog: { title: 'Shop', description: 'Browse consoles, games, and accessories.', defaultOpen: ['category', 'platform'], fields: [['category', 'Category'], ['platform', 'Platform'], ['brand', 'Brand']] },
+    deals: { title: 'Deals', description: 'Current deals on games, gaming devices, and gear.', defaultOpen: ['category'], fields: [['category', 'Category'], ['brand', 'Brand']] },
+    catalog: { title: 'Shop', description: 'Browse gaming devices, games, and accessories.', defaultOpen: ['category', 'platform'], fields: [['category', 'Category'], ['platform', 'Platform'], ['brand', 'Brand']] },
 };
-const platforms = { PlayStation: /playstation|ps[345]|sony/i, Xbox: /xbox|microsoft/i, Nintendo: /nintendo|switch/i, PC: /\bpc\b/i };
+const platforms = { PlayStation: /playstation|ps[345]|sony/i, Xbox: /xbox|microsoft/i, Nintendo: /nintendo|switch|\bwii\b|gamecube|\b3ds\b/i, Handheld: /\bhandheld\b/i };
 const catalogShortcuts = [
-    ['All', 'bag', 'catalog'],
-    ['PlayStation', 'playstation', 'catalog', 'PlayStation'],
-    ['Xbox', 'xbox', 'catalog', 'Xbox'],
-    ['Nintendo', 'nintendo-switch', 'catalog', 'Nintendo'],
-    ['PC Gaming', 'pc-display', 'catalog', 'PC'],
-    ['Accessories', 'headphones', 'accessories'],
+    ['All', 'bag'],
+    ['PlayStation', 'playstation', 'PlayStation'],
+    ['Xbox', 'xbox', 'Xbox'],
+    ['Nintendo', 'nintendo-switch', 'Nintendo'],
+    ['Handheld', 'tablet-landscape', 'Handheld'],
 ];
 
+function AccessoryShortcuts({ selected = [], products }) {
+    const types = new Set(products.filter(item => item.category === 'accessories').map(item => item.type));
+    const shortcuts = [
+        [null, 'All', 'bag'],
+        ...accessoryTypes,
+        ...[['Mouse', 'Mice', 'mouse'], ['Microphone', 'Microphones', 'mic']].filter(([type]) => types.has(type)),
+    ];
+    return <nav className="store-catalog-shortcuts" aria-label="Browse by accessory type">
+        {shortcuts.map(([type, label, icon]) => {
+            const href = shop('accessories') + (type ? '?' + new URLSearchParams({ type }) : '');
+            const active = type ? selected.includes(type) : !selected.length;
+            return <a key={label} href={href} aria-current={active ? 'page' : undefined}>
+                <span className="store-catalog-shortcut-icon"><Icon name={icon} /></span>
+                <span>{label}</span>
+            </a>;
+        })}
+    </nav>;
+}
+
 function CatalogShortcuts({ page, platform }) {
-    return <nav className="store-catalog-shortcuts" aria-label="Browse by platform or category">
-        {catalogShortcuts.map(([label, icon, destination, platformFilter]) => {
-            const href = shop(destination) + (platformFilter ? '?' + new URLSearchParams({ platform: platformFilter }) : '');
+    return <nav className="store-catalog-shortcuts" aria-label="Browse by platform">
+        {catalogShortcuts.filter(([, , key]) => key !== 'Handheld' || page !== 'games').map(([label, icon, platformFilter]) => {
+            const href = shop(page) + (platformFilter ? '?' + new URLSearchParams({ platform: platformFilter }) : '');
             const current = platformFilter
-                ? platform === platformFilter && page !== 'accessories'
-                : page === destination && (!platform || destination === 'accessories');
+                ? platform === platformFilter
+                : !platform;
             return <a key={label} href={href} aria-current={current ? 'page' : undefined}>
                 <span className="store-catalog-shortcut-icon"><Icon name={icon} /></span>
                 <span>{label}</span>
@@ -50,10 +68,16 @@ export default function Catalog({ page, catalog, cart }) {
     const params = new URLSearchParams(window.location.search);
     const query = params.get('q')?.trim() ?? '';
     const [localSearch, setLocalSearch] = useState('');
-    const [platform, setPlatform] = useState(() => params.get('platform'));
+    const [platform, setPlatform] = useState(() => {
+        const value = params.get('platform');
+        if (value === 'Handheld' && page === 'games') return null;
+        return value;
+    });
     const platformPattern = Object.hasOwn(platforms, platform) ? platforms[platform] : null;
     const emptyFilters = () => ({ min: '', max: '', ...(page === 'deals' && { discount: '0' }) });
-    const [filters, setFilters] = useState(emptyFilters);
+    const [filters, setFilters] = useState(() => page === 'accessories'
+        ? { ...emptyFilters(), type: params.getAll('type') }
+        : emptyFilters());
     const [draft, setDraft] = useState(filters);
     const [sort, setSort] = useState(params.get('sort') === 'newest' ? 'newest' : 'featured');
     const [open, setOpen] = useState(false);
@@ -62,7 +86,8 @@ export default function Catalog({ page, catalog, cart }) {
     const products = catalog.products.filter(product => {
         if (page === 'deals' && discount(product) <= 0) return false;
         if (page !== 'deals' && page !== 'catalog' && product.category !== page) return false;
-        if (platformPattern && !platformPattern.test([product.name, product.brand, ...productOptions(product, 'platform')].join(' '))) return false;
+        if (platform === 'Handheld' && !isHandheld(product)) return false;
+        if (platform !== 'Handheld' && platformPattern && !platformPattern.test([product.name, product.brand, ...productOptions(product, 'platform')].join(' '))) return false;
         return matchesCatalogSearch(product, query);
     });
     const min = Number(filters.min);
@@ -82,13 +107,17 @@ export default function Catalog({ page, catalog, cart }) {
         results.sort((a, b) => relevance.get(b.id) - relevance.get(a.id));
     }
     const { currentPage, pageCount, visible } = paginateCards(results, resultPage);
-    const resultTitle = query ? `Results for “${query}”` : platformPattern ? platform + ' products' : page === 'catalog' ? 'All products' : 'All ' + title;
+    const productType = page === 'catalog' || page === 'deals' ? 'products' : title.toLowerCase();
+    const selectedType = filters.type?.length === 1
+        ? accessoryTypes.find(([type]) => type === filters.type[0])?.[1]
+        : null;
+    const resultTitle = query ? `Results for “${query}”` : platform === 'Handheld' ? 'Handhelds' : platformPattern ? platform + ' ' + productType : selectedType ?? (page === 'catalog' ? 'All products' : 'All ' + title);
 
     function change(key, value) {
         setDraft(previous => ({ ...previous, [key]: value }));
     }
     const applied = fields.flatMap(([key, label]) => (filters[key] ?? []).map(value =>
-        [key, key === 'category' ? value[0].toUpperCase() + value.slice(1) : value, value, label]));
+        [key, key === 'category' ? categoryLabel(value) : value, value, label]));
     for (const availability of filters.availability ?? []) {
         applied.push(['availability', availability === 'in' ? 'In stock' : 'Out of stock', availability]);
     }
@@ -105,6 +134,12 @@ export default function Catalog({ page, catalog, cart }) {
     }
 
     function updateFilters(next) {
+        if (page === 'accessories') {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('type');
+            for (const type of next.type ?? []) url.searchParams.append('type', type);
+            window.history.replaceState(window.history.state, '', url);
+        }
         setFilters(next);
         setDraft(next);
         setResultPage(1);
@@ -132,16 +167,17 @@ export default function Catalog({ page, catalog, cart }) {
     }
     function apply() {
         if (invalid) return;
-        setFilters(draft);
+        updateFilters(draft);
         setOpen(false);
-        setResultPage(1);
     }
 
     return <>
         <section className="store-results-heading" data-category={page}>
             <div><h1>{title}</h1><p>{description}</p></div>
+            {page === 'accessories'
+                ? <AccessoryShortcuts products={catalog.products} selected={filters.type} />
+                : page !== 'deals' && <CatalogShortcuts page={page} platform={platformPattern ? platform : null} />}
         </section>
-        {page !== 'deals' && <CatalogShortcuts page={page} platform={platformPattern ? platform : null} />}
         <CatalogStatus catalog={catalog}>
             <div className="store-catalog-layout">
                 <CatalogFilters {...{ products, fields, defaultOpen, selections: draft, change, reset, apply, invalid, open, setOpen }} currency="JOD" />

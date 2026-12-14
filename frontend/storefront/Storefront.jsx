@@ -16,12 +16,20 @@ import { useCart } from './useCart.js';
 import { useCustomerSession } from './useCustomerSession.js';
 import './storefront.css';
 
-const catalogPages = ['catalog', 'consoles', 'games', 'accessories', 'deals'];
-const titles = { '': 'Shop', catalog: 'Products', consoles: 'Consoles', games: 'Games', accessories: 'Accessories', deals: 'Deals', auctions: 'Auctions',
+const catalogPages = ['catalog', 'gaming-devices', 'games', 'accessories', 'deals'];
+const titles = { '': 'Shop', catalog: 'Products', 'gaming-devices': 'Gaming Devices', games: 'Games', accessories: 'Accessories', deals: 'Deals', auctions: 'Auctions',
     product: 'Product Details', cart: 'Shopping Cart', checkout: 'Checkout', login: 'Sign In', register: 'Sign Up', profile: 'My Profile', about: 'About', support: 'Support' };
 
 export default function Storefront() {
-    const [, , page = '', id = ''] = window.location.pathname.split('/');
+    const [, , route = '', id = ''] = window.location.pathname.split('/');
+    const page = route === 'consoles' ? 'gaming-devices' : route;
+    useEffect(() => {
+        if (route === 'consoles') {
+            const url = new URL(window.location.href);
+            url.pathname = '/shop/gaming-devices';
+            window.history.replaceState(window.history.state, '', url);
+        }
+    }, [route]);
     const auctionCheckout = page === 'checkout' && new URLSearchParams(window.location.search).has('auction');
     const needsCatalog = !auctionCheckout && (catalogPages.includes(page) || ['', 'product', 'cart', 'checkout'].includes(page));
     const catalog = useCatalog(needsCatalog);

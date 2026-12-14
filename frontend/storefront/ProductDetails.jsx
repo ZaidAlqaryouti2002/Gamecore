@@ -2,13 +2,13 @@ import { ProductGrid } from './ProductCard.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
 import { BackLink, Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
-import { discount, shop, productOptions } from './storefrontData.js';
+import { categoryLabel, discount, shop, productOptions } from './storefrontData.js';
 
 function Product({ product, products, cart }) {
     const [quantity, setQuantity] = useState(1);
     const [message, setMessage] = useState('');
-    const category = product.category?.replace(/^./, letter => letter.toUpperCase());
-    const categoryPath = ['consoles', 'games', 'accessories'].includes(product.category) ? product.category : 'catalog';
+    const category = categoryLabel(product.category);
+    const categoryPath = ['gaming-devices', 'games', 'accessories'].includes(product.category) ? product.category : 'catalog';
     const platform = productOptions(product, 'platform').join(', ');
     const stock = Number(product.stock) || 0;
     const remaining = Math.max(0, stock - cart.quantityFor(product.id));
@@ -64,7 +64,7 @@ function Product({ product, products, cart }) {
                     </div> : <Button disabled>Out of stock</Button>}
                 </div>
                 <ProductComparison product={product} products={products} />
-                {['consoles', 'accessories', 'games'].includes(product.category) && <a className="store-product-help"
+                {['gaming-devices', 'accessories', 'games'].includes(product.category) && <a className="store-product-help"
                     href={shop('support?product=' + encodeURIComponent(product.id) + '#setup-help')}>
                     <Icon name="headset" /> Get help
                 </a>}

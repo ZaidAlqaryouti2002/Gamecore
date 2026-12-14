@@ -1,7 +1,7 @@
 import ProductComparison from './ProductComparison.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
-import { categoryLinks, shop } from './storefrontData.js';
+import { accessoryTypes, categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
 
 const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['Auctions', 'auctions', 'clock']];
@@ -18,9 +18,9 @@ function NavigationLinks({ page }) {
 }
 
 const categoryMenus = {
-    consoles: [['PlayStation', 'platform', 'PlayStation', 'playstation'], ['Xbox', 'platform', 'Xbox', 'xbox'], ['Nintendo', 'platform', 'Nintendo', 'nintendo-switch']],
-    games: [['PlayStation games', 'platform', 'PlayStation', 'playstation'], ['Xbox games', 'platform', 'Xbox', 'xbox'], ['PC games', 'platform', 'PC', 'pc-display']],
-    accessories: [['Headsets', 'q', 'headset', 'headphones'], ['Controllers', 'q', 'controller', 'controller'], ['Keyboards', 'q', 'keyboard', 'keyboard']],
+    'gaming-devices': [['PlayStation', 'platform', 'PlayStation', 'playstation'], ['Xbox', 'platform', 'Xbox', 'xbox'], ['Nintendo', 'platform', 'Nintendo', 'nintendo-switch'], ['Handheld', 'platform', 'Handheld', 'tablet-landscape']],
+    games: [['PlayStation games', 'platform', 'PlayStation', 'playstation'], ['Xbox games', 'platform', 'Xbox', 'xbox'], ['Nintendo games', 'platform', 'Nintendo', 'nintendo-switch']],
+    accessories: accessoryTypes.map(([type, label, icon]) => [label, 'type', type, icon]),
 };
 
 function DesktopNavigation({ page }) {
@@ -145,7 +145,7 @@ function Footer() {
             <div className="store-footer-inner">
                 <div className="store-footer-brand">
                     <Brand />
-                    <p>Consoles, games, and accessories for your setup.</p>
+                    <p>Gaming devices, games, and accessories for your setup.</p>
                 </div>
                 {groups.map(([title, links]) => <nav key={title} aria-label={title + ' footer links'}>
                     <h2>{title}</h2>

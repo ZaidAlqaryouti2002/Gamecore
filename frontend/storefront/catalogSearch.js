@@ -1,3 +1,5 @@
+import { isHandheld } from './storefrontData.js';
+
 function normalizeSearch(text) {
     return String(text ?? '').toLowerCase().normalize('NFKD')
         .replace(/\p{M}|ـ/gu, '')
@@ -6,6 +8,7 @@ function normalizeSearch(text) {
         .replace(/\b(?:playstation|ps)[\s-]*([345])\b/g, 'ps$1')
         .replace(/\b(?:x-box|x box)\b/g, 'xbox')
         .replace(/\b(?:game\s+pad|gamepad|joy\s+pad)\b/g, 'controller')
+        .replace(/\bhand[ -]?helds?\b|(?:ال)?(?:اجهزة|جهاز)\s+(?:ال)?محمول(?:ة)?|هاند\s*هيلد/g, 'handheld')
         .replace(/\b(?:headphones|headsets)\b/g, 'headset')
         .replace(/\b(?:xii|xi|ix|viii|vii|vi|iv|iii|ii|v)\b/g, numeral =>
             ({ ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, xi: 11, xii: 12 })[numeral])
@@ -39,6 +42,9 @@ export function catalogSearchScore(product, query) {
         .replace(/(?:للـ?\s*)?ps\s*5\b/g, 'ps5')
         .replace(/\bgta(?=6\b)/g, 'gta '));
     if (!phrase) return limit ? 1 : 0;
+    if (/^(?:consoles?|gaming devices?)$/.test(phrase)) return product.category === 'gaming-devices' ? 80 : 0;
+    if (/^handheld docks?$/.test(phrase) && product.type !== 'Dock') return 0;
+    if (phrase === 'handheld') return isHandheld(product) ? 80 : 0;
 
     const name = normalizeSearch(product.name);
     if (name === phrase) return 100;

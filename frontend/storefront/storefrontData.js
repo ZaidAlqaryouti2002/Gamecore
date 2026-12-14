@@ -30,8 +30,24 @@ export function productOptions(product, field) {
     return (Array.isArray(value) ? value : String(value ?? '').split(',')).map(value => String(value).trim()).filter(Boolean);
 }
 
+export function isHandheld(product) {
+    return product.category === 'gaming-devices' && productOptions(product, 'platform')
+        .some(value => /^handheld$/i.test(value));
+}
+
+export const accessoryTypes = [
+    ['Headset', 'Headsets', 'headphones'],
+    ['Controller', 'Controllers', 'controller'],
+    ['Case', 'Cases', 'suitcase'],
+    ['Dock', 'Docks', 'device-hdd'],
+];
+
+export function categoryLabel(slug) {
+    return categoryLinks.find(([, path]) => path === slug)?.[0] ?? slug?.replace(/^./, letter => letter.toUpperCase());
+}
+
 export const categoryLinks = [
-    ['Consoles', 'consoles', 'controller'],
+    ['Gaming Devices', 'gaming-devices', 'controller'],
     ['Games', 'games', 'disc'],
     ['Accessories', 'accessories', 'headphones'],
 ];

@@ -16,11 +16,11 @@ export function About() {
         </section>
         <section className="store-about-story">
             <p className="store-eyebrow">Why GameCore?</p><h2>Different players. Same excitement.</h2>
-            <p>Some of us follow the story. Some chase the scoreboard. Some spend as much time choosing a keyboard as choosing a game. GameCore brings those interests together through consoles, games and accessories.</p>
+            <p>Some of us follow the story. Some chase the scoreboard. Some spend as much time choosing a controller as choosing a game. GameCore brings those interests together through gaming devices, games and accessories.</p>
             <p>Browse by platform, narrow down your options, and compare prices. Whether you’re starting fresh or replacing one piece of your setup, take a look and see what clicks.</p>
         </section>
         <section className="store-home-section"><h2>What’s your next move?</h2><CategoryLinks /></section>
-        <section className="store-platforms"><div><h2>See what’s on sale</h2><p>Current deals on games, consoles, and gear.</p></div>
+        <section className="store-platforms"><div><h2>See what’s on sale</h2><p>Current deals on games, gaming devices, and gear.</p></div>
             <Button href={shop('deals')}>Current deals</Button></section>
     </>;
 }

@@ -9,17 +9,17 @@ import hyperx from './assets/campaign-hyperx.webp';
 import { Button, Icon } from './StoreControls.jsx';
 import { shop } from './storefrontData.js';
 
-export const campaignArt = { consoles, games, accessories };
+export const campaignArt = { 'gaming-devices': consoles, games, accessories };
 
 const campaignHeroArt = {
-    consoles: { background: consoleScene, product: ps5Slim },
+    'gaming-devices': { background: consoleScene, product: ps5Slim },
     accessories: { background: accessoriesScene, product: hyperx },
 };
 
 const campaigns = [
     { path: 'games', label: 'Games', title: 'Grand Theft', accent: 'Auto VI', description: 'Explore Vice City and the state of Leonida in Grand Theft Auto VI.', product: 'Grand Theft Auto VI' },
-    { path: 'consoles', label: 'Consoles', title: 'Next stop,', accent: 'game on.', description: 'Find your next console across PlayStation, Xbox and Nintendo.', product: 'PlayStation 5 Slim', productLabel: 'PS5 Slim' },
-    { path: 'accessories', label: 'Accessories', title: 'Lock in', accent: 'your setup.', description: 'Find the headsets, keyboards and gear that make it yours.', product: 'Wireless Gaming Headset' },
+    { path: 'gaming-devices', label: 'Gaming Devices', title: 'Next stop,', accent: 'game on.', description: 'Find your next home console or handheld.', product: 'PlayStation 5 Slim', productLabel: 'PS5 Slim' },
+    { path: 'accessories', label: 'Accessories', title: 'Lock in', accent: 'your setup.', description: 'Find the headsets, controllers and cases that make it yours.', product: 'Wireless Gaming Headset' },
 ];
 
 const rotationDelay = 8000;
@@ -89,7 +89,7 @@ export default function Campaign({ products }) {
                         <p className="slide-label"><span /> {label}</p>
                         <h1>{title}<br /><em>{accent}</em></h1>
                         <p className="slide-description">{description}</p>
-                        <Button href={shop(path)}>Shop {path}</Button>
+                        <Button href={shop(path)}>Shop {label.toLowerCase()}</Button>
                         {productHref && <div className="campaign-product-action">
                             <a className="campaign-product-link" href={productHref}>
                                 View {productLabel}

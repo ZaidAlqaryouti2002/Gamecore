@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
-import { productOptions } from './storefrontData.js';
+import { categoryLabel, productOptions } from './storefrontData.js';
 
 const visibleChoices = 4;
 
@@ -47,7 +47,7 @@ function FilterFields({ products, fields, defaultOpen, selections, change, inval
             const counts = new Map();
             products.forEach(product => new Set(productOptions(product, key)).forEach(value => counts.set(value, (counts.get(value) ?? 0) + 1)));
             return counts.size > 0 && choices(label, key, Array.from(counts).sort().map(([value, count]) =>
-                [value, key === 'category' ? value[0].toUpperCase() + value.slice(1) : value, count]));
+                [value, key === 'category' ? categoryLabel(value) : value, count]));
         })}
         {selections.discount !== undefined && <fieldset>
             <legend>Minimum discount</legend>

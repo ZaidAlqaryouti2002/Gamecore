@@ -18,9 +18,9 @@ export function CategoryLinks() {
     </div>;
 }
 
-const categoryArt = { consoles: consolesArt, games: gamesArt, accessories: accessoriesArt };
+const categoryArt = { 'gaming-devices': consolesArt, games: gamesArt, accessories: accessoriesArt };
 
-const platforms = [['PlayStation', 'playstation'], ['Xbox', 'xbox'], ['Nintendo', 'nintendo-switch'], ['PC', 'pc-display']];
+const platforms = [['PlayStation', 'playstation'], ['Xbox', 'xbox'], ['Nintendo', 'nintendo-switch'], ['Handheld', 'tablet-landscape']];
 
 function SectionHeading({ id, title, href, label }) {
     return <div className="section-heading"><h2 id={id}>{title}</h2>
@@ -73,7 +73,7 @@ export default function Home({ catalog, cart }) {
             <div className="platform-links">
                 {platforms.map(([platform, icon]) =>
                     <a key={platform} href={shop('catalog?platform=' + encodeURIComponent(platform))}>
-                        <Icon name={icon} />{platform === 'PC' ? 'PC gaming' : platform}
+                        <Icon name={icon} />{platform}
                     </a>)}
             </div>
         </section>

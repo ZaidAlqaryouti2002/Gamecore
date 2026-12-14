@@ -349,18 +349,18 @@
     .store-results-heading + .store-catalog-layout { margin-block-start: 12px; }
     .store-catalog-shortcuts {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: clamp(8px, 1.2vw, 14px);
-        max-width: 840px;
-        margin-top: clamp(10px, 1.8vw, 18px);
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 10px;
     }
     .store-catalog-shortcuts a {
         display: grid;
         justify-items: center;
         align-content: center;
         gap: 6px;
-        padding: 9px 4px;
-        min-height: 94px;
+        padding: 6px 4px;
+        min-height: 80px;
         border: 1px solid var(--store-line);
         border-radius: var(--store-radius);
         background: var(--store-surface);
@@ -381,6 +381,20 @@
         font-size: 21px;
         line-height: 1;
     }
+    @media (min-width: 1025px) and (pointer: fine) {
+        .store-results-heading[data-category] {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .store-catalog-shortcuts {
+            grid-auto-columns: minmax(90px, 108px);
+            margin-top: 0;
+        }
+        .store-catalog-shortcuts a { min-height: 72px; gap: 4px; font-size: 14px; }
+        .store-catalog-shortcut-icon { width: 34px; height: 32px; font-size: 18px; }
+    }
     .store-catalog-shortcuts a[aria-current="page"] {
         background: var(--store-primary);
         border-color: var(--store-action);
@@ -399,7 +413,7 @@
         }
     }
     @media (max-width: 600px) {
-        .store-catalog-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .store-catalog-shortcuts { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         .store-catalog-shortcuts a { min-height: 68px; gap: 4px; }
         .store-catalog-shortcut-icon { width: 30px; height: 28px; font-size: 16px; border-radius: 7px; }
     }
