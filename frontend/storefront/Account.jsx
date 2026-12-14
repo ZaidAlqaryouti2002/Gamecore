@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './account.css';
 import { Button, EmptyState, Icon } from './StoreControls.jsx';
 import { SignOut } from './StoreLayout.jsx';
@@ -176,7 +176,7 @@ function SignedInAccount({ cart }) {
     return <div className="customer-account-layout">
         <aside className="store-panel customer-account-sidebar">
             <div className="customer-account-identity">
-                <span aria-hidden="true">{initials || <Icon name="person" />}</span>
+                <span aria-hidden="true">{customer?.photo ? <img src={customer.photo} alt="" /> : initials || <Icon name="person" />}</span>
                 <strong>{customer?.name || 'My Account'}</strong>
             </div>
             <nav aria-label="Account sections">
@@ -186,7 +186,7 @@ function SignedInAccount({ cart }) {
                 ))}
             </nav>
             <div className="customer-account-actions">
-                <Button href={shop('cart')} variant="outline">View Cart ({cart.count})</Button>
+                <Button href={shop('cart')} variant="outline"><Icon name="cart3" /> View Cart ({cart.count})</Button>
                 <SignOut />
             </div>
         </aside>
@@ -196,7 +196,7 @@ function SignedInAccount({ cart }) {
                 {error && <p role="alert" className="store-error">{error}</p>}
                 {!customer && !error && <p role="status">Loading profile…</p>}
                 {customer && <>
-                    <ProfileDetails customer={customer} onSaved={setCustomer} />
+                    <ProfileDetails initials={initials} customer={customer} onSaved={setCustomer} />
                     <GoogleConnection connected={customer.google_connected} />
                 </>}
             </div>
@@ -214,13 +214,42 @@ function GoogleConnection({ connected }) {
     </div>;
 }
 
-function ProfileDetails({ customer, onSaved }) {
+function ProfileDetails({ customer, onSaved, initials }) {
+    const picker = useRef(null);
+    const [photo, setPhoto] = useState(null);
+    const [remove, setRemove] = useState(false);
+    const preview = photo?.url || (!remove && customer.photo);
+    useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+
+    function choosePhoto(event) {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        setMessage('');
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2097152) {
+            setError('Choose a JPG, PNG or WebP image up to 2 MB.');
+            return;
+        }
+        setError('');
+        setRemove(false);
+        setPhoto({ file, url: URL.createObjectURL(file) });
+    }
+
+    function reset() {
+        setValues({ name: customer.name, email: customer.email });
+        setPhoto(null);
+        setRemove(false);
+        setFields({});
+        setError('');
+        setMessage('');
+    }
+
     const [values, setValues] = useState({ name: customer.name, email: customer.email });
     const [fields, setFields] = useState({});
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const changed = values.name !== customer.name || values.email !== customer.email;
+    const changed = Boolean(photo) || remove || values.name !== customer.name || values.email !== customer.email;
 
     function change(event) {
         const { name, value } = event.target;
@@ -238,7 +267,13 @@ function ProfileDetails({ customer, onSaved }) {
         setError('');
         setFields({});
         try {
-            const { data } = await storeRequest('profile', { method: 'PATCH', data: values });
+            const body = new FormData(form);
+            body.set('_method', 'PATCH');
+            if (photo) body.set('photo', photo.file);
+            if (remove) body.set('remove_photo', '1');
+            const { data } = await storeRequest('profile', { method: 'POST', data: body });
+            setPhoto(null);
+            setRemove(false);
             onSaved(data);
             setValues({ name: data.name, email: data.email });
             setMessage('Profile updated.');
@@ -247,18 +282,40 @@ function ProfileDetails({ customer, onSaved }) {
             setFields(errors);
             if (errors.name || errors.email) {
                 form.elements.namedItem(errors.name ? 'name' : 'email').focus();
-            } else setError(failure.message);
+            } else setError(errors.photo?.[0] || failure.message);
         } finally {
             setBusy(false);
         }
     }
 
     return <form className="customer-profile-form" onSubmit={save} aria-busy={busy}>
-        <Field name="name" label="Full name" value={values.name} onChange={change}
-            readOnly={busy} required minLength={2} maxLength={80} autoComplete="name" error={fields.name?.[0]} />
-        <Field name="email" label="Email address" type="email" value={values.email} onChange={change}
-            readOnly={busy} required maxLength={254} autoComplete="email" error={fields.email?.[0]} />
-        <Button type="submit" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save Changes'}</Button>
+        <div className="profile-photo">
+            <span className="profile-preview" aria-hidden="true">{preview ? <img src={preview} alt="" /> : initials}</span>
+            <div>
+                <strong>Profile photo</strong>
+                <p>JPG, PNG or WebP · Up to 2 MB</p>
+                <input hidden ref={picker} type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
+                <div className="profile-actions">
+                    <Button variant="outline" disabled={busy} onClick={() => picker.current.click()}>
+                        <Icon name="camera" /> {preview ? 'Change photo' : 'Upload photo'}
+                    </Button>
+                    {preview && <button className="store-text-button" type="button" disabled={busy}
+                        onClick={() => { setPhoto(null); setRemove(Boolean(customer.photo)); setMessage(''); setError(''); }}>
+                        <Icon name="trash3" /> Remove
+                    </button>}
+                </div>
+            </div>
+        </div>
+        <div className="profile-fields">
+            <Field icon="person" name="name" label="Full name" value={values.name} onChange={change}
+                readOnly={busy} required minLength={2} maxLength={80} autoComplete="name" error={fields.name?.[0]} />
+            <Field icon="envelope" name="email" label="Email address" type="email" value={values.email} onChange={change}
+                readOnly={busy} required maxLength={254} autoComplete="email" error={fields.email?.[0]} />
+        </div>
+        <div className="profile-actions">
+            <Button type="submit" disabled={busy || !changed}><Icon name="check2" /> {busy ? 'Saving…' : 'Save changes'}</Button>
+            {changed && <Button variant="outline" disabled={busy} onClick={reset}>Cancel</Button>}
+        </div>
         {error && <p role="alert" className="store-error">{error}</p>}
         <p role="status" hidden={!message}>{message}</p>
     </form>;

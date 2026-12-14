@@ -66,6 +66,7 @@ Route::prefix('store')->group(function () {
         Route::get('auctions/{auction}', [StoreAuctionController::class, 'show']);
 
         Route::middleware(['auth:customer', RequireStoreCustomer::class])->group(function () {
+            Route::get('profile/photo', [StoreAccountController::class, 'photo']);
             Route::patch('profile', [StoreAccountController::class, 'update']);
             Route::post('cart/claim', [StoreCartController::class, 'claim'])->block();
             Route::post('checkout', [StoreCartController::class, 'checkout']);

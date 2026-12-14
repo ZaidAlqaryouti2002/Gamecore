@@ -1,5 +1,5 @@
 @scope (.gamecore-store) {
-    .customer-account { display: grid; gap: 18px; }
+    .customer-account { max-width: 1060px; margin-inline: auto; display: grid; gap: 18px; }
     .customer-account h1 { font-size: var(--store-page-heading-size); }
     .customer-account-layout {
         display: grid;
@@ -26,8 +26,25 @@
     }
     .customer-account-actions { padding-top: 12px; border-top: 1px solid var(--store-line); }
     .customer-account-panel h2 { font-size: var(--store-panel-heading-size); margin-bottom: 12px; }
-    .customer-profile-form { max-width: 520px; display: grid; gap: 14px; }
-    .customer-profile-form input { width: 100%; }
+    .customer-profile-form { display: grid; gap: 18px; }
+    .customer-profile-form .store-field input { width: 100%; padding-inline-start: 40px; min-height: 44px; }
+    .profile-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+    .profile-fields .store-field { min-width: 0; align-content: start; }
+    .profile-photo, .profile-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .profile-photo { gap: 18px; border-block: 1px solid var(--store-line); padding-block: 16px; }
+    .profile-photo p { color: var(--store-muted); font-size: 13px; margin: 3px 0 9px; }
+    .profile-preview {
+        display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
+        color: var(--store-action); background: var(--store-tint); font-size: 26px; font-weight: 750;
+    }
+    .profile-preview img, .customer-account-identity img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-preview, .customer-account-identity span { overflow: hidden; grid-template: 100% / 100%; }
+    .profile-actions .store-text-button { display: inline-flex; gap: 6px; align-items: center; color: var(--store-error); }
+    .customer-account .store-google-signin { border-top: 1px solid var(--store-line); padding-top: 16px; }
+    @media (max-width: 480px) {
+        .profile-photo { justify-content: center; text-align: center; gap: 10px; }
+        .profile-photo .profile-actions { justify-content: center; }
+    }
     .customer-account .store-button { border-radius: 35px; }
     .customer-profile-form .store-button { justify-self: start; }
     .customer-profile-form .store-button:disabled { opacity: .55; }
