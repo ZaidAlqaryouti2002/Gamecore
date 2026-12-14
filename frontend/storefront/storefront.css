@@ -629,6 +629,48 @@
     .store-specs dt { color: var(--store-muted); }
     .store-specs dd { font-weight: 700; text-align: end; }
 
+    .store-product-page {
+        --store-panel-padding: clamp(14px, 1.4vw, 18px);
+        --store-layout-gap: clamp(14px, 1.6vw, 20px);
+        max-width: 1120px;
+        margin-inline: auto;
+    }
+    .store-product-page :is(.store-detail, .store-specs) {
+        grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+        gap: var(--store-layout-gap);
+        margin-top: 12px;
+    }
+    .store-product-page .store-detail-image {
+        width: 100%;
+        aspect-ratio: auto;
+        height: clamp(300px, 46vh, 360px);
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        padding: clamp(16px, 2vw, 28px);
+    }
+    .store-product-page .store-detail-image:has(> .store-game-art) {
+        padding: 0;
+        height: auto;
+    }
+    .store-product-page .store-detail-image .store-game-art { --art-height: clamp(300px, 46vh, 360px); }
+    .store-product-page .store-detail-main { padding-block: 0; }
+    .store-product-page .store-detail-main h1 { font-size: clamp(25px, 2.6vw, 34px); line-height: 1.12; }
+    .store-product-page .store-detail-main .store-price { font-size: clamp(23px, 2.3vw, 29px); }
+    .store-product-page .store-product-meta { margin-bottom: 12px; }
+    .store-product-page .store-product-offer { gap: 8px; }
+    .store-product-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+    .store-product-tools .store-compare-trigger { margin: 0; }
+    .store-product-page :is(.store-specs, .store-product-section-heading) h2 { font-size: 21px; }
+    .store-product-page .store-specs dl > div { padding-block: 7px; }
+    @media (max-width: 760px) {
+        .store-product-page :is(.store-detail, .store-specs) { grid-template-columns: minmax(0, 1fr); }
+        .store-product-page .store-detail-image { height: clamp(200px, 35vh, 288px); }
+        .store-product-page .store-detail-image .store-game-art { --art-height: clamp(220px, 38vh, 300px); }
+    }
+    @media (max-width: 520px), (min-width: 761px) and (max-width: 920px) {
+        .store-product-page .store-buy > div { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+        .store-product-page .store-buy a { grid-column: 1 / -1; }
+    }
+
     .store-cart-page { min-height: min(60vh, 630px); }
     .store-cart-page h1 + p, h1 + p { margin-top: 8px; }
     .store-cart-layout { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(250px, 1fr); gap: var(--store-layout-gap); align-items: start; margin-top: 10px; }

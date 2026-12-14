@@ -56,18 +56,20 @@ function Product({ product, products, cart }) {
                                 setQuantity(1);
                                 setMessage('Added to your cart.');
                             }}><Icon name="cart3" /> Add to Cart</Button>
-                            <Button href={shop('checkout?buy=' + encodeURIComponent(product.id))}>
+                            <Button variant="outline" href={shop('checkout?buy=' + encodeURIComponent(product.id))}>
                                 <Icon name="credit-card" /> Pay with Stripe
                             </Button>
                         </div>
                         {(message || !remaining) && <p role="status">{remaining ? message : 'All available units are in your cart.'}</p>}
                     </div> : <Button disabled>Out of stock</Button>}
                 </div>
-                <ProductComparison product={product} products={products} />
-                {['gaming-devices', 'accessories', 'games'].includes(product.category) && <a className="store-product-help"
-                    href={shop('support?product=' + encodeURIComponent(product.id) + '#setup-help')}>
-                    <Icon name="headset" /> Get help
-                </a>}
+                <div className="store-product-tools">
+                    <ProductComparison product={product} products={products} />
+                    {['gaming-devices', 'accessories', 'games'].includes(product.category) && <a className="store-product-help"
+                        href={shop('support?product=' + encodeURIComponent(product.id) + '#setup-help')}>
+                        <Icon name="headset" /> Get help
+                    </a>}
+                </div>
             </div>
         </div>
 
