@@ -20,7 +20,7 @@ class GameCoreDemoSeeder extends Seeder
                     ['GC-DEMO-101', 'Neon Circuit', 'A fast-paced arcade racing game.', 'PC', '29.90'],
                     ['GC-DEMO-102', 'Orbital Quest', 'A story-driven space adventure.', 'PS5', '44.90'],
                 ],
-                'Consoles' => [
+                'Gaming Devices' => [
                     ['GC-DEMO-201', 'Arcade Pocket', 'A compact handheld console for retro games.', 'Handheld', '89.00'],
                     ['GC-DEMO-202', 'Arcade Station', 'A home console for local multiplayer.', 'Console', '179.00'],
                 ],

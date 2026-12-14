@@ -15,12 +15,12 @@ class GameCoreExpandedCatalogSeeder extends Seeder
     public function run(): void
     {
         $catalog = [
-            ['Consoles', 'Sony', 'PS4', 'PlayStation 4', 'PS4', 'A home console for the PlayStation 4 library.'],
-            ['Consoles', 'Microsoft', 'XSX', 'Xbox Series X', 'Xbox', 'An Xbox home console with a disc drive.'],
-            ['Consoles', 'Nintendo', 'SWITCH', 'Nintendo Switch', 'Nintendo Switch', 'Play docked or take your games on the go.'],
-            ['Consoles', 'Valve', 'DECK', 'Steam Deck', 'PC', 'A handheld for compatible Steam games.'],
-            ['Consoles', 'Nintendo', 'WIIU', 'Nintendo Wii U', 'Wii U', 'A home console with a touchscreen GamePad.'],
-            ['Consoles', 'Nintendo', '3DS', 'Nintendo 3DS', 'Nintendo 3DS', 'A dual-screen handheld for Nintendo 3DS games.'],
+            ['Gaming Devices', 'Sony', 'PS4', 'PlayStation 4', 'PS4', 'A home console for the PlayStation 4 library.'],
+            ['Gaming Devices', 'Microsoft', 'XSX', 'Xbox Series X', 'Xbox', 'An Xbox home console with a disc drive.'],
+            ['Gaming Devices', 'Nintendo', 'SWITCH', 'Nintendo Switch', 'Nintendo Switch', 'Play docked or take your games on the go.'],
+            ['Gaming Devices', 'Valve', 'DECK', 'Steam Deck', 'Handheld', 'A handheld for compatible Steam games.'],
+            ['Gaming Devices', 'Nintendo', 'WIIU', 'Nintendo Wii U', 'Wii U', 'A home console with a touchscreen GamePad.'],
+            ['Gaming Devices', 'Nintendo', '3DS', 'Nintendo 3DS', 'Nintendo 3DS', 'A dual-screen handheld for Nintendo 3DS games.'],
             ['Games', 'Supergiant Games', 'HADES', 'Hades', 'PC', 'A roguelike dungeon crawler set in the Greek underworld.'],
             ['Games', 'Team Cherry', 'HOLLOW', 'Hollow Knight', 'PC', 'Explore a vast underground kingdom in this action adventure.'],
             ['Games', 'Extremely OK Games', 'CELESTE', 'Celeste', 'PC', 'A precision platformer about climbing a mountain.'],
@@ -33,16 +33,16 @@ class GameCoreExpandedCatalogSeeder extends Seeder
             ['Accessories', 'Nintendo', 'SWITCHPRO', 'Nintendo Switch Pro Controller', 'Nintendo Switch', 'A full-size wireless controller for Nintendo Switch.'],
             ['Accessories', 'Sony', 'MOVE', 'PlayStation Move', 'PlayStation', 'A handheld PlayStation motion controller.'],
             ['Accessories', 'Nintendo', 'GCPAD', 'Nintendo GameCube Controller', 'GameCube', 'A wired controller for Nintendo GameCube.'],
-            ['Consoles', 'Nintendo', 'WII', 'Nintendo Wii', 'Wii', 'The original motion-control Wii console. Includes a Wii Remote.'],
-            ['Consoles', 'Sony', 'PS3SLIM', 'PlayStation 3 Slim', 'PS3', 'Slim PlayStation 3 console with a Blu-ray disc drive.'],
-            ['Consoles', 'Microsoft', 'X360S', 'Xbox 360 S', 'Xbox 360', 'Matte black Xbox 360 S with a wireless controller.'],
-            ['Consoles', 'Nintendo', 'GAMECUBE', 'Nintendo GameCube', 'GameCube', 'Indigo home console for Nintendo GameCube discs.'],
+            ['Gaming Devices', 'Nintendo', 'WII', 'Nintendo Wii', 'Wii', 'The original motion-control Wii console. Includes a Wii Remote.'],
+            ['Gaming Devices', 'Sony', 'PS3SLIM', 'PlayStation 3 Slim', 'PS3', 'Slim PlayStation 3 console with a Blu-ray disc drive.'],
+            ['Gaming Devices', 'Microsoft', 'X360S', 'Xbox 360 S', 'Xbox 360', 'Matte black Xbox 360 S with a wireless controller.'],
+            ['Gaming Devices', 'Nintendo', 'GAMECUBE', 'Nintendo GameCube', 'GameCube', 'Indigo home console for Nintendo GameCube discs.'],
             ['Games', 'Re-Logic', 'TERRARIA', 'Terraria', 'PC', 'A sandbox adventure with underground exploration, building, crafting, and bosses.'],
             ['Games', 'Motion Twin', 'DEADCELLS', 'Dead Cells', 'PC', 'A fast-paced roguelite action platformer with branching routes and unlockable weapons.'],
             ['Games', 'Studio MDHR', 'CUPHEAD', 'Cuphead', 'PC', 'A run-and-gun action game with animated boss fights and local co-op.'],
         ];
         $retroPrices = ['WII' => 69.90, 'PS3SLIM' => 109.90, 'X360S' => 89.90, 'GAMECUBE' => 119.90];
-        $prices = ['Consoles' => [95, 410], 'Games' => [12, 55], 'Accessories' => [18, 65]];
+        $prices = ['Gaming Devices' => [95, 410], 'Games' => [12, 55], 'Accessories' => [18, 65]];
         $fake = Factory::create();
         $fake->seed(4207);
 

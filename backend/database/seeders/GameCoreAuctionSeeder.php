@@ -13,7 +13,7 @@ class GameCoreAuctionSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
-            $category = Category::query()->firstOrCreate(['name' => 'Consoles']);
+            $category = Category::query()->firstOrCreate(['name' => 'Gaming Devices']);
             $product = Product::query()->firstOrCreate(['sku' => 'GC-DEMO-AUCTION-PS5'], [
                 'category_id' => $category->id,
                 'name' => 'PlayStation 5 Slim — Used',

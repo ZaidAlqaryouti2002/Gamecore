@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             GameCoreExpandedCatalogSeeder::class,
             GameCoreAuctionSeeder::class,
             GameCoreShowcaseSeeder::class,
+            GameCoreHandheldSeeder::class,
         ]);
     }
 }
