@@ -67,7 +67,7 @@
         min-height: 100vh;
         background: radial-gradient(ellipse 920px 650px at 57% 5%, var(--store-page-glow), transparent 100%), var(--store-page);
         color: var(--store-ink);
-        font: 550 15px/1.5 Manrope, Arial, sans-serif;
+        font: 450 15px/1.5 Manrope, Arial, sans-serif;
     }
 
     :scope[data-store-theme="light"] {
@@ -112,9 +112,10 @@
 
     h1, h2, h3, p, dl, dd { margin: 0; }
     h1, h2, h3 { font-family: var(--store-display); line-height: 1.08; letter-spacing: -.045em; }
-    h1 { font-size: clamp(38px, 5vw, 58px); font-weight: 800; overflow-wrap: anywhere; }
-    h2 { font-size: clamp(23px, 2.5vw, 34px); font-weight: 800; }
-    h3 { font-size: 18px; font-weight: 700; }
+    h1 { font-size: clamp(38px, 5vw, 58px); font-weight: 750; overflow-wrap: anywhere; }
+    :is(.campaign, .store-hero--home) h1 { font-weight: 800; }
+    h2 { font-size: clamp(23px, 2.5vw, 34px); font-weight: 700; }
+    h3 { font-size: 18px; font-weight: 650; }
     p { color: var(--store-muted); }
     a { text-decoration: none; }
     button, input, select { font: inherit; }
@@ -296,7 +297,7 @@
     .store-image-fallback { color: #635b73; font-size: 28px; display: grid; place-items: center; }
     .store-card-meta { padding-top: 2px; }
     .store-discount { position: absolute; top: 0; left: 0; border-radius: 4px; padding: 3px 9px; background: var(--store-tint); color: var(--store-action); font-weight: 700; font-size: 13px; }
-    .store-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: 6px; color: var(--store-muted); font-size: 13px; font-weight: 600; }
+    .store-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: 6px; color: var(--store-muted); font-size: 13px; font-weight: 500; }
     .store-product-card h3 { margin: 3px 0 14px; overflow-wrap: anywhere; }
     .store-card-bottom {
         margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -304,7 +305,7 @@
     }
     .store-card-bottom .store-button { min-height: 44px; padding: 5px 9px; font-size: 13px; }
     .store-price { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .store-price strong { font-weight: 800; }
+    .store-price strong { font-weight: 750; }
     .store-price del { color: var(--store-muted); font-size: .56em; font-weight: 500; }
     .store-card-bottom .store-price {
         display: flex; flex-direction: column-reverse; gap: 3px;
@@ -316,13 +317,18 @@
     }
 
     .store-results-heading h1, .store-cart-page h1 { font-size: var(--store-page-heading-size); }
-    .store-results-heading p { margin-top: 4px; color: var(--store-muted); }
+    .store-results-heading { text-align: start; }
+    .store-results-heading:is([data-category="catalog"], [data-category="deals"]) h1 { margin-inline-start: 2px; }
+    .store-results-heading:is([data-category="accessories"], .store-auctions-heading) h1 { margin-inline-start: 3px; }
+    .store-results-heading h1 + p { margin-block-start: 2px; margin-inline-start: 3px; color: var(--store-muted); }
+    .store-results-heading[data-category="deals"] h1 + p { margin-inline-start: 4px; }
+    .store-results-heading + .store-catalog-layout { margin-block-start: 12px; }
     .store-catalog-shortcuts {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: clamp(8px, 1.2vw, 14px);
         max-width: 840px;
-        margin-top: clamp(14px, 2.2vw, 24px);
+        margin-top: clamp(10px, 1.8vw, 18px);
     }
     .store-catalog-shortcuts a {
         display: grid;
@@ -373,7 +379,7 @@
         .store-catalog-shortcuts a { min-height: 68px; gap: 4px; }
         .store-catalog-shortcut-icon { width: 30px; height: 28px; font-size: 16px; border-radius: 7px; }
     }
-    .store-auctions-page { display: grid; gap: var(--store-layout-gap); }
+    .store-auctions-page { display: grid; gap: max(8px, calc(var(--store-layout-gap) - 4px)); }
     .store-auctions-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .store-auction-toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 12px; padding: clamp(10px, 1.6vw, 14px); }
     .store-auction-filters {
@@ -436,7 +442,7 @@
     .store-filter-title h2 { font-size: 24px; }
     .store-filter-title button { padding: 4px; border: 0; background: none; color: var(--store-action); font-weight: 700; }
     .store-filter-sidebar fieldset, .store-filter-drawer fieldset { margin: 10px 0 0; padding: 0 4px; border: 0; min-width: 0; }
-    fieldset legend { float: left; width: 100%; padding: 0 0 8px; font-weight: 700; }
+    fieldset legend { float: left; width: 100%; padding: 0 0 8px; font-weight: 650; }
     fieldset legend + * { clear: left; }
     .store-filter-choice { display: flex; align-items: center; gap: 8px; min-height: 32px; color: var(--store-muted); }
     .store-filter-choice input, .store-remember input { width: 17px; min-height: 0; height: 17px; margin: 0; }
@@ -444,12 +450,12 @@
     .store-sort { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
     .store-sort select { min-width: 0; }
     .store-filter-group { margin-top: 8px; }
-    .store-filter-group summary { cursor: pointer; padding: 5px 4px; font-weight: 700; }
+    .store-filter-group summary { cursor: pointer; padding: 5px 4px; font-weight: 650; }
     .store-filter-group summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; list-style: none; }
     .store-filter-group summary::-webkit-details-marker { display: none; }
     .store-filter-group summary > i { color: var(--store-action); font-size: 12px; }
     .store-filter-group[open] summary > i { transform: rotate(180deg); }
-    .store-filter-count { margin-inline-start: 6px; color: var(--store-muted); font-weight: 600; }
+    .store-filter-count { margin-inline-start: 6px; color: var(--store-muted); font-weight: 500; }
     .store-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
     .store-filter-chip, .store-filter-more {
         min-height: 36px;

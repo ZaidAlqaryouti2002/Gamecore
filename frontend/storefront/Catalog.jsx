@@ -139,7 +139,7 @@ export default function Catalog({ page, catalog, cart }) {
     }
 
     return <>
-        <section className="store-results-heading">
+        <section className="store-results-heading" data-category={page}>
             <div><h1>{title}</h1><p>{description}</p></div>
         </section>
         {page !== 'deals' && <CatalogShortcuts page={page} platform={platformPattern ? platform : null} />}
