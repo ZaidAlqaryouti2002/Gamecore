@@ -1,7 +1,7 @@
 import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from './StoreControls.jsx';
-import { categoryLabel, productOptions } from './storefrontData.js';
+import { categoryLabel, discount, productOptions } from './storefrontData.js';
 
 const visibleChoices = 4;
 
@@ -39,24 +39,43 @@ function FilterFields({ products, fields, defaultOpen, selections, change, inval
         const current = selections[key] ?? [];
         change(key, current.includes(value) ? current.filter(option => option !== value) : [...current, value]);
     }
-    const choices = (label, key, options) => <FilterGroup key={key} label={label} options={options}
-        selected={selections[key] ?? []} toggle={value => toggle(key, value)} initiallyOpen={defaultOpen.includes(key)} />;
+    function choices(label, key, options) {
+        const selected = selections[key] ?? [];
+        if (!selected.length && options.length < 2) return null;
+        return <FilterGroup key={key} label={label} options={options}
+            selected={selected} toggle={value => toggle(key, value)} initiallyOpen={defaultOpen.includes(key)} />;
+    }
+
+    // Keep all types available when switching accessory shortcuts.
+    const scoped = selections.type?.length
+        ? products.filter(product => selections.type.includes(product.type))
+        : products;
+    const showPrice = selections.min !== '' || selections.max !== '' ||
+        scoped.some(product => Number(product.price) !== Number(scoped[0].price));
+    const discounts = [0, 10, 25, 50].filter(value =>
+        value === 0 || value === Number(selections.discount) ||
+        (scoped.some(item => discount(item) >= value) && scoped.some(item => discount(item) < value)));
+    const inStock = scoped.filter(product => Number(product.stock) > 0).length;
 
     return <>
         <div className="store-filter-title"><h2>Filters</h2>{children}</div>
         {fields.map(([key, label]) => {
             const counts = new Map();
-            products.forEach(product => new Set(productOptions(product, key)).forEach(value => counts.set(value, (counts.get(value) ?? 0) + 1)));
+            const items = key === 'type' ? products : scoped;
+            items.forEach(product => new Set(productOptions(product, key)).forEach(value => counts.set(value, (counts.get(value) ?? 0) + 1)));
+            for (const value of selections[key] ?? []) {
+                if (!counts.has(value)) counts.set(value, 0);
+            }
             return counts.size > 0 && choices(label, key, Array.from(counts).sort().map(([value, count]) =>
                 [value, key === 'category' ? categoryLabel(value) : value, count]));
         })}
-        {selections.discount !== undefined && <fieldset>
+        {selections.discount !== undefined && discounts.length > 1 && <fieldset>
             <legend>Minimum discount</legend>
             <select aria-label="Minimum discount" value={selections.discount} onChange={event => change('discount', event.target.value)}>
-                {[0, 10, 25, 50].map(value => <option key={value} value={value}>{value ? value + '% or more' : 'All discounts'}</option>)}
+                {discounts.map(value => <option key={value} value={value}>{value ? value + '% or more' : 'All discounts'}</option>)}
             </select>
         </fieldset>}
-        <fieldset>
+        {showPrice && <fieldset>
             <legend>Price range</legend>
             <div className="store-filter-price">
                 {[['min', 'Min'], ['max', 'Max']].map(([key, label]) => <label key={key}>{label}
@@ -65,11 +84,11 @@ function FilterFields({ products, fields, defaultOpen, selections, change, inval
                     onChange={event => change(key, event.target.value)} aria-invalid={invalid || undefined} /></label>)}
             </div>
             {invalid && <p className="store-error" role="alert">Enter a non-negative minimum price that is no greater than the maximum price.</p>}
-        </fieldset>
+        </fieldset>}
         {showAvailability && choices('Availability', 'availability', [
-            ['in', 'In stock', products.filter(product => Number(product.stock) > 0).length],
-            ['out', 'Out of stock', products.filter(product => Number(product.stock) <= 0).length],
-        ])}
+            ['in', 'In stock', inStock],
+            ['out', 'Out of stock', scoped.length - inStock],
+        ].filter(([value, , count]) => count || selections.availability?.includes(value)))}
     </>;
 }
 

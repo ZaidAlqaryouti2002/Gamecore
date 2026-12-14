@@ -21,13 +21,16 @@ const catalogShortcuts = [
     ['Handheld', 'tablet-landscape', 'Handheld'],
 ];
 
-function AccessoryShortcuts({ selected = [], products }) {
+function accessoryShortcuts(products) {
     const types = new Set(products.filter(item => item.category === 'accessories').map(item => item.type));
-    const shortcuts = [
+    return [
         [null, 'All', 'bag'],
         ...accessoryTypes,
         ...[['Mouse', 'Mice', 'mouse'], ['Microphone', 'Microphones', 'mic']].filter(([type]) => types.has(type)),
     ];
+}
+
+function AccessoryShortcuts({ selected = [], shortcuts }) {
     return <nav className="store-catalog-shortcuts" aria-label="Browse by accessory type">
         {shortcuts.map(([type, label, icon]) => {
             const href = shop('accessories') + (type ? '?' + new URLSearchParams({ type }) : '');
@@ -93,8 +96,8 @@ export default function Catalog({ page, catalog, cart }) {
     const min = Number(filters.min);
     const max = filters.max === '' ? Infinity : Number(filters.max);
     const invalid = Number(draft.min) < 0 || (draft.max !== '' && Number(draft.min) > Number(draft.max));
-    const results = products.filter(product =>
-        matchesCatalogSearch(product, localSearch) &&
+    const searched = products.filter(product => matchesCatalogSearch(product, localSearch));
+    const results = searched.filter(product =>
         (Number(product.price) >= min && Number(product.price) <= max) &&
         discount(product) >= Number(filters.discount ?? 0) &&
         fields.every(([key]) => !filters[key]?.length || productOptions(product, key).some(value => filters[key].includes(value))) &&
@@ -108,8 +111,9 @@ export default function Catalog({ page, catalog, cart }) {
     }
     const { currentPage, pageCount, visible } = paginateCards(results, resultPage);
     const productType = page === 'catalog' || page === 'deals' ? 'products' : title.toLowerCase();
+    const shortcuts = page === 'accessories' ? accessoryShortcuts(catalog.products) : [];
     const selectedType = filters.type?.length === 1
-        ? accessoryTypes.find(([type]) => type === filters.type[0])?.[1]
+        ? shortcuts.find(([type]) => type === filters.type[0])?.[1]
         : null;
     const resultTitle = query ? `Results for “${query}”` : platform === 'Handheld' ? 'Handhelds' : platformPattern ? platform + ' ' + productType : selectedType ?? (page === 'catalog' ? 'All products' : 'All ' + title);
 
@@ -124,7 +128,10 @@ export default function Catalog({ page, catalog, cart }) {
     if (filters.min !== '') applied.push(['min', 'From JOD ' + filters.min]);
     if (filters.max !== '') applied.push(['max', 'Up to JOD ' + filters.max]);
     if (Number(filters.discount) > 0) applied.push(['discount', filters.discount + '% off or more']);
-    if (platformPattern) applied.unshift(['shortcut', platform, undefined, 'Platform']);
+    const showPlatformChip = platformPattern && (page === 'deals' || page === 'accessories');
+    const activeCount = applied.length + (platformPattern ? 1 : 0);
+    if (showPlatformChip) applied.unshift(['shortcut', platform, undefined, 'Platform']);
+    const chips = applied.filter(([key]) => key !== 'type' || !selectedType);
 
     function clearPlatform() {
         const url = new URL(window.location.href);
@@ -175,18 +182,18 @@ export default function Catalog({ page, catalog, cart }) {
         <section className="store-results-heading" data-category={page}>
             <div><h1>{title}</h1><p>{description}</p></div>
             {page === 'accessories'
-                ? <AccessoryShortcuts products={catalog.products} selected={filters.type} />
+                ? <AccessoryShortcuts shortcuts={shortcuts} selected={filters.type} />
                 : page !== 'deals' && <CatalogShortcuts page={page} platform={platformPattern ? platform : null} />}
         </section>
         <CatalogStatus catalog={catalog}>
             <div className="store-catalog-layout">
-                <CatalogFilters {...{ products, fields, defaultOpen, selections: draft, change, reset, apply, invalid, open, setOpen }} currency="JOD" />
+                <CatalogFilters {...{ products: searched, fields, defaultOpen, selections: draft, change, reset, apply, invalid, open, setOpen }} currency="JOD" />
                 <section aria-labelledby="store-catalog-heading">
                     <div className="store-catalog-toolbar">
                         <div><h2 id="store-catalog-heading">{resultTitle}</h2>
                             <p role="status">{results.length} {results.length === 1 ? 'product' : 'products'}</p></div>
                         <div className="store-catalog-actions">
-                            <Button className="store-filter-trigger" variant="outline" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="sliders" /> Filters{applied.length > 0 && ` (${applied.length})`}</Button>
+                            <Button className="store-filter-trigger" variant="outline" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="sliders" /> Filters{activeCount > 0 && ` (${activeCount})`}</Button>
                             <input className="store-catalog-search" type="search" aria-label="Smart search this catalog"
                                 placeholder="Smart search…" value={localSearch}
                                 onChange={event => { setLocalSearch(event.target.value); setResultPage(1); }} />
@@ -202,12 +209,14 @@ export default function Catalog({ page, catalog, cart }) {
                             </label>
                         </div>
                     </div>
-                    {applied.length > 0 && <div className="store-applied-filters" role="group" aria-label="Applied filters">
-                        {applied.map(([key, label, value, group]) => <button key={key + ':' + (value ?? '')} type="button"
+                    {(chips.length > 0 || activeCount > 1) && <div className="store-applied-filters" role="group" aria-label="Applied filters">
+                        {chips.map(([key, label, value, group]) => <button key={key + ':' + (value ?? '')} type="button"
                             className="store-filter-chip" aria-label={`Remove ${group ? group + ': ' : ''}${label}`} onClick={() => removeFilter(key, value)}>
                             {label}<Icon name="x-lg" />
                         </button>)}
-                        <button type="button" className="store-filter-more" onClick={clearAll}>Clear all</button>
+                        {activeCount > 1 && <Button variant="outline" className="store-clear-all" onClick={clearAll}>
+                            <Icon name="arrow-counterclockwise" /> Clear all
+                        </Button>}
                     </div>}
                     {results.length ? <ProductGrid products={visible} cart={cart} />
                         : <EmptyState title="No products found">Try another search or adjust your filters.</EmptyState>}

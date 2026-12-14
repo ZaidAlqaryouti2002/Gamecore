@@ -522,6 +522,10 @@
     .store-filter-group[open] summary > i { transform: rotate(180deg); }
     .store-filter-count { margin-inline-start: 6px; color: var(--store-muted); font-weight: 500; }
     .store-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+    .store-applied-filters .store-clear-all {
+        min-height: 36px; padding: 4px 12px; gap: 6px; font-size: 13px;
+        color: var(--store-action); border-color: currentColor;
+    }
     .store-filter-chip, .store-filter-more {
         min-height: 36px;
         padding: 4px 10px;
@@ -538,7 +542,7 @@
     }
     .store-filter-more { border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 840px), (pointer: coarse) {
-        .store-filter-chip, .store-filter-more, .store-filter-group summary, .store-filter-choice { min-height: 44px; }
+        .store-applied-filters .store-clear-all, .store-filter-chip, .store-filter-more, .store-filter-group summary, .store-filter-choice { min-height: 44px; }
     }
     .store-filter-group > .store-filter-more { padding-inline: 4px; text-decoration: none; }
     .store-filter-choice { padding-inline: 4px; border-radius: 8px; cursor: pointer; }
