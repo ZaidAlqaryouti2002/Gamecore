@@ -643,9 +643,9 @@
     .store-specs dd { font-weight: 700; text-align: end; }
 
     .store-product-page {
-        --store-panel-padding: clamp(14px, 1.4vw, 18px);
+        --store-panel-padding: clamp(12px, 1.2vw, 15px);
         --store-layout-gap: clamp(14px, 1.6vw, 20px);
-        max-width: 1120px;
+        max-width: 1060px;
         margin-inline: auto;
     }
     .store-product-page :is(.store-detail, .store-specs) {
@@ -656,7 +656,7 @@
     .store-product-page .store-detail-image {
         width: 100%;
         aspect-ratio: auto;
-        height: clamp(300px, 46vh, 360px);
+        height: clamp(300px, 46vh, 330px);
         grid-template: minmax(0, 1fr) / minmax(0, 1fr);
         padding: clamp(16px, 2vw, 28px);
     }
@@ -664,7 +664,7 @@
         padding: 0;
         height: auto;
     }
-    .store-product-page .store-detail-image .store-game-art { --art-height: clamp(300px, 46vh, 360px); }
+    .store-product-page .store-detail-image .store-game-art { --art-height: clamp(300px, 46vh, 330px); }
     .store-product-page .store-detail-main { padding-block: 0; }
     .store-product-page .store-detail-main h1 { font-size: clamp(25px, 2.5vw, 32px); line-height: 1.12; margin: 4px 0 8px; padding-inline-start: 1px; }
     .store-product-page .store-detail-main .store-price { font-size: clamp(23px, 2.2vw, 27px); }
@@ -682,15 +682,19 @@
     .store-product-page .store-specs :is(p, dl) { margin-top: 8px; }
     .store-product-page .store-product-offer { gap: 6px; }
     .store-product-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
-    .store-product-tools .store-compare-trigger { margin: 0; }
-    .store-product-page :is(.store-specs, .store-product-section-heading) h2 { font-size: 21px; }
-    .store-product-page .store-specs dl > div { padding-block: 7px; }
+    .store-product-tools :is(.store-compare-trigger, .store-product-help) {
+        margin: 0;
+        min-height: var(--store-button-compact);
+        font-size: 14px;
+    }
+    .store-product-page :is(.store-specs, .store-product-section-heading) h2 { font-size: 19px; }
+    .store-product-page .store-specs dl > div { padding-block: 5px; }
     @media (max-width: 760px) {
         .store-product-page :is(.store-detail, .store-specs) { grid-template-columns: minmax(0, 1fr); }
         .store-product-page .store-detail-image { height: clamp(200px, 35vh, 288px); }
         .store-product-page .store-detail-image .store-game-art { --art-height: clamp(220px, 38vh, 300px); }
     }
-    @media (max-width: 520px), (min-width: 761px) and (max-width: 920px) {
+    @media (max-width: 540px), (min-width: 761px) and (max-width: 960px) {
         .store-product-page .store-buy > div { display: grid; grid-template-columns: auto minmax(0, 1fr); }
         .store-product-page .store-buy a { grid-column: 1 / -1; }
     }
