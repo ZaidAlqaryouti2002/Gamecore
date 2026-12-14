@@ -218,6 +218,16 @@ body:has(.dashboard) {
     gap: 6px;
     margin-inline-start: auto;
 }
+@media (min-width: 1025px) and (pointer: fine) {
+    .admin-topbar:has(.dashboard-header-tools) { column-gap: 6px; }
+    .admin-topbar:has(.dashboard-header-tools) > .admin-theme-toggle {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+    .admin-theme-toggle + .dashboard-header-tools { margin-inline-start: 0; }
+}
 .dashboard-tool {
     display: flex;
     align-items: center;
