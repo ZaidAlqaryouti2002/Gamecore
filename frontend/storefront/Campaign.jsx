@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import consoles from './assets/category-consoles.webp';
-import games from './assets/campaign-jason-lucia.jpg';
+import games from './assets/campaign-jason-lucia-beach.jpg';
 import accessories from './assets/category-accessories.webp';
 import consoleScene from './assets/campaign-console-scene.webp';
 import accessoriesScene from './assets/campaign-accessories-scene.webp';
