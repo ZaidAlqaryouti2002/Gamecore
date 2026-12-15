@@ -52,6 +52,15 @@ async function respond(question, messages, productId, signal) {
         items, path: 'catalog', label: text('Browse shop', 'تصفّح المتجر') };
 }
 
+// Fallback for browsers without native dialog light dismissal.
+function closeOnBackdrop({ target, currentTarget, clientX, clientY }) {
+    if (target !== currentTarget || 'closedBy' in currentTarget) return;
+    const { left, right, top, bottom } = currentTarget.getBoundingClientRect();
+    if (clientX < left || clientX > right || clientY < top || clientY > bottom) {
+        currentTarget.close();
+    }
+}
+
 export default function Assistant({ dialog, productId }) {
     const [messages, setMessages] = useState([]);
     const [pending, setPending] = useState('');
@@ -86,7 +95,7 @@ export default function Assistant({ dialog, productId }) {
     return <>
         <button className="gc-launch" type="button" aria-label="Open GameCore Assistant" aria-haspopup="dialog"
             onClick={() => dialog.current.showModal()}><Icon name="chat-dots-fill" /><Icon name="stars" /></button>
-        <dialog className="gc-chat" ref={dialog} aria-label="GameCore Assistant">
+        <dialog className="gc-chat" ref={dialog} closedby="any" onClick={closeOnBackdrop} aria-label="GameCore Assistant">
             <header><Icon name="stars" /><strong>GameCore Assistant</strong>
                 <button type="button" aria-label="Close chat" onClick={() => dialog.current.close()}><Icon name="x-lg" /></button>
             </header>
