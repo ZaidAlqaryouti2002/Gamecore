@@ -13,6 +13,7 @@
 
 @scope (.gamecore-store) {
     :scope {
+        --store-hover-transition: 150ms ease-out;
         --store-primary-fill: #ffffff;
         --store-primary-text: #171126;
         --store-primary-fill-hover: #e9e7f2;
@@ -170,7 +171,7 @@
         border-radius: 8px;
         font-weight: 700;
         text-align: center;
-        transition: background-color 150ms ease;
+        transition: background-color var(--store-hover-transition);
     }
     .store-button--primary { color: var(--store-primary-text); background: var(--store-primary-fill); }
     :is(.store-home, .store-card-bottom, .store-buy) .store-button--primary {
@@ -180,6 +181,16 @@
     .store-button--outline { background: var(--store-surface); border-color: var(--store-line); color: var(--store-ink); }
     .store-button--dark { background: var(--store-primary); border-color: var(--store-line); color: var(--store-on-brand); }
     @media (prefers-reduced-motion: reduce) { .store-button { transition: none; } }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        :is(.store-text-button, .store-search button, .store-footer nav a, .store-filter-choice,
+            .store-checkout-method, .store-support-faq summary, .store-comparison-matches button,
+            .store-comparison th a, .customer-account-sidebar nav button, .customer-history a,
+            .gc-number .gc-steppers > span, .gc-launch, .gc-chat > header button, .gc-prompts button,
+            .gc-chat > form button, .gc-reply > a, .gallery-control, .gallery-thumbs button) {
+            transition: background-color var(--store-hover-transition), border-color var(--store-hover-transition),
+                color var(--store-hover-transition);
+        }
+    }
     .store-text-button { color: var(--store-action); background: transparent; border: 0; padding: 8px; font-weight: 700; }
     .store-icon-tile {
         display: inline-grid; place-items: center; width: 42px; height: 42px; flex: none;
@@ -416,7 +427,7 @@
         .store-catalog-shortcuts a:hover { border-color: var(--store-action); }
         .store-catalog-shortcuts a:not([aria-current]):hover { background: var(--store-hover-tint); }
         @media (prefers-reduced-motion: no-preference) {
-            .store-catalog-shortcuts a { transition: background 150ms ease, border-color 150ms ease; }
+            .store-catalog-shortcuts a { transition: background-color var(--store-hover-transition), border-color var(--store-hover-transition); }
         }
     }
     @media (max-width: 600px) {
@@ -623,7 +634,7 @@
         content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: 5px;
     }
     @media (prefers-reduced-motion: no-preference) {
-        .store-quantity button::before { transition: background-color 140ms ease; }
+        .store-quantity button::before { transition: background-color var(--store-hover-transition); }
     }
     @media (hover: hover) {
         .store-quantity button:enabled:hover::before { background-color: var(--store-hover-tint); }
@@ -779,7 +790,7 @@
     @media (prefers-reduced-motion: no-preference) {
         .store-cart-summary, .store-checkout-layout, .store-checkout-state { animation: store-checkout-enter 260ms ease-out both; }
         :is(.store-cart-page, .store-checkout, .store-checkout-state) .store-button--primary {
-            transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+            transition: background-color var(--store-hover-transition), box-shadow var(--store-hover-transition), transform var(--store-hover-transition);
         }
     }
     .store-checkout { max-width: 1080px; margin-inline: auto; }
@@ -1161,9 +1172,9 @@
     .store-nav-item:is(:hover, :has(> .store-nav-toggle[aria-expanded="true"])) > :is(.store-nav-link, .store-nav-toggle),
     .store-nav-item:is(:hover, :has(> .store-nav-toggle[aria-expanded="true"])) > .store-nav-link > i { color: var(--store-ink); }
     @media (prefers-reduced-motion: no-preference) {
-        .store-nav-item::before { transition: background-color 150ms ease-out; }
-        .store-nav a { transition: color 150ms ease-out; }
-        .store-nav .store-nav-panel a { transition: background-color 150ms ease-out, color 150ms ease-out; }
+        .store-nav-item::before { transition: background-color var(--store-hover-transition); }
+        .store-nav a { transition: color var(--store-hover-transition); }
+        .store-nav .store-nav-panel a { transition: background-color var(--store-hover-transition), color var(--store-hover-transition); }
         .store-nav-panel {
             transform-origin: top left;
             transform: translateY(0);
@@ -1173,12 +1184,13 @@
             transform: translateY(-5px);
             transition-delay: 0ms, 0ms, 160ms;
         }
-        :is(.store-nav-toggle, .store-nav-link > i) { transition: color 150ms ease-out; }
-        :is(.store-icon-button, .store-button--outline) { transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+        :is(.store-nav-toggle, .store-nav-link > i) { transition: color var(--store-hover-transition); }
+        :is(.store-icon-button, .store-button--outline) { transition: background-color var(--store-hover-transition), border-color var(--store-hover-transition); }
     }
     .store-nav .store-nav-panel a:hover { background: var(--store-hover-tint); }
     .store-nav a:is(:hover, [aria-current="page"]) { color: var(--store-ink); text-decoration: none; }
     .store-nav a:hover { text-decoration: none; }
+    .store-search button:hover { background-color: var(--store-hover-tint); }
     .store-icon-button:hover { background: var(--store-hover-tint); text-decoration: none; }
     .store-footer nav a:hover { background: var(--store-hover-tint); color: var(--store-ink); }
     :is(.store-purchase-card, .store-match-card, .home-explore-card):hover {
@@ -1186,7 +1198,7 @@
         box-shadow: var(--store-hover-shadow);
     }
     @media (prefers-reduced-motion: no-preference) {
-        :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+        :is(.store-purchase-card, .store-match-card, .home-explore-card) { transition: border-color var(--store-hover-transition), box-shadow var(--store-hover-transition); }
     }
     .store-filter-choice:is(:hover, :focus-within, :has(:checked)) { background: var(--store-tint); }
 

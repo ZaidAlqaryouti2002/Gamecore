@@ -14,7 +14,6 @@
         background: var(--store-surface);
     }
     .gallery-control { width: 36px; height: 36px; padding: 0; cursor: pointer; }
-    .gallery-control:hover { background: var(--store-tint); color: var(--store-action); }
     .gallery-prev, .gallery-next { top: 50%; transform: translateY(-50%); }
     .gallery-prev { left: 8px; }
     .gallery-next { right: 8px; }
@@ -27,7 +26,6 @@
         border-radius: 8px; cursor: pointer;
     }
     .gallery-thumbs .gallery-photo { border-radius: 5px; }
-    .gallery-thumbs button:hover { border-color: var(--store-action); }
     .gallery-thumbs button[aria-pressed="true"] { outline: 2px solid var(--store-action); outline-offset: 1px; }
     .gallery-dialog {
         margin: auto; width: min(94vw, 1140px); height: 86dvh; padding: 0;
@@ -37,5 +35,9 @@
     .gallery-dialog a {
         position: absolute; bottom: 8px; right: 8px; background: var(--store-surface);
         color: var(--store-action); border-radius: 16px; padding: 4px 9px; font-size: 12px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .gallery-control:hover { background-color: var(--store-hover-tint); color: var(--store-action); }
+        .gallery-thumbs button:hover { border-color: var(--store-action); }
     }
 }
