@@ -1,6 +1,6 @@
 import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { BackLink, Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
+import { Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
 import { money, paginateCards, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 
@@ -193,7 +193,6 @@ function AuctionDetails({ id, session }) {
 
     const ended = auction && (auction.ended || Date.parse(auction.ends_at) <= now);
     return <div className="store-product-page store-auction-detail">
-        <BackLink href={shop('auctions')}>Back to Auctions</BackLink>
         {loadError && <p className="store-error" role="alert">{loadError} <button type="button" className="store-text-button"
             onClick={() => setRevision(value => value + 1)}>Try again</button></p>}
         {!auction && !loadError && <p role="status">Loading auction…</p>}
