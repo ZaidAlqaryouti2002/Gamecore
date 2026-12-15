@@ -48,7 +48,7 @@
         --store-action: #c4c9ff;
         --store-tint: #302647;
         --store-error: #ffabab;
-        --store-image-surface: #f1eff6;
+        --store-image-surface: #92969c;
         --store-display: "Space Grotesk", Arial, sans-serif;
         --s1: 4px;
         --s2: 8px;
@@ -297,15 +297,10 @@
     .store-card-image img { position: absolute; inset: 6px 0 12px; }
     .store-card-image img, .store-detail-image img, .store-cart-image img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
     .store-card-image, .store-detail-image, .store-cart-image { background: var(--store-image-surface); border-radius: 8px; }
-    .store-card-image img, .store-detail-image img, .store-cart-image img { mix-blend-mode: multiply; }
     .store-card-image img { height: calc(100% - 18px); }
-    :scope[data-store-theme="dark"] :is(.store-card-image, .store-detail-image, .store-cart-image):has(> img) {
-        background: radial-gradient(ellipse at 50% 42%, #aaa7bd, #817e97);
-        isolation: isolate;
-    }
-    /* The catalog PNGs are transparent. Only white-backed photos need blending. */
-    :scope[data-store-theme="dark"] :is(.store-card-image, .store-detail-image, .store-cart-image) > img[src$=".png" i] {
-        mix-blend-mode: normal;
+    /* Blend white photo backgrounds only on light surfaces, never inside the gallery. */
+    :scope[data-store-theme="light"] :is(.store-card-image, .store-detail-image, .store-cart-image) > img {
+        mix-blend-mode: multiply;
     }
     .store-detail-image { min-width: 0; }
     :is(.store-card-image, .store-detail-image):has(> .store-game-art) {
