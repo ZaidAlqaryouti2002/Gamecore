@@ -1,7 +1,8 @@
+import ProductGallery from './ProductGallery.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
-import { Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, Icon, Price, Quantity } from './StoreControls.jsx';
 import { categoryLabel, discount, shop, productOptions } from './storefrontData.js';
 
 function Product({ product, products, cart }) {
@@ -23,9 +24,7 @@ function Product({ product, products, cart }) {
 
     return <div className="store-product-page">
         <div className="store-detail">
-            <div className="store-panel store-detail-image">
-                <ProductImage fitArtwork key={product.image} product={product} />
-            </div>
+            <ProductGallery key={product.id} product={product} />
             <div className="store-detail-main">
                 {product.brand && <p className="store-eyebrow">{product.brand}</p>}
                 <h1>{product.name}</h1>

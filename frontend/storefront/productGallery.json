@@ -1,0 +1,240 @@
+{
+  "catalog-3ds.png": [
+    "catalog-3ds-1.jpg",
+    "catalog-3ds-2.jpg",
+    "catalog-3ds-3.png",
+    "catalog-3ds-4.png"
+  ],
+  "catalog-acnh.jpg": [
+    "catalog-acnh-1.jpg",
+    "catalog-acnh-2.jpg",
+    "catalog-acnh-3.jpg",
+    "catalog-acnh-4.jpg"
+  ],
+  "catalog-ally.jpg": [
+    "catalog-ally-1.jpg",
+    "catalog-ally-2.jpg",
+    "catalog-ally-3.jpg",
+    "catalog-ally-4.jpg"
+  ],
+  "catalog-astro.jpg": [
+    "catalog-astro-1.jpg",
+    "catalog-astro-2.jpg",
+    "catalog-astro-3.jpg",
+    "catalog-astro-4.jpg"
+  ],
+  "catalog-deck.png": [
+    "catalog-deck-1.jpg",
+    "catalog-deck-2.jpg",
+    "catalog-deck-3.jpg",
+    "catalog-deck-4.jpg",
+    "catalog-deck-5.jpg"
+  ],
+  "catalog-fh5.jpg": [
+    "catalog-fh5-1.jpg",
+    "catalog-fh5-2.jpg",
+    "catalog-fh5-3.jpg"
+  ],
+  "catalog-gamecube.jpg": [
+    "catalog-gamecube-1.jpg",
+    "catalog-gamecube-2.png"
+  ],
+  "catalog-gcpad.jpg": [
+    "catalog-gcpad-1.jpg"
+  ],
+  "catalog-gt7.jpg": [
+    "catalog-gt7-1.jpg",
+    "catalog-gt7-2.jpg",
+    "catalog-gt7-3.jpg",
+    "catalog-gt7-4.jpg"
+  ],
+  "catalog-joycon.png": [
+    "catalog-joycon-1.jpg",
+    "catalog-joycon-2.jpg"
+  ],
+  "catalog-kirby.jpg": [
+    "catalog-kirby-1.jpg",
+    "catalog-kirby-2.jpg",
+    "catalog-kirby-3.jpg",
+    "catalog-kirby-4.jpg"
+  ],
+  "catalog-lbp3.jpg": [
+    "catalog-lbp3-1.jpg",
+    "catalog-lbp3-2.jpg",
+    "catalog-lbp3-3.jpg",
+    "catalog-lbp3-4.jpg"
+  ],
+  "catalog-legion.jpg": [
+    "catalog-legion-1.jpg",
+    "catalog-legion-2.jpg",
+    "catalog-legion-3.jpg"
+  ],
+  "catalog-lite.jpg": [
+    "catalog-lite-1.jpg",
+    "catalog-lite-2.jpg"
+  ],
+  "catalog-luigi.jpg": [
+    "catalog-luigi-1.jpg",
+    "catalog-luigi-2.jpg",
+    "catalog-luigi-3.jpg",
+    "catalog-luigi-4.jpg"
+  ],
+  "catalog-minecraft.jpg": [
+    "catalog-minecraft-1.jpg",
+    "catalog-minecraft-2.jpg",
+    "catalog-minecraft-3.jpg",
+    "catalog-minecraft-4.jpg"
+  ],
+  "catalog-mk8.jpg": [
+    "catalog-mk8-1.jpg",
+    "catalog-mk8-2.jpg",
+    "catalog-mk8-3.jpg",
+    "catalog-mk8-4.jpg"
+  ],
+  "catalog-move.png": [
+    "catalog-move-1.jpg",
+    "catalog-move-2.png",
+    "catalog-move-3.jpg"
+  ],
+  "catalog-odyssey.jpg": [
+    "catalog-odyssey-1.jpg",
+    "catalog-odyssey-2.jpg",
+    "catalog-odyssey-3.jpg",
+    "catalog-odyssey-4.jpg"
+  ],
+  "catalog-oled.jpg": [
+    "catalog-oled-1.jpg",
+    "catalog-oled-2.jpg",
+    "catalog-oled-3.jpg"
+  ],
+  "catalog-ori.jpg": [
+    "catalog-ori-1.jpg",
+    "catalog-ori-2.jpg",
+    "catalog-ori-3.jpg"
+  ],
+  "catalog-pikmin.jpg": [
+    "catalog-pikmin-1.jpg",
+    "catalog-pikmin-2.jpg",
+    "catalog-pikmin-3.jpg",
+    "catalog-pikmin-4.jpg"
+  ],
+  "catalog-ps3slim.png": [
+    "catalog-ps3slim-1.jpg",
+    "catalog-ps3slim-2.jpg"
+  ],
+  "catalog-ps4.jpg": [
+    "catalog-ps4-1.jpg",
+    "catalog-ps4-2.jpg"
+  ],
+  "catalog-rare.jpg": [
+    "catalog-rare-1.jpg",
+    "catalog-rare-2.jpg",
+    "catalog-rare-3.jpg",
+    "catalog-rare-4.jpg"
+  ],
+  "catalog-returnal.jpg": [
+    "catalog-returnal-1.jpg",
+    "catalog-returnal-2.jpg"
+  ],
+  "catalog-rift.jpg": [
+    "catalog-rift-1.jpg",
+    "catalog-rift-2.jpg",
+    "catalog-rift-3.jpg",
+    "catalog-rift-4.jpg"
+  ],
+  "catalog-sackboy.jpg": [
+    "catalog-sackboy-1.jpg",
+    "catalog-sackboy-2.jpg",
+    "catalog-sackboy-3.jpg",
+    "catalog-sackboy-4.jpg"
+  ],
+  "catalog-sm2.jpg": [
+    "catalog-sm2-1.jpg",
+    "catalog-sm2-2.jpg",
+    "catalog-sm2-3.jpg",
+    "catalog-sm2-4.jpg"
+  ],
+  "catalog-sonic.jpg": [
+    "catalog-sonic-1.jpg",
+    "catalog-sonic-2.jpg",
+    "catalog-sonic-3.jpg",
+    "catalog-sonic-4.jpg"
+  ],
+  "catalog-splat3.jpg": [
+    "catalog-splat3-1.jpg",
+    "catalog-splat3-2.jpg",
+    "catalog-splat3-3.jpg",
+    "catalog-splat3-4.jpg"
+  ],
+  "catalog-spyro.jpg": [
+    "catalog-spyro-1.jpg",
+    "catalog-spyro-2.jpg",
+    "catalog-spyro-3.jpg",
+    "catalog-spyro-4.jpg"
+  ],
+  "catalog-swcase.jpg": [
+    "catalog-swcase-1.jpg",
+    "catalog-swcase-2.jpg",
+    "catalog-swcase-3.jpg"
+  ],
+  "catalog-switch.jpg": [
+    "catalog-switch-1.jpg",
+    "catalog-switch-2.jpg",
+    "catalog-switch-3.jpg",
+    "catalog-switch-4.jpg"
+  ],
+  "catalog-switchpro.jpg": [
+    "catalog-switchpro-1.jpg",
+    "catalog-switchpro-2.jpg",
+    "catalog-switchpro-3.jpg"
+  ],
+  "catalog-totk.jpg": [
+    "catalog-totk-1.jpg",
+    "catalog-totk-2.jpg",
+    "catalog-totk-3.jpg",
+    "catalog-totk-4.jpg"
+  ],
+  "catalog-wii.jpg": [
+    "catalog-wii-1.jpg",
+    "catalog-wii-2.jpg"
+  ],
+  "catalog-wiipad.jpg": [
+    "catalog-wiipad-1.jpg",
+    "catalog-wiipad-2.png"
+  ],
+  "catalog-wiiu.png": [
+    "catalog-wiiu-1.png"
+  ],
+  "catalog-wonder.jpg": [
+    "catalog-wonder-1.jpg",
+    "catalog-wonder-2.jpg",
+    "catalog-wonder-3.jpg",
+    "catalog-wonder-4.jpg"
+  ],
+  "catalog-x360s.jpg": [
+    "catalog-x360s-1.jpg",
+    "catalog-x360s-2.jpg",
+    "catalog-x360s-3.jpg"
+  ],
+  "catalog-xboxpad.jpg": [
+    "catalog-xboxpad-1.jpg",
+    "catalog-xboxpad-2.jpg"
+  ],
+  "catalog-xsx.png": [
+    "catalog-xsx-1.jpg",
+    "catalog-xsx-2.jpg",
+    "catalog-xsx-3.jpg",
+    "catalog-xsx-4.jpg"
+  ],
+  "demo-gta-vi.jpg": [
+    "demo-gta-vi-1.jpg",
+    "demo-gta-vi-2.jpg"
+  ],
+  "demo-headset.png": [
+    "demo-headset-1.jpg"
+  ],
+  "demo-ps5.png": [
+    "demo-ps5-1.jpg",
+    "demo-ps5-2.jpg"
+  ]
+}

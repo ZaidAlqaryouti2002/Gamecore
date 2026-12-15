@@ -1,0 +1,146 @@
+catalog-3ds-1.jpg | https://commons.wikimedia.org/wiki/File:Nintendo_3DS_-_back_ports.jpg | Antoine Turmel | https://creativecommons.org/licenses/by/2.0
+catalog-3ds-2.jpg | https://commons.wikimedia.org/wiki/File:Nintendo_3DS_Aqua_Blau_zugeklappt_in_der_Ladestation.jpg | DeveloperSystem4,6 | https://creativecommons.org/publicdomain/zero/1.0/deed.en, http://creativecommons.org/publicdomain/zero/1.0/deed.en
+catalog-3ds-3.png | https://commons.wikimedia.org/wiki/File:Nintendo_3DS_Aqua_Blue_open.png | Green Yoshi | https://creativecommons.org/licenses/by-sa/3.0
+catalog-3ds-4.png | https://commons.wikimedia.org/wiki/File:Nintendo3DSAqua.png | Xviila | https://creativecommons.org/publicdomain/zero/1.0/deed.en, http://creativecommons.org/publicdomain/zero/1.0/deed.en
+catalog-acnh-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723316cv11d.jpg
+catalog-acnh-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723316cv12d.jpg
+catalog-acnh-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723316cv13d.jpg
+catalog-acnh-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723316cv14d.jpg
+catalog-ally-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6542/6542964cv11d.jpg
+catalog-ally-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6542/6542964cv12d.jpg
+catalog-ally-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6542/6542964cv13d.jpg
+catalog-ally-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6542/6542964cv14d.jpg
+catalog-astro-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6586/6586163cv11d.jpg
+catalog-astro-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6586/6586163cv12d.jpg
+catalog-astro-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6586/6586163cv13d.jpg
+catalog-astro-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6586/6586163cv14d.jpg
+catalog-deck-1.jpg | https://cdn.fastly.steamstatic.com/steamdeck/images/press/renderings/rendering01.jpg
+catalog-deck-2.jpg | https://cdn.fastly.steamstatic.com/steamdeck/images/press/renderings/rendering02.jpg
+catalog-deck-3.jpg | https://cdn.fastly.steamstatic.com/steamdeck/images/press/renderings/rendering03.jpg
+catalog-deck-4.jpg | https://cdn.fastly.steamstatic.com/steamdeck/images/press/renderings/rendering04.jpg
+catalog-deck-5.jpg | https://cdn.fastly.steamstatic.com/steamdeck/images/press/renderings/rendering05.jpg
+catalog-fh5-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6466/6466929cv12d.jpg
+catalog-fh5-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6466/6466929cv13d.jpg
+catalog-fh5-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6466/6466929cv14d.jpg
+catalog-gamecube-1.jpg | https://commons.wikimedia.org/wiki/File:Nintendo-GameCube-Console-BR.jpg | Evan-Amos
+catalog-gamecube-2.png | https://commons.wikimedia.org/wiki/File:GameCube-Console-Set.png | Evan-Amos
+catalog-gcpad-1.jpg | https://commons.wikimedia.org/wiki/File:Gamecube-controller-breakdown.jpg | Evan-Amos
+catalog-gt7-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6501/6501071cv11d.jpg
+catalog-gt7-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6501/6501071cv12d.jpg
+catalog-gt7-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6501/6501071cv13d.jpg
+catalog-gt7-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6501/6501071cv14d.jpg
+catalog-joycon-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5730/5730705_rd.jpg
+catalog-joycon-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5730/5730705_sd.jpg
+catalog-kirby-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6483/6483496cv11d.jpg
+catalog-kirby-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6483/6483496cv12d.jpg
+catalog-kirby-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6483/6483496cv13d.jpg
+catalog-kirby-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6483/6483496cv14d.jpg
+catalog-lbp3-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9135/9135011cv11d.jpg
+catalog-lbp3-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9135/9135011cv12d.jpg
+catalog-lbp3-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9135/9135011cv13d.jpg
+catalog-lbp3-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9135/9135011cv14d.jpg
+catalog-legion-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6559/6559605cv11d.jpg
+catalog-legion-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6559/6559605cv12d.jpg
+catalog-legion-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6559/6559605cv14d.jpg
+catalog-lite-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6257/6257139cv11d.jpg
+catalog-lite-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6257/6257139cv12d.jpg
+catalog-luigi-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6255/6255379cv11d.jpg
+catalog-luigi-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6255/6255379cv12d.jpg
+catalog-luigi-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6255/6255379cv13d.jpg
+catalog-luigi-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6255/6255379cv14d.jpg
+catalog-minecraft-1.jpg | https://store-images.s-microsoft.com/image/apps.63804.13850085746326678.06e2dc5c-7997-46e9-a8e6-0e48b57cb13b.62e1159f-9fff-425a-9985-86b9dc4f7e69?w=1080
+catalog-minecraft-2.jpg | https://store-images.s-microsoft.com/image/apps.53164.13850085746326678.06e2dc5c-7997-46e9-a8e6-0e48b57cb13b.8f9caacf-6317-42d9-af7b-7e8ccdc7d567?w=1080
+catalog-minecraft-3.jpg | https://store-images.s-microsoft.com/image/apps.26021.13850085746326678.06e2dc5c-7997-46e9-a8e6-0e48b57cb13b.3aeca513-685e-4821-be4b-c791d4f33aa8?w=1080
+catalog-minecraft-4.jpg | https://store-images.s-microsoft.com/image/apps.47244.13850085746326678.06e2dc5c-7997-46e9-a8e6-0e48b57cb13b.25e7f0ab-9184-421a-8c7a-d1ab2a19aef2?w=1080
+catalog-mk8-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723304cv11d.jpg
+catalog-mk8-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723304cv12d.jpg
+catalog-mk8-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723304cv13d.jpg
+catalog-mk8-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5723/5723304cv14d.jpg
+catalog-move-1.jpg | https://commons.wikimedia.org/wiki/File:PlayStation-Move-in-Hand.jpg | Evan-Amos
+catalog-move-2.png | https://commons.wikimedia.org/wiki/File:PlayStation_Move_revisions_-_front_view.png | ArlindoPereira | https://creativecommons.org/licenses/by/4.0
+catalog-move-3.jpg | https://commons.wikimedia.org/wiki/File:PlayStation_Move_revisions_-_bottom_view.jpg | ArlindoPereira | https://creativecommons.org/licenses/by/4.0
+catalog-odyssey-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5721/5721722cv11d.jpg
+catalog-odyssey-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5721/5721722cv12d.jpg
+catalog-odyssey-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5721/5721722cv13d.jpg
+catalog-odyssey-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5721/5721722cv14d.jpg
+catalog-oled-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470923cv11d.jpg
+catalog-oled-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470923cv13d.jpg
+catalog-oled-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470923cv14d.jpg
+catalog-ori-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6352/6352367cv14d.jpg
+catalog-ori-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6352/6352367cv15d.jpg
+catalog-ori-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6352/6352367cv16d.jpg
+catalog-pikmin-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535552cv11d.jpg
+catalog-pikmin-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535552cv12d.jpg
+catalog-pikmin-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535552cv13d.jpg
+catalog-pikmin-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535552cv14d.jpg
+catalog-ps3slim-1.jpg | https://commons.wikimedia.org/wiki/File:250GB_Slim_PS3.jpg | Michel Ngilen | https://creativecommons.org/licenses/by/2.0
+catalog-ps3slim-2.jpg | https://commons.wikimedia.org/wiki/File:DualShock3-in-Hand.jpg | Evan-Amos
+catalog-ps4-1.jpg | https://commons.wikimedia.org/wiki/File:DualShock_4.jpg | Evan-Amos
+catalog-ps4-2.jpg | https://commons.wikimedia.org/wiki/File:The_PlayStation_4._%289021900367%29.jpg | dalvenjah from USA | https://creativecommons.org/licenses/by-sa/2.0
+catalog-rare-1.jpg | https://store-images.s-microsoft.com/image/apps.798.65780799141015212.07b74564-f8a6-4ab1-b868-91169ad4faff.598ac952-021b-4575-8e41-b32282aa26a3?w=1080
+catalog-rare-2.jpg | https://store-images.s-microsoft.com/image/apps.26035.65780799141015212.07b74564-f8a6-4ab1-b868-91169ad4faff.5783f065-3532-4a8b-a971-3acb4350b9e5?w=1080
+catalog-rare-3.jpg | https://store-images.s-microsoft.com/image/apps.39283.65780799141015212.07b74564-f8a6-4ab1-b868-91169ad4faff.0ad181a5-0f9b-400b-974e-838330774603?w=1080
+catalog-rare-4.jpg | https://store-images.s-microsoft.com/image/apps.64539.65780799141015212.07b74564-f8a6-4ab1-b868-91169ad4faff.c709e5ac-2a33-45ea-85c6-02225bffd5e7?w=1080
+catalog-returnal-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430755cv11d.jpg
+catalog-returnal-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430755cv12d.jpg
+catalog-rift-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6463/6463683cv11d.jpg
+catalog-rift-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6463/6463683cv12d.jpg
+catalog-rift-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6463/6463683cv13d.jpg
+catalog-rift-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6463/6463683cv14d.jpg
+catalog-sackboy-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430149cv11d.jpg
+catalog-sackboy-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430149cv12d.jpg
+catalog-sackboy-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430149cv13d.jpg
+catalog-sackboy-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430149cv14d.jpg
+catalog-sm2-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6566/6566050cv11d.jpg
+catalog-sm2-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6566/6566050cv12d.jpg
+catalog-sm2-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6566/6566050cv13d.jpg
+catalog-sm2-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6566/6566050cv14d.jpg
+catalog-sonic-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509099cv11d.jpg
+catalog-sonic-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509099cv12d.jpg
+catalog-sonic-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509099cv13d.jpg
+catalog-sonic-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509099cv14d.jpg
+catalog-splat3-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6414/6414120cv11d.jpg
+catalog-splat3-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6414/6414120cv12d.jpg
+catalog-splat3-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6414/6414120cv13d.jpg
+catalog-splat3-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6414/6414120cv14d.jpg
+catalog-spyro-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6237/6237203cv11d.jpg
+catalog-spyro-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6237/6237203cv12d.jpg
+catalog-spyro-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6237/6237203cv13d.jpg
+catalog-spyro-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6237/6237203cv14d.jpg
+catalog-swcase-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470929cv11d.jpg
+catalog-swcase-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470929cv12d.jpg
+catalog-swcase-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6470/6470929cv13d.jpg
+catalog-switch-1.jpg | https://commons.wikimedia.org/wiki/File:Nintendo-Switch-wJoyCons-BlRd-Standing-FL.jpg | Evan-Amos
+catalog-switch-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6522/6522225cv11d.jpg
+catalog-switch-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6522/6522225cv13d.jpg
+catalog-switch-4.jpg | https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Dock-Back-Open.jpg | Evan-Amos
+catalog-switchpro-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5748/5748618_sd.jpg
+catalog-switchpro-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5748/5748618cv12d.jpg
+catalog-switchpro-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5748/5748618cv13d.jpg
+catalog-totk-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6464/6464080cv11d.jpg
+catalog-totk-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6464/6464080cv12d.jpg
+catalog-totk-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6464/6464080cv13d.jpg
+catalog-totk-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6464/6464080cv14d.jpg
+catalog-wii-1.jpg | https://commons.wikimedia.org/wiki/File:Wii-Console-Back.jpg | Evan-Amos
+catalog-wii-2.jpg | https://commons.wikimedia.org/wiki/File:Wii-gamecube-compatibility.jpg | Evan-Amos
+catalog-wiipad-1.jpg | https://commons.wikimedia.org/wiki/File:Wii_Remote.jpg | Enrique Dans (edans) from Madrid, Spain | https://creativecommons.org/licenses/by/2.0
+catalog-wiipad-2.png | https://commons.wikimedia.org/wiki/File:Conectores_nunchuk_wiimote.png | Museo8bits | https://creativecommons.org/licenses/by-sa/3.0
+catalog-wiiu-1.png | https://commons.wikimedia.org/wiki/File:Wii_U_Console_and_Gamepad.png | Takimata (edited by: Tokyoship ) | https://creativecommons.org/licenses/by-sa/3.0
+catalog-wonder-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509210cv11d.jpg
+catalog-wonder-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509210cv12d.jpg
+catalog-wonder-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509210cv13d.jpg
+catalog-wonder-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6509/6509210cv14d.jpg
+catalog-x360s-1.jpg | https://commons.wikimedia.org/wiki/File:Xbox-360-S-Front.jpg | pulkitsinha | https://creativecommons.org/licenses/by-sa/2.0
+catalog-x360s-2.jpg | https://commons.wikimedia.org/wiki/File:Xbox-360-S-Side.jpg | pulkitsinha | https://creativecommons.org/licenses/by-sa/2.0
+catalog-x360s-3.jpg | https://commons.wikimedia.org/wiki/File:Front_Straight_on_-_Flickr_-_Major_Nelson.jpg | Major Nelson | https://creativecommons.org/licenses/by/2.0
+catalog-xboxpad-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5621/5621843_bd.jpg
+catalog-xboxpad-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5621/5621843_sd.jpg
+catalog-xsx-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6428/6428324cv11d.jpg
+catalog-xsx-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6428/6428324cv12d.jpg
+catalog-xsx-3.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6428/6428324cv13d.jpg
+catalog-xsx-4.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6428/6428324cv16d.jpg
+demo-gta-vi-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6684/6684968_rd.jpg
+demo-gta-vi-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6684/6684968_bd.jpg
+demo-headset-1.jpg | https://i.rtings.com/assets/products/zIPPnEOh/hyperx-cloud-2-cloud-ii-wireless/design-large.jpg
+demo-ps5-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6646/6646419_rd.jpg
+demo-ps5-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6646/6646419_sd.jpg

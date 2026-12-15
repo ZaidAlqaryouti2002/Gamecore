@@ -1,0 +1,41 @@
+@scope (.gamecore-store) {
+    .product-gallery { min-width: 0; }
+    .product-gallery .store-detail-image { position: relative; }
+    .store-product-page .product-gallery .gallery-secondary { padding: 0; background: var(--store-image-surface); }
+    .gallery-photo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; overflow: hidden; }
+    .gallery-photo img { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; mix-blend-mode: normal; }
+    .gallery-control, .gallery-counter {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--store-line);
+        border-radius: 24px;
+        color: var(--store-ink);
+        background: var(--store-surface);
+    }
+    .gallery-control { width: 36px; height: 36px; padding: 0; cursor: pointer; }
+    .gallery-control:hover { background: var(--store-tint); color: var(--store-action); }
+    .gallery-prev, .gallery-next { top: 50%; transform: translateY(-50%); }
+    .gallery-prev { left: 8px; }
+    .gallery-next { right: 8px; }
+    .gallery-expand { right: 8px; top: 8px; }
+    .gallery-counter { bottom: 8px; left: 8px; padding: 3px 9px; font-size: 12px; }
+    .gallery-thumbs { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+    .gallery-thumbs button {
+        width: 52px; aspect-ratio: 1; min-width: 0; padding: 3px;
+        background: var(--store-image-surface); border: 1px solid var(--store-line);
+        border-radius: 8px; cursor: pointer;
+    }
+    .gallery-thumbs .gallery-photo { border-radius: 5px; }
+    .gallery-thumbs button:hover { border-color: var(--store-action); }
+    .gallery-thumbs button[aria-pressed="true"] { outline: 2px solid var(--store-action); outline-offset: 1px; }
+    .gallery-dialog {
+        margin: auto; width: min(94vw, 1140px); height: 86dvh; padding: 0;
+        background: var(--store-image-surface); border: 1px solid var(--store-line); border-radius: var(--store-radius);
+    }
+    .gallery-dialog::backdrop { background: rgb(5 4 16 / 80%); }
+    .gallery-dialog a {
+        position: absolute; bottom: 8px; right: 8px; background: var(--store-surface);
+        color: var(--store-action); border-radius: 16px; padding: 4px 9px; font-size: 12px;
+    }
+}
