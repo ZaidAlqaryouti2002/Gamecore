@@ -1,0 +1,52 @@
+@scope (.gamecore-store) {
+    .gc-launch, .gc-chat {
+        position: fixed; inset: auto auto max(16px, env(safe-area-inset-bottom)) 16px;
+        border: 1px solid var(--store-line); box-shadow: 0 6px 22px #08082030;
+    }
+    .gc-launch, .gc-chat > header button, .gc-chat > form button {
+        display: grid; place-items: center; border-radius: 50%; padding: 0;
+        width: 40px; height: 40px; cursor: pointer; flex: none;
+        color: var(--store-primary-text); background: var(--store-primary-fill);
+    }
+    .gc-launch { width: 52px; height: 52px; font-size: 23px; z-index: 9; }
+    .gc-launch .bi-stars {
+        position: absolute; right: -2px; top: -3px; font-size: 13px;
+        background: #5143be; color: white; border-radius: 50%; width: 21px; line-height: 21px;
+    }
+    .gc-chat {
+        margin: 0; padding: 0; width: min(360px, 100vw - 32px); height: min(530px, 100dvh - 32px);
+        max-height: none; border-radius: 20px; color: var(--store-ink); background: var(--store-surface);
+        font-size: 14px; line-height: 1.45; overflow: auto;
+    }
+    .gc-chat[open] { display: flex; flex-direction: column; }
+    .gc-chat::backdrop { background: #08082030; }
+    .gc-chat > header, .gc-chat > form { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+    .gc-chat > header { border-bottom: 1px solid var(--store-line); font-size: 16px; }
+    .gc-chat > header button { margin-left: auto; background: transparent; color: inherit; border: none; }
+    .gc-log { flex: 1; min-height: 96px; overflow: auto; padding: 14px; overscroll-behavior: contain; }
+    .gc-log > p, .gc-reply {
+        padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: var(--store-tint);
+        width: fit-content; max-width: 94%; margin: 0 0 10px; overflow-wrap: anywhere; white-space: pre-line;
+    }
+    .gc-log > .gc-question {
+        margin-left: auto; border-radius: 14px 14px 4px 14px;
+        color: var(--store-primary-text); background: var(--store-primary-fill);
+    }
+    .gc-reply > a, .gc-reply > button { display: block; margin-top: 8px; }
+    .gc-reply > a { color: var(--store-action); font-weight: 700; }
+    .gc-reply > a:hover { text-decoration: underline; }
+    .gc-reply small { display: block; color: var(--store-ink); font-weight: 400; font-size: 13px; }
+    .gc-prompts { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 12px; }
+    .gc-prompts button {
+        border: 1px solid var(--store-line); background: transparent; color: var(--store-action);
+        font: inherit; font-size: 12px; padding: 6px 9px; border-radius: 24px; cursor: pointer;
+    }
+    .gc-prompts button:hover, .gc-chat > header button:hover { background: var(--store-tint); }
+    .gc-chat > form input { flex: 1; min-width: 0; font-size: 16px; border-radius: 22px; padding: 9px 14px; }
+    .gc-chat > form button { border: none; }
+    .gc-launch:hover, .gc-chat > form button:hover { background: var(--store-primary-fill-hover); }
+    .gc-chat button:disabled { opacity: .55; cursor: default; }
+    @media (max-height: 440px) {
+        .gc-prompts { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; flex-shrink: 0; }
+    }
+}

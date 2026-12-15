@@ -1,3 +1,4 @@
+import Assistant from './Assistant.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BackLink, Button, Icon } from './StoreControls.jsx';
@@ -81,7 +82,7 @@ function ThemeButton({ lightTheme, toggleTheme }) {
     </button>;
 }
 
-function Header({ page, count, session, lightTheme, toggleTheme }) {
+function Header({ assistant, page, count, session, lightTheme, toggleTheme }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButton = useRef(null);
     const header = useRef(null);
@@ -126,8 +127,8 @@ function Header({ page, count, session, lightTheme, toggleTheme }) {
         </div>
         <div className="store-container store-navigation-row" id="store-navigation" data-menu-open={menuOpen}>
         <div className="store-help-nav">
-            <Button href={shop('support#setup-help')} variant="outline" className="store-compare-nav-button"
-                aria-current={page === 'support' ? 'page' : undefined}><Icon name="headset" /> GameCore Help</Button>
+            <Button variant="outline" className="store-compare-nav-button" aria-haspopup="dialog"
+                onClick={() => { setMenuOpen(false); assistant.current.showModal(); }}><Icon name="headset" /> GameCore Help</Button>
         </div>
         <DesktopNavigation page={page} />
         <nav className="store-mobile-nav" aria-label="Main navigation">
@@ -181,6 +182,7 @@ export function SignOut() {
 }
 
 export default function StoreLayout({ page, count, session, children }) {
+    const assistant = useRef(null);
     const isAuth = page === "login" || page === "register";
 
     const [lightTheme, setLightTheme] = useState(() => {
@@ -207,8 +209,9 @@ export default function StoreLayout({ page, count, session, children }) {
             <BackLink href={shop()}>Back to home</BackLink>
             <Brand />
             <ThemeButton lightTheme={lightTheme} toggleTheme={toggleTheme} />
-        </header> : <Header page={page} count={count} session={session} lightTheme={lightTheme} toggleTheme={toggleTheme} />}
+        </header> : <Header assistant={assistant} page={page} count={count} session={session} lightTheme={lightTheme} toggleTheme={toggleTheme} />}
         <main id="store-main" className={isAuth ? "store-container store-main store-auth-main" : "store-container store-main"} tabIndex={-1}>{children}</main>
+        {!isAuth && <Assistant dialog={assistant} productId={page === 'product' ? window.location.pathname.split('/')[3] : undefined} />}
         {!isAuth && page !== "support" && <Footer />}
     </div>;
 }
