@@ -360,8 +360,8 @@ button { font: inherit; }
     color: var(--gamecore-accent);
     cursor: pointer;
 }
-.admin-theme-toggle[aria-pressed="false"] .bi-sun,
-.admin-theme-toggle[aria-pressed="true"] .bi-moon-stars { display: none; }
+.admin-theme-toggle[aria-pressed="true"] .bi-sun,
+.admin-theme-toggle[aria-pressed="false"] .bi-moon-stars { display: none; }
 .admin-theme-toggle:focus-visible { outline: 2px solid var(--gamecore-accent); outline-offset: 2px; }
 .admin-topbar > .admin-theme-toggle:last-child { margin-inline-start: auto; }
 .admin-topbar:has(.dashboard-header-tools) > .admin-theme-toggle { margin-inline-start: auto; }
