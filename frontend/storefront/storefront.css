@@ -655,8 +655,9 @@
     .store-product-page :is(.store-detail, .store-specs) {
         grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
         gap: var(--store-layout-gap);
-        margin-top: 12px;
     }
+    .store-product-page .store-detail { margin-top: 0; }
+    .store-product-page .store-specs { margin-top: 12px; }
     .store-product-page .store-detail-image {
         width: 100%;
         aspect-ratio: auto;

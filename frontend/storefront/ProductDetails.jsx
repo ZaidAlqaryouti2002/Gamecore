@@ -1,7 +1,7 @@
 import { ProductGrid } from './ProductCard.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useState } from 'react';
-import { BackLink, Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
+import { Button, CatalogStatus, EmptyState, Icon, Price, ProductImage, Quantity } from './StoreControls.jsx';
 import { categoryLabel, discount, shop, productOptions } from './storefrontData.js';
 
 function Product({ product, products, cart }) {
@@ -22,7 +22,6 @@ function Product({ product, products, cart }) {
         && Number(item.stock) > 0).slice(0, 4);
 
     return <div className="store-product-page">
-        <BackLink href={shop(categoryPath)}>Back to {categoryPath === 'catalog' ? 'Shop' : category}</BackLink>
         <div className="store-detail">
             <div className="store-panel store-detail-image">
                 <ProductImage fitArtwork key={product.image} product={product} />
