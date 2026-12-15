@@ -7,7 +7,7 @@ import Campaign from './Campaign.jsx';
 import './home.css';
 import { ProductGrid } from './ProductCard.jsx';
 import { CatalogStatus, Icon } from './StoreControls.jsx';
-import { categoryLinks, discount, shop } from './storefrontData.js';
+import { categoryLinks, isAvailableDeal, shop } from './storefrontData.js';
 
 export function CategoryLinks() {
     return <div className="store-category-links">
@@ -28,8 +28,8 @@ function SectionHeading({ id, title, href, label }) {
 }
 
 function FeaturedProducts({ products, cart }) {
-    const deals = products.filter(product => discount(product) > 0);
-    const featured = (deals.length ? deals : products).slice(0, 4);
+    const deals = products.filter(isAvailableDeal);
+    const featured = (deals.length ? deals : products.filter(product => Number(product.stock) > 0)).slice(0, 4);
     if (!featured.length) return null;
 
     return <section className="section" aria-labelledby="store-featured">

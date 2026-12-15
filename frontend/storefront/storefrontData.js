@@ -25,6 +25,10 @@ export function discount(product) {
     return price >= 0 && original > price ? (original - price) / original * 100 : 0;
 }
 
+export function isAvailableDeal(product) {
+    return Number(product.stock) > 0 && discount(product) > 0;
+}
+
 export function productOptions(product, field) {
     const value = field === 'platform' ? product.platforms || product.platform : product[field];
     return (Array.isArray(value) ? value : String(value ?? '').split(',')).map(value => String(value).trim()).filter(Boolean);

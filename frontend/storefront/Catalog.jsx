@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import CatalogFilters from './CatalogFilters.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import { Button, CatalogStatus, EmptyState, Icon, Pagination } from './StoreControls.jsx';
-import { categoryLabel, accessoryTypes, discount, isHandheld, productOptions, paginateCards, shop } from './storefrontData.js';
+import { categoryLabel, accessoryTypes, discount, isAvailableDeal, isHandheld, productOptions, paginateCards, shop } from './storefrontData.js';
 
 const options = {
     'gaming-devices': { title: 'Gaming Devices', description: 'Browse home consoles and handhelds.', defaultOpen: ['brand', 'availability'], fields: [['brand', 'Brand']] },
@@ -87,7 +87,7 @@ export default function Catalog({ page, catalog, cart }) {
     const [resultPage, setResultPage] = useState(1);
 
     const products = catalog.products.filter(product => {
-        if (page === 'deals' && discount(product) <= 0) return false;
+        if (page === 'deals' && !isAvailableDeal(product)) return false;
         if (page !== 'deals' && page !== 'catalog' && product.category !== page) return false;
         if (platform === 'Handheld' && !isHandheld(product)) return false;
         if (platform !== 'Handheld' && platformPattern && !platformPattern.test([product.name, product.brand, ...productOptions(product, 'platform')].join(' '))) return false;
