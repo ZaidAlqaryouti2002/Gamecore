@@ -5,7 +5,6 @@ import '../backend/public/css/admin-management.css';
 import '../backend/public/css/admin-dashboard.css';
 import './vendor/bootstrap-icons/bootstrap-icons.min.css';
 import './navigation.css';
-import Login from './pages/Login.jsx';
 import Orders from './pages/Orders.jsx';
 import Users from './pages/Users.jsx';
 import Products from './pages/Products.jsx';
@@ -17,7 +16,6 @@ import Profile from './pages/Profile.jsx';
 
 const page = window.location.pathname.split('/')[1];
 const screens = {
-    login: <Login />,
     dashboard: <Dashboard />,
     insights: <Insights />,
     categories: <Categories />,
@@ -29,10 +27,16 @@ const screens = {
 };
 
 const root = createRoot(document.getElementById('root'));
-if (window.location.pathname === '/') {
+const path = window.location.pathname.replace(/\/+$/, '') || '/';
+if (path === '/admin/login') {
+    import('./pages/Login.jsx').then(({ default: AdminLogin }) => root.render(<AdminLogin />));
+} else if (path === '/login' || path === '/register') {
+    window.location.replace('/shop' + path + window.location.search);
+} else if (path === '/') {
     window.location.replace('/shop');
 } else if (page === 'shop') {
     import('./storefront/Storefront.jsx').then(({ default: Storefront }) => root.render(<Storefront />));
 } else {
-    root.render(Object.hasOwn(screens, page) ? screens[page] : <Categories />);
+    if (Object.hasOwn(screens, page)) root.render(screens[page]);
+    else window.location.replace('/shop');
 }

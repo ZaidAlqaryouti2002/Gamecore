@@ -101,7 +101,7 @@ export default function Dashboard() {
             {!error ? <p role="status">Loading dashboard…</p> : <div role="alert">
                 <p>{error.message}</p>
                 {error.status === 401
-                    ? <a href="/login">Sign in as admin</a>
+                    ? <a href="/admin/login">Sign in as admin</a>
                     : <a href="/dashboard">Return to the default reporting period</a>}
             </div>}
         </AdminLayout>;

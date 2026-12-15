@@ -44,7 +44,7 @@ export default function Profile() {
         <section className="management-card admin-profile" aria-labelledby="admin-account-title">
             <h2 id="admin-account-title"><i className="bi bi-person-circle" aria-hidden="true" /> Account details</h2>
             {message && <p className="admin-profile-success" role="status">{message}</p>}
-            {error && <p className="management-error" role="alert">{error.message} {error.status === 401 && <a href="/login">Sign in as admin</a>}</p>}
+            {error && <p className="management-error" role="alert">{error.message} {error.status === 401 && <a href="/admin/login">Sign in as admin</a>}</p>}
             {!profile && !error && <p role="status">Loading profile...</p>}
             {profile && <form className="admin-profile-form" onSubmit={save}>
                 {fields.map(([name, label, type, autoComplete, maxLength]) => (

@@ -41,7 +41,7 @@ export default function Login() {
         <main className="auth-layout">
             <section className="auth-panel" aria-labelledby="auth-title">
                 <div className="auth-tools">
-                    <a className="back-to-store" href="http://127.0.0.1:8000/"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to home</a>
+                    <a className="back-to-store" href="/shop"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to home</a>
                     <AdminThemeToggle />
                 </div>
                 <header className="auth-heading"><span className="auth-brand">GameCore</span><h1 id="auth-title"><i className="bi bi-shield-lock" aria-hidden="true"></i> Admin sign in</h1><p>Sign in to manage GameCore.</p></header>

@@ -54,10 +54,10 @@ export default function AdminLayout({ title, description, tools, activePage = ti
         setLogoutError('');
         try {
             await adminRequest('logout', { method: 'POST' });
-            window.location.replace('/login');
+            window.location.replace('/admin/login');
         } catch (error) {
             if (error.status === 401) {
-                window.location.replace('/login');
+                window.location.replace('/admin/login');
                 return;
             }
             setLogoutError(error.message);
