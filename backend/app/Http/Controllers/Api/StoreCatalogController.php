@@ -39,6 +39,8 @@ class StoreCatalogController
     {
         $input = $request->validate([
             'request' => ['required', 'string', 'max:400'],
+            'types' => ['sometimes', 'array', 'list', 'max:7'],
+            'types.*' => ['string', 'in:Headset,Controller,Dock,Case,Keyboard,Mouse,Microphone'],
             'budget' => ['nullable', 'numeric', 'min:0.01', 'max:999999'],
         ]);
 
@@ -48,11 +50,13 @@ class StoreCatalogController
                 'id' => $product->id,
                 'name' => $product->name,
                 'category' => $product->category->slug,
+                'type' => $this->accessoryType($product),
                 'platform' => $product->platform,
                 'brand' => $product->brandRecord?->name ?? $product->brand,
                 'price' => (float) ($product->sale_price ?? $product->price),
                 'description' => mb_substr(strip_tags($product->description ?? ''), 0, 220),
             ])->filter(fn ($product) => ! isset($input['budget']) || $product['price'] <= (float) $input['budget'])
+            ->filter(fn ($product) => empty($input['types']) || in_array($product['type'], $input['types'], true))
             ->keyBy('id');
 
         if ($products->isEmpty()) {

@@ -1,3 +1,4 @@
+import { requestedTypes } from './requestedTypes.js';
 import NumberInput from '../components/NumberInput.jsx';
 import React, { useState } from 'react';
 import { Button, Icon, ProductImage } from './StoreControls.jsx';
@@ -17,6 +18,7 @@ export default function FindMyMatch({ products }) {
         event.preventDefault();
         if (busy) return;
         const data = Object.fromEntries(new FormData(event.currentTarget));
+        data.types = requestedTypes(data.request);
         setBusy(true);
         setError('');
         setMatches(null);
