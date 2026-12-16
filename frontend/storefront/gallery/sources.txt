@@ -144,3 +144,4 @@ demo-gta-vi-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/produc
 demo-headset-1.jpg | https://i.rtings.com/assets/products/zIPPnEOh/hyperx-cloud-2-cloud-ii-wireless/design-large.jpg
 demo-ps5-1.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6646/6646419_rd.jpg
 demo-ps5-2.jpg | https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6646/6646419_sd.jpg
+catalog-ps4-3.jpg | https://gamewala.in/wp-content/uploads/2022/04/PS4-FAT.jpg-2.jpg | Front and rear views of the PlayStation 4 FAT console

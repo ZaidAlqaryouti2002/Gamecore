@@ -7,7 +7,6 @@ import './ProductGallery.css';
 const assets = import.meta.glob('./gallery/*.{jpg,png}', { eager: true, import: 'default' });
 const captions = {
     'catalog-gcpad-1.jpg': 'Controller layout in an alternate color',
-    'catalog-ps4-2.jpg': 'PlayStation 4 in an alternate finish',
     'catalog-move-2.png': 'Model comparison',
     'catalog-move-3.jpg': 'Model comparison',
 };
