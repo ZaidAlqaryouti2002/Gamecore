@@ -74,35 +74,40 @@ function ProductDetails({ id }) {
 
     const price = value => value == null ? null : Number(value).toFixed(2) + ' JOD';
     const active = Boolean(Number(product?.is_active));
-    return <AdminLayout title={product?.name ?? 'Product details'} activePage="Products" description="Catalog, pricing and inventory.">
-        <section className="management-card product-details" aria-labelledby="record-facts">
-            <header className="management-dialog-header">
-                <h2 id="record-facts">Details</h2>
+    const updated = product?.updated_at ? dateFormat.format(new Date(product.updated_at)) : null;
+    return <AdminLayout title={product?.name ?? 'Product details'} activePage="Products"
+        description={updated ? 'Last updated ' + updated : undefined}>
+        <div className="product-details admin-product-record">
+            <nav className="admin-product-toolbar" aria-label="Product actions">
+                <a className="dashboard-tool" href={'/products' + window.location.search}><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Products</a>
                 <div className="admin-product-actions">
-                    <a className="dashboard-tool" href={'/products' + window.location.search}><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Products</a>
                     {product?.store_visible && <a className="dashboard-tool" href={'/shop/product/' + encodeURIComponent(id)}><i className="bi bi-eye" aria-hidden="true" /> View in store</a>}
                     {product && !error && <a className="dashboard-tool dashboard-insights-button" href={'/products/' + encodeURIComponent(id) + '/edit' + window.location.search}>
                         <i className="bi bi-pencil" aria-hidden="true" /> Edit product
                     </a>}
                 </div>
-            </header>
-            {error ? <p role="alert">{error}</p> : !product ? <p role="status">Loading product...</p> : (
-                <div className="admin-product-overview">
-                    <ProductPhotos key={product.id} product={product} />
-                    <div className="admin-product-summary">
-                        <ProductFacts title="Pricing and inventory" fields={[
-                            ['Price', price(product.price)], ['Sale price', price(product.sale_price)], ['Stock', product.stock],
-                            ['Status', <span className="management-status" data-state={active ? 'active' : 'pending'}>{active ? 'Active' : 'Draft'}</span>],
-                        ]} />
-                        <ProductFacts title="Catalog" fields={[
-                            ['SKU', product.sku], ['Category', product.category?.name], ['Brand', product.brand], ['Platform', product.platform],
-                            ['Last updated', product.updated_at ? dateFormat.format(new Date(product.updated_at)) : null],
-                        ]} />
-                        <section className="admin-product-facts"><h3>Description</h3><p className="admin-product-description">{product.description || "—"}</p></section>
+            </nav>
+            <section className="management-card product-details" aria-label="Product details">
+                {error ? <p role="alert">{error}</p> : !product ? <p role="status">Loading product…</p> : <>
+                    <div className="admin-product-overview">
+                        <ProductPhotos key={product.id} product={product} />
+                        <div className="admin-product-summary">
+                            <ProductFacts title="Pricing and inventory" fields={[
+                                ['Price', price(product.price)], ['Sale price', price(product.sale_price)], ['Stock', product.stock],
+                                ['Status', <span className="management-status" data-state={active ? 'active' : 'pending'}>{active ? 'Active' : 'Draft'}</span>],
+                            ]} />
+                            <ProductFacts title="Catalog" fields={[
+                                ['SKU', product.sku], ['Category', product.category?.name], ['Brand', product.brand], ['Platform', product.platform],
+                            ]} />
+                        </div>
                     </div>
-                </div>
-            )}
-        </section>
+                    <section className="admin-product-facts admin-product-record-description">
+                        <h3>Description</h3>
+                        <p className="admin-product-description">{product.description || '—'}</p>
+                    </section>
+                </>}
+            </section>
+        </div>
     </AdminLayout>;
 }
 

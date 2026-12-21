@@ -16,6 +16,7 @@
 :is(.dashboard, .product-details) .dashboard-insights-button {
     display: inline-flex;
     background-color: var(--gamecore-primary);
+    color: var(--gamecore-on-primary);
     border-color: transparent;
     font-weight: 700;
     text-decoration: none;
@@ -26,6 +27,7 @@
 
 .dashboard-insights-period {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     margin-inline-start: auto;
@@ -110,10 +112,10 @@
     .admin-product-photos { max-width: 420px; }
 }
 
-.admin-main:has(.product-editor) { --product-editor-gutter: clamp(12px, 2vw, 18px); }
-.admin-main:has(.product-editor) .admin-topbar { padding-inline: var(--product-editor-gutter); }
-.admin-main:has(.product-editor) .admin-topbar-heading { padding-inline-start: 0; }
-.admin-content:has(> .product-editor) { padding: 6px var(--product-editor-gutter) 16px; }
+.admin-main:has(:is(.product-editor, .admin-product-record)) { --product-editor-gutter: clamp(12px, 2vw, 18px); }
+.admin-main:has(:is(.product-editor, .admin-product-record)) .admin-topbar { padding-inline: var(--product-editor-gutter); }
+.admin-main:has(:is(.product-editor, .admin-product-record)) .admin-topbar-heading { padding-inline-start: 0; }
+.admin-content:has(> :is(.product-editor, .admin-product-record)) { padding: 6px var(--product-editor-gutter) 16px; }
 .product-editor { display: grid; gap: 10px; }
 .product-editor-fields { display: grid; gap: 12px; min-inline-size: 0; margin: 0; border: 0; padding: 0; }
 .product-editor-section h2, .product-preview-header h2 { margin: 0 0 10px; font-size: 20px; }
@@ -181,3 +183,17 @@
 .auction-product-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .auction-product-mode:has(> strong) { justify-content: space-between; }
 .auction-product-mode > button > i { margin-inline-end: 5px; }
+
+
+.admin-product-record { display: grid; gap: 10px; }
+.admin-product-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+.admin-product-record > .management-card { padding: clamp(12px, 2vw, 18px); }
+.admin-product-record .admin-product-summary { container-type: inline-size; gap: 14px; }
+.admin-product-record .management-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-product-record-description { margin-block-start: 14px; }
+@container (min-width: 540px) {
+    .admin-product-record .management-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .admin-product-record .admin-product-photos { inline-size: min(100%, 380px); }
+}
