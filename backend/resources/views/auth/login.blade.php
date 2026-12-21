@@ -6,14 +6,11 @@
   <a class="skip-link" href="#account-form">Skip to sign in</a>
   <main class="auth-layout">
     <section class="auth-panel" aria-labelledby="auth-title">
-      <div class="auth-tools">
+      @unless ($adminLogin ?? false)
         <a class="back-to-store" href="{{ route('home') }}">
-      <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to home
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to home
         </a>
-        @if ($adminLogin ?? false)
-          <button type="button" class="admin-theme-toggle" data-admin-theme-toggle aria-label="Light mode" aria-pressed="false"><i class="bi bi-sun" aria-hidden="true"></i><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
-        @endif
-      </div>
+      @endunless
       <header class="auth-heading"><span class="auth-brand">GameCore</span>
         <h1 id="auth-title">@if ($adminLogin ?? false) <i class="bi bi-shield-lock" aria-hidden="true"></i> @endif {{ ($adminLogin ?? false) ? 'Admin sign in' : 'Welcome back' }}</h1>
         <p>{{ ($adminLogin ?? false) ? 'Sign in to manage GameCore.' : 'Sign in to your GameCore account.' }}</p>

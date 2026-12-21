@@ -164,12 +164,13 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: no-preference) {
   .form-field input, .auth-submit, .password-toggle {
-    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    transition: border-color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1)), box-shadow var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1)), background-color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1));
   }
 }
 
 
 .auth-theme-admin {
+    --auth-hover-transition: var(--admin-hover-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
   font-family: Manrope, Arial, sans-serif;
   --orange: #c4c9ff;
   --action: #c4c9ff;
@@ -186,7 +187,7 @@ button { cursor: pointer; }
 .auth-theme-admin .form-field input:is(:focus) { border-color: var(--action); }
 .auth-theme-admin .auth-panel { box-shadow: 0 12px 40px rgb(6 4 12 / 40%); }
 .auth-theme-admin .auth-backdrop { display: none; }
-.auth-theme-admin .auth-submit { color: #282829; }
+.auth-theme-admin .auth-submit { color: var(--gamecore-on-primary, #282829); border-radius: var(--admin-button-radius, 8px); }
 .auth-theme-admin .auth-message { background: #402333; color: #ffabab; }
 
 @media (max-width: 600px) {
@@ -202,11 +203,11 @@ a:hover { color: var(--action); }
 
 .form-field input:hover { border-color: var(--action); }
 .password-toggle:hover { background: var(--glow); color: var(--action); }
-.auth-submit:hover { background-color: color-mix(in srgb, var(--orange) 88%, white); }
+.auth-submit:enabled:hover { background-color: color-mix(in srgb, var(--orange) 88%, white); }
 .auth-theme-admin a:hover { color: var(--text); }
 .auth-theme-admin .form-field input:is(:hover, :focus) { border-color: var(--action); }
 .auth-theme-admin .password-toggle:hover { background: #251d38; }
-.auth-theme-admin .auth-submit:hover { background-color: #e9e7f2; }
+.auth-theme-admin .auth-submit:hover { background-color: var(--gamecore-primary-hover, #a8a6e8); }
 }
 
 .auth-theme-admin .admin-theme-toggle { position: static; width: 38px; height: 38px; padding: 0; }
@@ -226,4 +227,11 @@ a:hover { color: var(--action); }
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   :root[data-admin-theme="light"] .auth-theme-admin .password-toggle:hover { background: var(--gamecore-tint); }
   :root[data-admin-theme="light"] .auth-theme-admin .auth-submit:hover { background-color: var(--gamecore-primary-hover); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .auth-layout :is(.back-to-store, .password-toggle, .auth-submit) {
+        transition: background-color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1)),
+            border-color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1)), color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1));
+    }
 }
