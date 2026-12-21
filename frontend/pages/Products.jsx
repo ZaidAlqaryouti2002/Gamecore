@@ -1,13 +1,12 @@
-import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ResourceDialog from '../components/ResourceDialog.jsx';
-import { adminRequest } from '../adminRequest.js';
+import ProductEditor from './ProductEditor.jsx';
 import tables from '../admin-tables.json';
 
 const endpoint = '/api/admin/products';
-const [title, description, , , fieldsColumns, fields] = tables.products;
+const [title, description, , , fieldsColumns] = tables.products;
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
 
 async function read(url, signal) {
@@ -17,88 +16,48 @@ async function read(url, signal) {
     return payload;
 }
 
-function ProductFields({ product, categories, brands }) {
-    const [highlights, setHighlights] = useState('');
-    const [generating, setGenerating] = useState(false);
-    const [descriptionError, setDescriptionError] = useState('');
+function productListQuery(search, categoryId, page) {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('search', search.trim());
+    if (categoryId) params.set('category_id', categoryId);
+    if (page > 1) params.set('page', page);
+    return params.size ? '?' + params : '';
+}
 
-    async function generateDescription(event) {
-        const form = event.currentTarget.form;
-        const name = form.elements.namedItem('name');
-        const description = form.elements.namedItem('description');
+function ProductPhotos({ product }) {
+    const images = product.image_urls ?? [];
+    const primary = images[0];
+    const [gallery, setGallery] = useState(null);
+    const [selected, select] = useState(0);
+    useEffect(() => {
+        if (!primary) return;
+        let current = true;
+        import('../storefront/ProductGallery.jsx').then(({ viewsFor }) => {
+            if (current) setGallery({ primary, views: viewsFor({ image: primary }) });
+        }).catch(() => { /* Keep the product images if the extra gallery cannot load. */ });
+        return () => { current = false; };
+    }, [primary]);
+    const extra = gallery?.primary === primary ? gallery?.views ?? [] : [];
+    const sources = [...new Set([...images, ...extra.filter(view => !view.side).map(view => view.src)].filter(Boolean))];
 
-        if (!name.value.trim()) {
-            setDescriptionError('Enter the product name first.');
-            name.focus();
-            return;
-        }
-        if (description.value.trim() && !window.confirm('Replace the current description?')) return;
+    return <section className="admin-product-photos" aria-label="Product images">
+        {sources.length ? <img className="admin-product-photo" src={sources[selected] ?? sources[0]} alt={product.name} />
+            : <p className="admin-product-no-photo"><i className="bi bi-image" aria-hidden="true" /> No product image</p>}
+        {sources.length > 1 && <div className="admin-product-thumbnails">
+            {sources.map((source, index) => <button key={source} type="button"
+                aria-label={'Show image ' + (index + 1)} aria-pressed={index === selected}
+                onClick={() => select(index)}><img src={source} alt="" /></button>)}
+        </div>}
+    </section>;
+}
 
-        const previousDescription = description.value;
-        setGenerating(true);
-        setDescriptionError('');
-        try {
-            const result = await adminRequest('products/generate-description', {
-                method: 'POST',
-                data: {
-                    name: name.value.trim(),
-                    highlights: highlights.trim() || null,
-                    category: form.elements.namedItem('category_id').selectedOptions[0]?.value
-                        ? form.elements.namedItem('category_id').selectedOptions[0].text : null,
-                    brand: brands.find(brand => String(brand.id) === form.elements.namedItem('brand_id').value)?.name ?? null,
-                    platform: form.elements.namedItem('platform').value.trim() || null,
-                },
-            });
-            if (!result?.description?.trim()) throw new Error('No description was returned.');
-            if (description.value === previousDescription) description.value = result.description;
-        } catch (error) {
-            setDescriptionError(error.message);
-        } finally {
-            setGenerating(false);
-        }
-    }
-
-    return fields.map(([name, label, type]) => {
-        const value = product?.[name] ?? (name === 'stock' ? 0 : '');
-        const required = !type?.startsWith('optional');
-        let control;
-        if (name === 'brand') {
-            return <label key={name}>{label}
-                <select name="brand_id" defaultValue={product?.brand_id ?? ''}>
-                    <option value="">No brand</option>
-                    {brands.map(brand => <option key={brand.id} value={brand.id}>{brand.name}</option>)}
-                </select>
-            </label>;
-        }
-        if (type === 'categories') {
-            control = <select name={name} defaultValue={value} required><option value="">Choose category</option>
-                {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>;
-        } else if (type === 'boolean') {
-            control = <select name={name} defaultValue={product && !Number(product.is_active) ? '0' : '1'}>
-                <option value="1">Yes</option><option value="0">No</option>
-            </select>;
-        } else if (type === 'textarea') {
-            return <div key={name} className="management-items" style={{ gridColumn: '1 / -1' }}>
-                <label>{label}<textarea name={name} defaultValue={value} required maxLength={10000} /></label>
-                <label htmlFor="description-highlights">Product highlights (optional)
-                    <textarea id="description-highlights" value={highlights} maxLength={1200}
-                        placeholder="Example: 1 TB SSD, disc edition, one controller included"
-                        onChange={event => setHighlights(event.target.value)} />
-                </label>
-                <button type="button" className="management-primary" disabled={generating} onClick={generateDescription}>
-                    <i className="bi bi-stars" aria-hidden="true" />{' '}
-                    {generating ? 'Generating...' : 'Generate description'}
-                </button>
-                {descriptionError && <p className="management-error" role="alert">{descriptionError}</p>}
-            </div>;
-        } else {
-            const number = type === 'number' || type?.endsWith('money');
-            control = <NumberInput name={name} defaultValue={value} type={number ? 'number' : 'text'} required={required}
-                min={number ? 0 : undefined} step={type?.endsWith('money') ? '0.01' : undefined} maxLength={number ? undefined : 255} />;
-        }
-        return <label key={name}>{label}{control}</label>;
-    });
+function ProductFacts({ title, fields }) {
+    return <section className="admin-product-facts">
+        <h3>{title}</h3>
+        <dl className="management-facts">{fields.map(([label, value]) => <div key={label}>
+            <dt>{label}</dt><dd>{value ?? '—'}</dd>
+        </div>)}</dl>
+    </section>;
 }
 
 function ProductDetails({ id }) {
@@ -106,43 +65,63 @@ function ProductDetails({ id }) {
     const [error, setError] = useState('');
     useEffect(() => {
         const controller = new AbortController();
+        setError('');
         read(endpoint + '/' + encodeURIComponent(id), controller.signal)
             .then(result => setProduct(result.data))
             .catch(failure => { if (failure.name !== 'AbortError') setError(failure.message); });
         return () => controller.abort();
     }, [id]);
+
     const price = value => value == null ? null : Number(value).toFixed(2) + ' JOD';
-    const facts = product && [
-        ['SKU', product.sku], ['Category', product.category?.name], ['Brand', product.brand], ['Platform', product.platform],
-        ['Price', price(product.price)], ['Sale price', price(product.sale_price)], ['Stock', product.stock],
-        ['Status', Number(product.is_active) ? 'Active' : 'Hidden'], ['Description', product.description],
-    ];
+    const active = Boolean(Number(product?.is_active));
     return <AdminLayout title={product?.name ?? 'Product details'} activePage="Products" description="Catalog, pricing and inventory.">
         <section className="management-card product-details" aria-labelledby="record-facts">
             <header className="management-dialog-header">
                 <h2 id="record-facts">Details</h2>
-                <a className="dashboard-tool dashboard-insights-button" href="/products">Back to Products</a>
+                <div className="admin-product-actions">
+                    <a className="dashboard-tool" href={'/products' + window.location.search}><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Products</a>
+                    {product?.store_visible && <a className="dashboard-tool" href={'/shop/product/' + encodeURIComponent(id)}><i className="bi bi-eye" aria-hidden="true" /> View in store</a>}
+                    {product && !error && <a className="dashboard-tool dashboard-insights-button" href={'/products/' + encodeURIComponent(id) + '/edit' + window.location.search}>
+                        <i className="bi bi-pencil" aria-hidden="true" /> Edit product
+                    </a>}
+                </div>
             </header>
-            {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading product...</p> : (
-                <dl className="management-facts">{facts.map(([label, value]) => <div key={label} className={label === 'Description' ? 'management-fact-wide' : undefined}>
-                    <dt>{label}</dt><dd>{value ?? '—'}</dd>
-                </div>)}</dl>
+            {error ? <p role="alert">{error}</p> : !product ? <p role="status">Loading product...</p> : (
+                <div className="admin-product-overview">
+                    <ProductPhotos key={product.id} product={product} />
+                    <div className="admin-product-summary">
+                        <ProductFacts title="Pricing and inventory" fields={[
+                            ['Price', price(product.price)], ['Sale price', price(product.sale_price)], ['Stock', product.stock],
+                            ['Status', <span className="management-status" data-state={active ? 'active' : 'pending'}>{active ? 'Active' : 'Draft'}</span>],
+                        ]} />
+                        <ProductFacts title="Catalog" fields={[
+                            ['SKU', product.sku], ['Category', product.category?.name], ['Brand', product.brand], ['Platform', product.platform],
+                            ['Last updated', product.updated_at ? dateFormat.format(new Date(product.updated_at)) : null],
+                        ]} />
+                        <section className="admin-product-facts"><h3>Description</h3><p className="admin-product-description">{product.description || "—"}</p></section>
+                    </div>
+                </div>
             )}
         </section>
     </AdminLayout>;
 }
 
 export default function Products({ detailId }) {
+    if (detailId === 'new') return <ProductEditor />;
+    if (detailId && window.location.pathname.split('/')[3] === 'edit') return <ProductEditor id={detailId} />;
     return detailId ? <ProductDetails id={detailId} /> : <ProductList />;
 }
 
 function ProductList() {
-    const [search, setSearch] = useState('');
-    const [categoryId, setCategoryId] = useState('');
+    const params = new URLSearchParams(window.location.search);
+    const [search, setSearch] = useState(() => (params.get('search') ?? '').slice(0, 100));
+    const [categoryId, setCategoryId] = useState(() => /^\d+$/.test(params.get('category_id') ?? '') ? params.get('category_id') : '');
     const [categories, setCategories] = useState([]);
-    const [brands, setBrands] = useState(null);
     const [optionsError, setOptionsError] = useState('');
-    const [page, setPage] = useState(1);
+    const [page, setPage] = useState(() => {
+        const initial = Number(params.get('page'));
+        return Number.isSafeInteger(initial) && initial > 0 ? initial : 1;
+    });
     const [revision, setRevision] = useState(0);
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
@@ -151,13 +130,7 @@ function ProductList() {
 
     useEffect(() => {
         const controller = new AbortController();
-        Promise.all([
-            read('/api/admin/categories', controller.signal),
-            read('/api/admin/brands', controller.signal),
-        ]).then(([categories, brands]) => {
-            setCategories(categories.data);
-            setBrands(brands.data);
-        })
+        read('/api/admin/categories', controller.signal).then(response => setCategories(response.data))
             .catch(failure => { if (failure.name !== 'AbortError') setOptionsError(failure.message); });
         return () => controller.abort();
     }, []);
@@ -175,6 +148,11 @@ function ProductList() {
         return () => controller.abort();
     }, [page, search, categoryId, revision]);
 
+    const listQuery = productListQuery(search, categoryId, page);
+    useEffect(() => {
+        window.history.replaceState(window.history.state, '', '/products' + listQuery);
+    }, [listQuery]);
+
     const columns = fieldsColumns.map(([key, label]) => ({
         key, label,
         render: product => {
@@ -189,8 +167,8 @@ function ProductList() {
     }));
     columns.push({ key: 'actions', label: 'Actions', render: product => (
         <div className="management-row-actions">
-            <button type="button" aria-label="View product" title="View product" onClick={() => window.location.assign('/products/' + product.id)}><i className="bi bi-eye" aria-hidden="true" /></button>
-            <button type="button" aria-label="Edit product" title="Edit product" disabled={!categories.length || brands === null} onClick={() => setAction({ mode: 'edit', record: product })}><i className="bi bi-pencil" aria-hidden="true" /></button>
+            <button type="button" aria-label="View product" title="View product" onClick={() => window.location.assign('/products/' + product.id + listQuery)}><i className="bi bi-eye" aria-hidden="true" /></button>
+            <button type="button" aria-label="Edit product" title="Edit product" onClick={() => window.location.assign('/products/' + product.id + '/edit' + listQuery)}><i className="bi bi-pencil" aria-hidden="true" /></button>
             <button type="button" aria-label="Delete product" title="Delete product" onClick={() => setAction({ mode: 'delete', record: product })}><i className="bi bi-trash3" aria-hidden="true" /></button>
         </div>
     ) });
@@ -207,12 +185,12 @@ function ProductList() {
                     <option value="">All categories</option>
                     {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </select>
-                <button type="button" className="management-primary" data-add disabled={!categories.length || brands === null} onClick={() => setAction({ mode: 'add' })}>
+                <button type="button" className="management-primary" data-add onClick={() => window.location.assign('/products/new' + listQuery)}>
                     <i className="bi bi-plus-lg" aria-hidden="true" /> Add product
                 </button>
             </div>
             {(error || optionsError) && <p role="alert">{error || optionsError} <a href="/admin/login">Admin sign-in</a></p>}
-            {!optionsError && !categories.length && result && <p role="status">Add a category before creating a product.</p>}
+            {!optionsError && !categories.length && result && <p role="status">Add an active category before publishing a product.</p>}
             {!error && <p role="status" data-status>{message || (!result ? 'Loading products...' : !result.data.length ? 'No products found.' : '')}</p>}
             <DataTable label="Products" columns={columns} rows={error ? [] : result?.data ?? []} />
             {!error && result?.last_page > 1 && <nav className="management-pagination" aria-label="Table pages">
@@ -221,13 +199,10 @@ function ProductList() {
                 <button type="button" disabled={page >= result.last_page} onClick={() => setPage(page + 1)}>Next</button>
             </nav>}
             {action && <ResourceDialog resource="products" singular="product" action={action} onClose={() => setAction(null)} onSaved={notice => {
-                if (action.mode === 'add') { setSearch(''); setCategoryId(''); setPage(1); }
                 setAction(null);
                 setMessage(notice);
                 setRevision(current => current + 1);
-            }}>
-                <ProductFields product={action.record} categories={categories} brands={brands} />
-            </ResourceDialog>}
+            }} />}
         </section>
     </AdminLayout>;
 }

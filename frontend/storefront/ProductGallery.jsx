@@ -11,9 +11,10 @@ const captions = {
     'catalog-move-3.jpg': 'Model comparison',
 };
 
-function viewsFor(product) {
+export function viewsFor(product) {
     const file = product.image?.split('?')[0].split('/').pop();
-    const views = [{ src: product.image }];
+    const views = (product.images?.length ? product.images : [product.image]).map(src => ({ src }));
+    if (product.mediaManaged) return views;
     for (const name of catalog[file] ?? []) {
         views.push({ src: assets['./gallery/' + name], caption: captions[name] });
     }
@@ -26,10 +27,11 @@ function viewsFor(product) {
 }
 
 export default function ProductGallery({ product }) {
-    const [index, select] = useState(0);
-    const dialog = useRef(null);
     const views = viewsFor(product);
-    const current = views[index];
+    const [index, select] = useState(() => Math.max(0, views.findIndex(view => view.src === product.image)));
+    const dialog = useRef(null);
+    const current = views[index] ?? views[0];
+    const showingCover = !current.side && current.src === product.image;
     const count = views.length;
     const move = step => select(i => (i + step + count) % count);
     const label = i => product.name + ' · ' + (i + 1) + ' of ' + count;
@@ -56,8 +58,8 @@ export default function ProductGallery({ product }) {
             move(event.key === 'ArrowLeft' ? -1 : 1);
         }
     }}>
-        <div className={'store-panel store-detail-image' + (index ? ' gallery-secondary' : '')}>
-            {index ? photo(current, label(index)) : <ProductImage fitArtwork product={product} />}
+        <div className={'store-panel store-detail-image' + (showingCover ? '' : ' gallery-secondary')}>
+            {showingCover ? <ProductImage fitArtwork product={product} /> : photo(current, label(index))}
             <button type="button" className="gallery-control gallery-expand" aria-label="Enlarge image"
                 onClick={() => dialog.current.showModal()}><Icon name="arrows-fullscreen" /></button>
             {controls}

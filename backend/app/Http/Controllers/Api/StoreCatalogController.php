@@ -14,7 +14,7 @@ class StoreCatalogController
     public function index(): JsonResponse
     {
         return response()->json(['data' => $this->availableCatalog()
-            ->with(['category', 'brandRecord', 'images' => fn ($query) => $query->where('is_primary', true)])
+            ->with(['category', 'brandRecord', 'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('id')])
             ->orderBy('id')->get()->map(fn (Product $product) => [
                 'id' => $product->id,
                 'name' => $product->name,
@@ -31,7 +31,10 @@ class StoreCatalogController
                 'rating' => $product->visible_rating === null ? null : round((float) $product->visible_rating, 1),
                 'reviewCount' => $product->visible_review_count,
                 'description' => $product->description,
-                'image' => ($image = $product->images->first()) ? asset($image->image_path) : null,
+                'image' => ($cover = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
+                    ? asset($cover->image_path) : null,
+                'images' => $product->images->pluck('image_path')->map(fn ($path) => asset($path))->values(),
+                'mediaManaged' => (bool) $product->media_managed,
             ])]);
     }
 

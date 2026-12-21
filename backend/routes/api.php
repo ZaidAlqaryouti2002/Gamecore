@@ -46,6 +46,9 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
     });
 });
 
+Route::get('product-media/{file}', \App\Http\Controllers\Api\ProductMediaController::class)
+    ->middleware('web')->where('file', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)');
+
 Route::get('auctions', [StoreAuctionController::class, 'index']);
 Route::prefix('store')->group(function () {
     Route::post('stripe/webhook', \App\Http\Controllers\Api\StripeCheckoutWebhook::class);
