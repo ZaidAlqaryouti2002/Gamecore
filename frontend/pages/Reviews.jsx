@@ -1,6 +1,7 @@
 import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
+import AdminRecordPicker from '../components/AdminRecordPicker.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ResourceDialog from '../components/ResourceDialog.jsx';
 import tables from '../admin-tables.json';
@@ -17,16 +18,17 @@ async function read(url, signal) {
     return payload;
 }
 
-function ReviewFields({ review, lookups }) {
+function prepareReview(values) {
+    if (!values.user_id || !values.product_id) throw new Error('Choose a customer and a product.');
+    return values;
+}
+
+function ReviewFields({ review }) {
     return <>
-        <label>Customer<select name="user_id" required defaultValue={review?.user_id ?? ''}>
-            <option value="">Choose customer</option>
-            {lookups.users.map(user => <option key={user.id} value={user.id}>{user.name}</option>)}
-        </select></label>
-        <label>Product<select name="product_id" required defaultValue={review?.product_id ?? ''}>
-            <option value="">Choose product</option>
-            {lookups.products.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
-        </select></label>
+        <AdminRecordPicker label="Customer" name="user_id" endpoint="lookups/customers" detailKey="email"
+            initialItem={review?.user} placeholder="Search by customer name or email…" emptyMessage="No customers found." />
+        <AdminRecordPicker label="Product" name="product_id" endpoint="lookups/review-products" detailKey="sku"
+            initialItem={review?.product} placeholder="Search by product name or SKU…" emptyMessage="No products found." />
         <label>Rating (1–5)<NumberInput name="rating" type="number" min={1} max={5} required defaultValue={review?.rating} /></label>
         <label>Comment<textarea name="comment" maxLength={5000} defaultValue={review?.comment ?? ''} /></label>
         <label>Visible<select name="is_visible" defaultValue={review && !Number(review.is_visible) ? '0' : '1'}>
@@ -65,11 +67,8 @@ export default function Reviews() {
         setOpening(true);
         setActionError('');
         try {
-            const [lookups, payload] = await Promise.all([
-                read('/api/admin/lookups'),
-                mode === 'edit' ? read(endpoint + '/' + review.id) : null,
-            ]);
-            setAction({ mode, lookups, record: payload?.data });
+            const payload = mode === 'edit' ? await read(endpoint + '/' + review.id) : null;
+            setAction({ mode, record: payload?.data });
         } catch (failure) {
             setActionError(failure.message);
         } finally {
@@ -121,13 +120,13 @@ export default function Reviews() {
                 <span>Page {page} of {result.last_page}</span>
                 <button type="button" disabled={page >= result.last_page} onClick={() => setPage(page + 1)}>Next</button>
             </nav>}
-            {action && <ResourceDialog resource="reviews" singular="review" action={action} onClose={() => setAction(null)} onSaved={notice => {
+            {action && <ResourceDialog resource="reviews" singular="review" action={action} prepareValues={prepareReview} onClose={() => setAction(null)} onSaved={notice => {
                 if (action.mode === 'add') { setSearch(''); setVisibility(''); setPage(1); }
                 setAction(null);
                 setMessage(notice);
                 setRevision(current => current + 1);
             }}>
-                {action.mode !== 'delete' && <ReviewFields review={action.record} lookups={action.lookups} />}
+                {action.mode !== 'delete' && <ReviewFields review={action.record} />}
             </ResourceDialog>}
         </section>
     </AdminLayout>;

@@ -22,7 +22,7 @@ class ReviewController extends AdminResourceController
 
     public function show(Review $review): JsonResponse
     {
-        return $this->data($review->load(['user:id,name', 'product:id,name']));
+        return $this->data($review->load(['user:id,name,email', 'product:id,name,sku']));
     }
 
     public function store(Request $request): JsonResponse
