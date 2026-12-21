@@ -49,13 +49,13 @@
     .customer-profile-form .store-button { justify-self: start; }
     .customer-profile-form .store-button:disabled { opacity: .55; }
     .customer-history { list-style: none; padding: 0; margin: 0; }
-    .customer-history li {
+    .customer-history > li {
         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(90px, auto);
         align-items: center; gap: 12px; padding: 14px 0;
         border-bottom: 1px solid var(--store-line); overflow-wrap: anywhere;
     }
     .customer-history a { font-weight: 750; }
-    .customer-history li > strong { min-inline-size: 0; font-variant-numeric: tabular-nums; }
+    .customer-history > li > strong { min-inline-size: 0; font-variant-numeric: tabular-nums; }
     .customer-history time { display: block; font-size: 13px; color: var(--store-muted); }
     .customer-history-status {
         justify-self: end; padding: 4px 9px; border-radius: 99px;
@@ -70,8 +70,8 @@
         .customer-account-layout { grid-template-columns: minmax(0, 1fr); }
         .customer-account-sidebar nav, .customer-account-actions { display: flex; flex-wrap: wrap; }
         .customer-account-sidebar nav button, .customer-account-actions .store-button { flex: 1; }
-        .customer-history li { grid-template-columns: minmax(0, 1fr) auto; }
-        .customer-history li > div { grid-column: 1 / -1; }
+        .customer-history > li { grid-template-columns: minmax(0, 1fr) auto; }
+        .customer-history > li > div { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) {
         .customer-account .store-button { transition: none; }
@@ -96,7 +96,7 @@
         .customer-account-sidebar nav button {
             justify-content: center; padding-inline: 5px; column-gap: 4px; font-size: 13px;
         }
-        .customer-history li > div:not(.customer-auction-actions) { grid-column: 1 / -1; }
+        .customer-history > li > div:not(.customer-auction-actions) { grid-column: 1 / -1; }
         .customer-history .customer-auction-actions { min-inline-size: 0; text-align: end; }
     }
 }
@@ -105,4 +105,19 @@
     .customer-account-sidebar nav button[aria-pressed="false"]:hover { background: var(--store-tint); }
     .customer-history a:hover { color: var(--store-action); }
 }
+}
+
+@scope (.gamecore-store) {
+    .customer-history > li > .customer-order-updates {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+    }
+    .customer-order-updates > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
+    .customer-order-updates > p > span { overflow-wrap: anywhere; }
+    .customer-order-timeline { padding: 6px 10px; border: 1px solid var(--store-line); border-radius: 8px; }
+    .customer-order-timeline summary { padding-block: 4px; font-weight: 650; cursor: pointer; }
+    .customer-order-timeline ol { display: grid; gap: 4px; margin: 6px 0 2px; padding-inline-start: 20px; }
+    .customer-order-timeline li > span { text-transform: capitalize; }
 }

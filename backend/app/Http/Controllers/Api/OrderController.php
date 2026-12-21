@@ -28,7 +28,7 @@ class OrderController extends AdminResourceController
 
     public function show(Order $order): JsonResponse
     {
-        return $this->data($order->load('items'));
+        return $this->data($order->load(['items', 'statusHistory']));
     }
 
     public function store(Request $request): JsonResponse
@@ -78,7 +78,7 @@ class OrderController extends AdminResourceController
             ])->save();
             $order->items()->saveMany($lines);
 
-            return $order->load('items');
+            return $order->load(['items', 'statusHistory']);
         }, 3);
 
         return $this->data($order, 201);
@@ -86,16 +86,21 @@ class OrderController extends AdminResourceController
 
     public function update(Request $request, Order $order): JsonResponse
     {
-        $fields = $request->validate($this->shippingRules($order->auction_id ? ['stripe'] : ['cod', 'card']) + [
-            'status' => ['required', Rule::in(self::STATUSES)],
+        $fields = $request->validate($this->shippingRules(['cod', 'card', 'stripe']) + [
+            'status' => ['required', Rule::in([...self::STATUSES, 'awaiting_payment'])],
+            'tracking_number' => ['sometimes', 'nullable', 'string', 'max:100'],
             'payment_status' => ['required', Rule::in(['pending', 'paid', 'failed', 'refunded'])],
         ]);
 
         $updated = DB::transaction(function () use ($fields, $order) {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
-            if ($locked->auction_id && ($fields['payment_status'] !== $locked->payment_status
-                || ($fields['status'] === 'cancelled' && $locked->status !== 'cancelled'))) {
-                throw ValidationException::withMessages(['status' => 'Auction payments and cancellations are managed through Stripe.']);
+            $stripe = $locked->auction_id || $locked->payment_method === 'stripe';
+            if (($fields['payment_method'] === 'stripe') !== (bool) $stripe) {
+                throw ValidationException::withMessages(['payment_method' => 'The payment method cannot be changed to or from Stripe.']);
+            }
+            if ($stripe && ($fields['payment_status'] !== $locked->payment_status
+                || ($locked->auction_id && $fields['status'] === 'cancelled' && $locked->status !== 'cancelled'))) {
+                throw ValidationException::withMessages(['status' => 'Stripe payment updates and auction cancellations are managed through checkout.']);
             }
             if ($locked->status !== $fields['status']) {
                 $next = match ($locked->status) {
@@ -114,7 +119,7 @@ class OrderController extends AdminResourceController
 
             $locked->forceFill($fields)->save();
 
-            return $locked->load('items');
+            return $locked->load(['items', 'statusHistory']);
         }, 3);
 
         return $this->data($updated);

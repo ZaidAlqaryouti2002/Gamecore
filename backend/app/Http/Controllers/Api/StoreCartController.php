@@ -199,9 +199,9 @@ class StoreCartController
 
     public function orders(Request $request): JsonResponse
     {
-        return response()->json(['data' => $request->user()->orders()->latest()->paginate(
-            15, ['id', 'total', 'status', 'created_at', 'auction_id', 'payment_status']
-        )]);
+        return response()->json(['data' => $request->user('customer')->orders()
+            ->with('statusHistory:id,order_id,previous_status,status,created_at')
+            ->latest()->paginate(15, ['id', 'total', 'status', 'created_at', 'auction_id', 'payment_status', 'tracking_number'])]);
     }
 
     private function lockCart(Request $request): Cart

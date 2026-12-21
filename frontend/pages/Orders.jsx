@@ -10,7 +10,8 @@ const [title, description, , , fieldsColumns, , filter] = tables.orders;
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
 
 const money = value => Number(value).toFixed(2);
-const displayStatus = value => value ? value[0].toUpperCase() + value.slice(1) : '—';
+const displayStatus = value => value ? (value[0].toUpperCase() + value.slice(1)).replaceAll('_', ' ') : '—';
+const eventDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 async function read(url, signal) {
     const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
@@ -19,35 +20,68 @@ async function read(url, signal) {
     return payload;
 }
 
+function StatusHistory({ events }) {
+    return <section className="management-card admin-order-history" aria-labelledby="order-status-history">
+        <h2 id="order-status-history">Status history</h2>
+        {events.length ? <ol>
+            {events.map(event => <li key={event.id}>
+                <div><strong>{displayStatus(event.status)}</strong>
+                    {event.previous_status && <span>From {displayStatus(event.previous_status)}</span>}
+                </div>
+                {event.created_at && <time dateTime={event.created_at}>{eventDate.format(new Date(event.created_at))}</time>}
+            </li>)}
+        </ol> : <p>No status changes have been recorded yet.</p>}
+    </section>;
+}
+
 function OrderDetails({ id }) {
     const [order, setOrder] = useState(null);
+    const [editing, setEditing] = useState(false);
+    const [revision, setRevision] = useState(0);
+    const [notice, setNotice] = useState('');
     const [error, setError] = useState('');
     useEffect(() => {
         const controller = new AbortController();
         read(endpoint + '/' + encodeURIComponent(id), controller.signal)
-            .then(result => setOrder(result.data))
+            .then(result => { setOrder(result.data); setError(''); })
             .catch(failure => { if (failure.name !== 'AbortError') setError(failure.message); });
         return () => controller.abort();
-    }, [id]);
+    }, [id, revision]);
     const facts = order && [
         ['Recipient', order.recipient_name], ['Phone', order.phone], ['City', order.city],
         ['Shipping address', order.shipping_address], ['Status', displayStatus(order.status)],
+        ['Tracking number', order.tracking_number],
         ['Payment method', order.payment_method?.toUpperCase()], ['Payment status', displayStatus(order.payment_status)],
         ['Total', money(order.total) + ' JOD'], ['Notes', order.notes],
         ['Order items', <OrderItems items={order.items} />],
     ];
     return <AdminLayout title={order ? '#GC-' + order.id : 'Order details'} activePage="Orders" description="Delivery, payment and order items.">
-        <section className="management-card" aria-labelledby="record-facts">
-            <header className="management-dialog-header">
-                <h2 id="record-facts">Details</h2>
-                <a className="management-back" href="/orders">Back to Orders</a>
-            </header>
-            {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading order...</p> : (
-                <dl className="management-facts">{facts.map(([label, value]) => <div key={label} className={['Shipping address', 'Notes', 'Order items'].includes(label) ? 'management-fact-wide' : undefined}>
-                    <dt>{label}</dt><dd>{(value || null) ?? '—'}</dd>
-                </div>)}</dl>
-            )}
-        </section>
+        <div className="admin-order-details">
+            <section className="management-card product-details" aria-labelledby="record-facts">
+                <header className="management-dialog-header">
+                    <h2 id="record-facts">Details</h2>
+                    <div className="admin-product-actions">
+                        <a className="dashboard-tool" href="/orders"><i className="bi bi-arrow-left" aria-hidden="true" /> Back to Orders</a>
+                        {order && !error && <button type="button" className="management-primary" onClick={() => setEditing(true)}>
+                            <i className="bi bi-pencil" aria-hidden="true" /> Edit order
+                        </button>}
+                    </div>
+                </header>
+                {notice && <p role="status">{notice}</p>}
+                {error ? <p role="alert">{error}</p> : !facts ? <p role="status">Loading order...</p> : (
+                    <dl className="management-facts">{facts.map(([label, value]) => <div key={label} className={['Shipping address', 'Notes', 'Order items'].includes(label) ? 'management-fact-wide' : undefined}>
+                        <dt>{label}</dt><dd>{(value || null) ?? '—'}</dd>
+                    </div>)}</dl>
+                )}
+                {editing && <ResourceDialog resource="orders" singular="order" action={{ mode: "edit", record: order }}
+                    onClose={() => setEditing(false)} onSaved={message => {
+                        setEditing(false);
+                        setNotice(message);
+                        setRevision(value => value + 1);
+                    }}><OrderFields order={order} /></ResourceDialog>}
+            </section>
+            {order && !error && <StatusHistory events={order.status_history ?? []} />}
+        </div>
     </AdminLayout>;
 }
 
@@ -86,7 +120,7 @@ function OrderList() {
         setActionError('');
         try {
             if (mode === 'add') {
-                const lookups = await read('/api/admin/lookups');
+                const lookups = await read('/api/admin/lookups?include=users');
                 setAction({ mode, lookups });
             } else {
                 const payload = await read(endpoint + '/' + order.id);

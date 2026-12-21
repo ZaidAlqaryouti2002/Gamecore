@@ -9,6 +9,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    protected static function booted(): void
+    {
+        static::created(fn (Order $order) => $order->recordStatus(null));
+
+        static::updated(function (Order $order) {
+            if ($order->wasChanged('status')) {
+                $order->recordStatus($order->getOriginal('status'));
+            }
+        });
+    }
+
+    private function recordStatus(?string $previous): void
+    {
+        $this->statusHistory()->make()->forceFill([
+            'previous_status' => $previous,
+            'status' => $this->status ?? 'pending',
+        ])->save();
+    }
+
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(OrderStatusChange::class)->orderBy('id');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

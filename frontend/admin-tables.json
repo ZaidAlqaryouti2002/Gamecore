@@ -291,6 +291,12 @@
                 "edit"
             ],
             [
+                "tracking_number",
+                "Tracking number",
+                "optional",
+                "edit"
+            ],
+            [
                 "notes",
                 "Notes",
                 "optional-textarea"

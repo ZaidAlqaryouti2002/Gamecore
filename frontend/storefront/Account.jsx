@@ -341,15 +341,16 @@ function AccountHistory({ section }) {
     }, [isOrders, page]);
 
     useEffect(() => {
-        if (!hasPendingAuctions) return;
+        if (!isOrders) return;
         const controller = new AbortController();
         const timer = setInterval(() => {
+            if (document.visibilityState === 'hidden') return;
             storeRequest('orders?page=' + page, { signal: controller.signal })
                 .then(({ data }) => { if (!controller.signal.aborted) setHistory(data); })
                 .catch(() => {});
-        }, 5000);
+        }, hasPendingAuctions ? 5000 : 15000);
         return () => { controller.abort(); clearInterval(timer); };
-    }, [hasPendingAuctions, page]);
+    }, [isOrders, hasPendingAuctions, page]);
 
     function goToPage(next) {
         setError('');
@@ -381,6 +382,16 @@ function AccountHistory({ section }) {
                         </>}
                         {isOrders && record.auction_id && record.status === 'awaiting_payment' && <Button variant="outline" href={shop('auctions/' + record.auction_id)}>View auction</Button>}
                     </div>
+                    {isOrders && (record.tracking_number || !!record.status_history?.length) && <div className="customer-order-updates">
+                        {record.tracking_number && <p><strong>Tracking number</strong><span>{record.tracking_number}</span></p>}
+                        {!!record.status_history?.length && <details className="customer-order-timeline">
+                            <summary>Status history</summary>
+                            <ol>{record.status_history.map(event => <li key={event.id}>
+                                <span>{event.status.replaceAll('_', ' ')}</span>
+                                {event.created_at && <time dateTime={event.created_at}>{paymentDeadline.format(new Date(event.created_at))}</time>}
+                            </li>)}</ol>
+                        </details>}
+                    </div>}
                 </li>
             ))}
         </ul>
