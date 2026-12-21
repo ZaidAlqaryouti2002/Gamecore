@@ -281,12 +281,22 @@ body:has(.dashboard) {
     background: var(--gamecore-white);
     box-shadow: var(--dashboard-menu-shadow);
 }
-.dashboard-tool-panel a {
+.dashboard-tool-panel :is(a, .dashboard-export-action) {
     display: block;
     padding: 5px 8px;
     border-radius: 6px;
     text-decoration: none;
 }
+.dashboard-export-action {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.dashboard-export-action:disabled { opacity: .65; cursor: default; }
 .dashboard-tool-panel a[aria-current] { background: var(--gamecore-tint); }
 .dashboard-metric-switch {
     display: inline-flex;
@@ -459,7 +469,7 @@ body:has(.dashboard) {
 
 @media (hover: hover) and (pointer: fine) {
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--gamecore-orange); }
-.dashboard-tool-panel a:hover { background: var(--gamecore-tint); }
+.dashboard-tool-panel :is(a, .dashboard-export-action:enabled):hover { background: var(--gamecore-tint); }
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-period-options label:is(:hover, :has(:checked)) { background: var(--gamecore-tint); }
 .dashboard-calendar button:enabled:hover { background-color: var(--gamecore-tint); }

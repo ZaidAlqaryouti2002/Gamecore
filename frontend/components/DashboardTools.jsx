@@ -1,4 +1,5 @@
 import React from 'react';
+import ProductSalesExport from './ProductSalesExport.jsx';
 
 const periods = [
     ['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'],
@@ -17,6 +18,7 @@ export default function DashboardTools({ period, start, end, today }) {
                     {[['Categories', 'tags'], ['Products', 'box-seam'], ['Orders', 'receipt']].map(([name, icon]) => (
                         <a key={name} href={'/' + name.toLowerCase()}><i className={'bi bi-' + icon} aria-hidden="true" /> Manage {name}</a>
                     ))}
+                    <ProductSalesExport />
                 </nav>
             </details>
             <details name="dashboard-tools">
