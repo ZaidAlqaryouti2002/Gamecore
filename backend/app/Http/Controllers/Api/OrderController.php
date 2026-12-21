@@ -49,7 +49,7 @@ class OrderController extends AdminResourceController
 
             foreach ($items as $item) {
                 $product = Product::query()->lockForUpdate()->find($item['product_id']);
-                if (! $product || ! $product->is_active || $product->stock < $item['quantity'] || $product->auctions()->blocksStorePurchase()->exists()) {
+                if (! $product || ! $product->is_active || $product->auction_only || $product->stock < $item['quantity'] || $product->auctions()->blocksStorePurchase()->exists()) {
                     throw ValidationException::withMessages(['items' => 'A selected product is unavailable or has insufficient stock.']);
                 }
 

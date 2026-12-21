@@ -4,7 +4,7 @@ import { adminRequest } from '../adminRequest.js';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 
 const groups = [
-    ['Main menu', [['Dashboard', 'grid'], ['Categories', 'tag'], ['Products', 'box-seam']]],
+    ['Main menu', [['Dashboard', 'grid'], ['Categories', 'tag'], ['Products', 'box-seam'], ['Auctions', 'clock']]],
     ['Management', [['Users', 'people'], ['Orders', 'receipt'], ['Reviews', 'star']]],
 ];
 

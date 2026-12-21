@@ -69,7 +69,7 @@ class StoreCartController
         $items = DB::transaction(function () use ($request, $guestItems) {
             $cart = $this->lockCart($request);
             $products = Product::query()->whereKey(array_keys($guestItems))
-                ->where('is_active', true)->whereHas('category', fn ($query) => $query->where('is_active', true))
+                ->where('is_active', true)->where('auction_only', false)->whereHas('category', fn ($query) => $query->where('is_active', true))
                 ->whereDoesntHave('auctions', fn ($query) => $query->blocksStorePurchase())
                 ->orderBy('id')->lockForUpdate()->get();
 
@@ -214,7 +214,7 @@ class StoreCartController
 
     private function checkStock(Product $product, int $quantity): void
     {
-        if (! $product->is_active || ! $product->category()->where('is_active', true)->exists()
+        if (! $product->is_active || $product->auction_only || ! $product->category()->where('is_active', true)->exists()
             || $product->stock < $quantity || $product->auctions()->blocksStorePurchase()->exists()) {
             throw ValidationException::withMessages(['quantity' => 'Availability changed for '.$product->name.'.']);
         }

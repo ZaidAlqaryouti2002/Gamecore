@@ -37,7 +37,7 @@ class ProductController extends AdminResourceController
                 'url' => $this->imageUrl($image->image_path),
                 'cover' => (bool) $image->is_primary,
             ]),
-            'store_visible' => $product->is_active && $product->category?->is_active
+            'store_visible' => ! $product->auction_only && $product->is_active && $product->category?->is_active
                 && ! $product->auctions()->blocksStorePurchase()->exists(),
         ]]);
     }
@@ -208,7 +208,7 @@ class ProductController extends AdminResourceController
             'brand_id' => ['sometimes', 'nullable', 'integer', 'exists:brands,id'],
             'brand' => ['nullable', 'string', 'max:255'],
             'platform' => ['nullable', 'string', 'max:255'],
-            'condition' => ['sometimes', 'required', Rule::in(['new', 'used'])],
+            'condition' => ['sometimes', 'required', Rule::in(! $product->exists ? ['new'] : ($product->auction_only ? ['used'] : ['new', 'used']))],
             'price' => [$required, 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
             'sale_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'lt:price'],
             'stock' => [$required, 'integer', 'between:0,4294967295'],

@@ -45,7 +45,7 @@ Artisan::command('auctions:relist {auction} {--hours=72}', function () {
         $product = $original->product()->lockForUpdate()->firstOrFail();
         $canRelist = $original->status === 'closed'
             && (($original->winning_bid_id === null && ! $original->bids()->exists()) || $original->payment_expired_at !== null)
-            && $product->is_active
+            && \App\Models\Product::query()->eligibleForAuction()->whereKey($product->id)->exists()
             && ! $product->auctions()->where('id', '>', $original->id)->exists();
         if (! $canRelist) {
             return null;

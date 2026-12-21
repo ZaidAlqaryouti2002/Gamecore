@@ -293,6 +293,7 @@ class StoreCatalogController
             ->withAvg(['reviews as visible_rating' => fn ($query) => $query->where('is_visible', true)], 'rating')
             ->withCount(['reviews as visible_review_count' => fn ($query) => $query->where('is_visible', true)])
             ->where('is_active', true)
+            ->where('auction_only', false)
             ->whereHas('category', fn ($query) => $query->where('is_active', true))
             ->whereDoesntHave('auctions', fn ($query) => $query->blocksStorePurchase());
     }

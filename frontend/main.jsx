@@ -6,6 +6,7 @@ import '../backend/public/css/admin-dashboard.css';
 import './vendor/bootstrap-icons/bootstrap-icons.min.css';
 import './navigation.css';
 import Orders from './pages/Orders.jsx';
+import Auctions from './pages/Auctions.jsx';
 import Users from './pages/Users.jsx';
 import Products from './pages/Products.jsx';
 import Categories from './pages/Categories.jsx';
@@ -19,6 +20,7 @@ const screens = {
     dashboard: <Dashboard />,
     insights: <Insights />,
     categories: <Categories />,
+    auctions: <Auctions detailId={window.location.pathname.split('/')[2]} />,
     profile: <Profile />,
     products: <Products detailId={window.location.pathname.split('/')[2]} />,
     orders: <Orders detailId={window.location.pathname.split('/')[2]} />,

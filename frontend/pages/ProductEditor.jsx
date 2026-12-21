@@ -71,7 +71,13 @@ function ProductFields({ product, categories, brands, names }) {
                 <option value="1">Yes</option><option value="0">No</option>
             </select>;
         } else if (type === 'condition') {
-            control = <select name={name} defaultValue={product?.condition ?? "new"} required>
+            if (!product || Number(product.auction_only)) {
+                return <div key={name} className="management-facts management-fact-wide">
+                    <div><strong>{label}</strong> <span className="management-status">{product ? "Used · auction only" : "New"}</span></div>
+                    <input type="hidden" name={name} value={product ? "used" : "new"} />
+                </div>;
+            }
+            control = <select name={name} defaultValue={product.condition ?? "new"} required>
                 <option value="new">New</option><option value="used">Used</option>
             </select>;
         } else if (type === 'textarea') {

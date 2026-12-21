@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAuctionController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\OrderController;
@@ -34,16 +35,46 @@ Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () 
     Route::get('products/insights', \App\Http\Controllers\Api\ProductInsightsController::class);
     Route::post('products/insights/summary', [ \App\Http\Controllers\Api\ProductInsightsController::class, 'summarize'])->middleware('throttle:6,1');
     Route::apiResource('products', ProductController::class);
+    Route::get('auctions/products', [AdminAuctionController::class, 'products']);
+    Route::get('auctions', [AdminAuctionController::class, 'index']);
+    Route::post('auctions', [AdminAuctionController::class, 'store']);
+    Route::get('auctions/{auction}', [AdminAuctionController::class, 'show'])->whereNumber('auction');
+    Route::get('auctions/{auction}/bids', [AdminAuctionController::class, 'bids'])->whereNumber('auction');
+    Route::patch('auctions/{auction}/schedule', [AdminAuctionController::class, 'reschedule'])->whereNumber('auction');
+    Route::post('auctions/{auction}/cancel', [AdminAuctionController::class, 'cancel'])->whereNumber('auction');
+    Route::post('auctions/{auction}/relist', [AdminAuctionController::class, 'relist'])->whereNumber('auction');
     Route::apiResource('users', CustomerController::class);
     Route::apiResource('orders', OrderController::class);
     Route::apiResource('reviews', ReviewController::class);
 
-    Route::get('/lookups', function () {
+    Route::get('/lookups', function (\Illuminate\Http\Request $request) {
         return response()->json([
             'users' => User::query()->where('role', 'user')->orderBy('name')->get(['id', 'name']),
-            'products' => Product::query()->orderBy('name')->get(['id', 'name']),
+            'products' => $request->query('include') === 'users' ? [] : Product::query()->orderBy('name')->get(['id', 'name']),
         ]);
     });
+
+    Route::get('/lookups/{type}', function (\Illuminate\Http\Request $request, string $type) {
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
+        if ($type === 'customers') {
+            $query = User::query()->where('role', 'user');
+            $detail = 'email';
+        } else {
+            $query = Product::query();
+            $detail = 'sku';
+            if ($type === 'order-products') {
+                $query->where('is_active', true)->where('auction_only', false)->where('stock', '>', 0)
+                    ->whereDoesntHave('auctions', fn ($auctions) => $auctions->blocksStorePurchase());
+            }
+        }
+
+        if ($search !== null && $search !== '') {
+            $query->where(fn ($matches) => $matches->where('name', 'like', '%'.$search.'%')
+                ->orWhere($detail, 'like', '%'.$search.'%'));
+        }
+
+        return response()->json($query->orderBy('name')->orderBy('id')->paginate(8, ['id', 'name', $detail]));
+    })->whereIn('type', ['customers', 'order-products', 'review-products']);
 });
 
 Route::get('product-media/{file}', \App\Http\Controllers\Api\ProductMediaController::class)
