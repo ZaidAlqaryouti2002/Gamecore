@@ -49,7 +49,7 @@
 .slide-content { display: grid; justify-items: start; padding: 24px 8px 24px clamp(65px, 6vw, 88px); max-width: 55%; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .campaign { animation: home-enter 360ms ease-out both; }
-    .campaign-dots button::after { transition: width 220ms ease, background-color 220ms ease; }
+    .campaign-dots button::after { transition: width 220ms ease, background-color var(--store-hover-transition); }
     .slide-content { transition: transform 400ms ease-out; }
     .platform-links a::before { transition: background-color var(--store-hover-transition); }
 }

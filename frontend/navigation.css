@@ -61,3 +61,123 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
+
+.admin-product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.admin-product-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 16px;
+}
+.admin-product-photos { min-width: 0; }
+.admin-product-photo, .admin-product-no-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--gamecore-border);
+    border-radius: 8px;
+    background: var(--gamecore-page);
+}
+.admin-product-photo { display: block; object-fit: contain; padding: 8px; }
+.admin-product-no-photo {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--gamecore-muted);
+}
+.admin-product-thumbnails { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.admin-product-thumbnails button { width: 52px; height: 52px; padding: 3px; }
+.admin-product-thumbnails img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.admin-product-thumbnails button[aria-pressed="true"] { border-color: var(--gamecore-accent); }
+.admin-product-summary { display: grid; gap: 16px; min-width: 0; }
+.admin-product-facts h3 { margin: 0 0 8px; font-size: 16px; }
+.admin-product-description {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--gamecore-page);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+    .admin-product-overview { grid-template-columns: minmax(0, 1fr); }
+    .admin-product-photos { max-width: 420px; }
+}
+
+.admin-main:has(.product-editor) { --product-editor-gutter: clamp(12px, 2vw, 18px); }
+.admin-main:has(.product-editor) .admin-topbar { padding-inline: var(--product-editor-gutter); }
+.admin-main:has(.product-editor) .admin-topbar-heading { padding-inline-start: 0; }
+.admin-content:has(> .product-editor) { padding: 6px var(--product-editor-gutter) 16px; }
+.product-editor { display: grid; gap: 10px; }
+.product-editor-fields { display: grid; gap: 12px; min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.product-editor-section h2, .product-preview-header h2 { margin: 0 0 10px; font-size: 20px; }
+.product-editor-section > p, .product-preview-header p { margin: 8px 0 0; color: var(--gamecore-muted); }
+.product-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.product-editor-grid > label, .product-editor-grid .management-items > label, .product-image-upload { display: grid; gap: 5px; font-weight: 600; min-inline-size: 0; }
+.product-editor-grid label:has(input[name="sku"]) { grid-column: 1 / -1; }
+.product-editor-grid :is(input, select, textarea, .gc-number) { width: 100%; min-width: 0; }
+.product-editor-grid textarea { min-block-size: 90px; resize: vertical; }
+.product-image-upload input { width: 100%; }
+.product-editor-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; list-style: none; padding: 0; margin: 12px 0 0; }
+.product-editor-images li { max-width: 230px; min-width: 0; padding: 6px; border: 1px solid var(--gamecore-border); border-radius: 8px; }
+.product-editor-images img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--gamecore-page); border-radius: 6px; }
+.product-image-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.product-image-actions button { min-height: 32px; padding: 4px 7px; font-size: 13px; }
+.product-image-actions button[aria-pressed="true"] { background: var(--gamecore-tint); border-color: var(--gamecore-accent); }
+.product-editor-actions, .product-preview-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.product-editor-actions { justify-content: flex-end; }
+.product-preview-header { justify-content: space-between; margin-bottom: 12px; }
+.product-preview-header h2 { margin-bottom: 0; }
+.product-preview-header button { color: var(--gamecore-dark); background: var(--gamecore-white); }
+.product-editor-preview { border-radius: 10px; padding: clamp(12px, 2vw, 24px); }
+.management-toolbar > a[data-add] { min-height: 38px; }
+@media (max-width: 620px) {
+    .product-editor-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.product-editor-back { justify-self: start; padding-inline: 12px; }
+
+.admin-content:has(> .admin-auction-details) { padding: 6px clamp(12px, 2vw, 18px) 16px; }
+.admin-auction-details { display: grid; gap: 12px; }
+.admin-auction-details .management-dialog-header { margin-bottom: 6px; gap: 10px; }
+.admin-auction-details section > h2 { margin: 0 0 8px; font-size: 20px; }
+
+.admin-record-picker { min-inline-size: 0; margin: 0 0 2px; padding: 0; border: 0; }
+.admin-record-picker legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.admin-record-picker .admin-record-search { display: flex; gap: 8px; }
+.admin-record-search input { flex: 1; }
+.admin-record-results { list-style: none; margin: 6px 0 0; padding: 3px; max-block-size: min(210px, 32dvh); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--gamecore-border); border-radius: 8px; }
+.admin-record-results li + li { margin-top: 2px; }
+.admin-record-results button { display: grid; gap: 2px; width: 100%; text-align: start; border-color: transparent; }
+.admin-record-picker :is(strong, small) { display: block; overflow-wrap: anywhere; }
+.admin-record-picker small { color: var(--gamecore-muted); }
+.admin-record-selected { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: var(--gamecore-page); border: 1px solid var(--gamecore-border); border-radius: 8px; }
+.admin-record-message { margin: 8px 0 0; }
+.admin-record-pages { margin-top: 6px; }
+
+.admin-record-trigger { width: 100%; text-align: start; }
+.admin-record-trigger i { margin-inline-end: 4px; }
+.admin-record-selected + .admin-record-search { margin-top: 6px; }
+.management-line:has(> .admin-record-picker[data-picker-open]) { align-items: start; }
+.management-line:has(> .admin-record-picker[data-picker-open]) > button { align-self: end; }
+@media (max-width: 600px) { .management-line > .admin-record-picker { grid-column: 1 / -1; } }
+
+.admin-content:has(> .admin-order-details) { padding: 6px clamp(12px, 2vw, 18px) 16px; }
+.admin-order-details { display: grid; gap: 12px; }
+.admin-order-history h2 { margin: 0 0 8px; font-size: 20px; }
+.admin-order-history p { margin: 0; color: var(--gamecore-muted); }
+.admin-order-history ol { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.admin-order-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-block: 9px; }
+.admin-order-history li + li { border-top: 1px solid var(--gamecore-border); }
+.admin-order-history li div { display: grid; gap: 2px; }
+.admin-order-history li :is(span, time) { color: var(--gamecore-muted); font-size: 13px; }
+
+.auction-product-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.auction-product-mode:has(> strong) { justify-content: space-between; }
+.auction-product-mode > button > i { margin-inline-end: 5px; }

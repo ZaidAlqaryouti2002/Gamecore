@@ -238,22 +238,25 @@ body:has(.dashboard) {
     .admin-theme-toggle + .dashboard-header-tools { margin-inline-start: 0; }
 }
 .dashboard-tool {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    min-height: var(--admin-button-height);
     padding: 6px 10px;
     border: 1px solid var(--gamecore-border);
-    border-radius: 8px;
-    font-size: 12px;
+    border-radius: var(--admin-button-radius);
+    background-color: var(--gamecore-white);
+    color: var(--gamecore-dark);
+    font: inherit;
+    text-decoration: none;
     font-weight: 600;
     cursor: pointer;
     list-style: none;
     white-space: nowrap;
 }
 .dashboard-header-tools .dashboard-tool {
-    padding: 8px 13px;
-    font-size: 13px;
-    border-radius: var(--dashboard-radius, 10px);
+    padding: 6px 12px;
     background: var(--gamecore-white);
     box-shadow: var(--dashboard-shadow);
 }
@@ -263,8 +266,9 @@ body:has(.dashboard) {
     width: max-content;
     max-width: min(240px, 55vw);
 }
+@media (pointer: coarse) { .dashboard-tool { min-height: 44px; } }
 .dashboard-tool::-webkit-details-marker { display: none; }
-.dashboard-tool i { color: var(--gamecore-accent); }
+.dashboard-tool i { color: inherit; }
 .dashboard-tool-panel {
     position: absolute;
     z-index: 2;
@@ -347,18 +351,17 @@ body:has(.dashboard) {
     border-color: var(--filter-focus);
     background: radial-gradient(circle, var(--filter-focus) 46%, transparent 52%);
 }
-.dashboard-period-options input:focus-visible { outline: none; }
+.dashboard-period-options input:focus-visible { outline-offset: 2px; }
 @media (forced-colors: active) {
     .dashboard-period-options input { appearance: auto; }
 }
 .dashboard-period-options label:is(:has(:checked)) { background: var(--gamecore-tint); }
-.dashboard-period-options label:has(:checked) { border-color: var(--gamecore-accent); }
 .dashboard-revenue-filter-form :is(input[type="date"], button) {
     min-width: 0;
-    min-height: 36px;
+    min-height: var(--admin-button-height);
     padding: 4px 8px;
     border: 1px solid var(--gamecore-border);
-    border-radius: 6px;
+    border-radius: var(--admin-button-radius);
     background: var(--gamecore-white);
     color: var(--gamecore-dark);
     font: inherit;
@@ -454,11 +457,14 @@ body:has(.dashboard) {
     }
 }
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--gamecore-orange); }
 .dashboard-tool-panel a:hover { background: var(--gamecore-tint); }
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-period-options label:is(:hover, :has(:checked)) { background: var(--gamecore-tint); }
-.dashboard-calendar button:enabled:hover { background: var(--gamecore-tint); }.dashboard-header-tools .dashboard-tool:hover { background: var(--gamecore-tint); }
+.dashboard-calendar button:enabled:hover { background-color: var(--gamecore-tint); }
+.dashboard-tool:not(:disabled):where(:not(.dashboard-insights-button, .dashboard-recent-heading *)):hover { background-color: var(--gamecore-tint-hover); }
+.dashboard-metric-switch button[aria-pressed='false']:hover { background-color: var(--gamecore-tint-hover); }
+.dashboard-metric-switch button[aria-pressed='true']:hover { background-color: var(--gamecore-primary-hover); }
 :is(.dashboard, .product-details) .dashboard-insights-button:hover { background-color: var(--gamecore-primary-hover); }
 }

@@ -3,7 +3,7 @@ import { Button, Icon, Price, ProductImage } from './StoreControls.jsx';
 import { discount, productOptions, shop } from './storefrontData.js';
 
 // Avoid restoring pointer focus on Back while preserving keyboard navigation.
-function releasePointerFocus(event) {
+export function releasePointerFocus(event) {
     if (event.detail > 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         event.currentTarget.blur();
     }

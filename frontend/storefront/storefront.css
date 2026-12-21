@@ -13,7 +13,7 @@
 
 @scope (.gamecore-store) {
     :scope {
-        --store-hover-transition: 150ms ease-out;
+        --store-hover-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
         --store-primary-fill: #ffffff;
         --store-primary-text: #171126;
         --store-primary-fill-hover: #e9e7f2;
@@ -171,7 +171,8 @@
         border-radius: 8px;
         font-weight: 700;
         text-align: center;
-        transition: background-color var(--store-hover-transition);
+        transition: background-color var(--store-hover-transition), border-color var(--store-hover-transition),
+            color var(--store-hover-transition);
     }
     .store-button--primary { color: var(--store-primary-text); background: var(--store-primary-fill); }
     :is(.store-home, .store-card-bottom, .store-buy) .store-button--primary {
@@ -185,6 +186,7 @@
         :is(.store-text-button, .store-search button, .store-footer nav a, .store-filter-choice,
             .store-checkout-method, .store-support-faq summary, .store-comparison-matches button,
             .store-comparison th a, .customer-account-sidebar nav button, .customer-history a,
+            .store-icon-button, .store-filter-more, .store-compare-trigger, .store-product-help,
             .gc-number .gc-steppers > span, .gc-launch, .gc-chat > header button, .gc-prompts button,
             .gc-chat > form button, .gc-reply > a, .gallery-control, .gallery-thumbs button) {
             transition: background-color var(--store-hover-transition), border-color var(--store-hover-transition),
@@ -466,6 +468,7 @@
     .store-auction-offer-meta { font-weight: 750; }
     .store-auction-detail .store-product-offer .store-price { font-family: var(--store-display); }
     .store-auction-bid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    .store-auction-bid > .store-button { min-height: var(--store-button-height); }
     .store-auction-bid p { grid-column: 1 / -1; margin-top: 0; }
     .store-auction-bid-error {
         display: flex; align-items: baseline; gap: 8px;
@@ -1158,14 +1161,20 @@
     }
 }
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
-
+@media (hover: hover) and (pointer: fine) {
 @scope (.gamecore-store) {
-    a:hover { text-decoration: none; }
     .store-button:hover { text-decoration: none; }
     .store-button--primary:hover:not(:disabled) { background: var(--store-primary-fill-hover); }
     .store-button--outline:hover:not(:disabled) { background: var(--store-hover-tint); border-color: var(--store-action); }
     .store-button--dark:hover { background: #354b9d; }
+    .store-icon-button:hover { background: var(--store-hover-tint); text-decoration: none; }
+}
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+
+@scope (.gamecore-store) {
+    a:hover { text-decoration: none; }
     .store-text-button:hover { color: var(--store-ink); }
     .store-brand:hover { text-decoration: none; }
     .store-nav-item:is(:hover, :has(> .store-nav-toggle[aria-expanded="true"]))::before { background-color: var(--store-hover-tint); }
@@ -1191,7 +1200,6 @@
     .store-nav a:is(:hover, [aria-current="page"]) { color: var(--store-ink); text-decoration: none; }
     .store-nav a:hover { text-decoration: none; }
     .store-search button:hover { background-color: var(--store-hover-tint); }
-    .store-icon-button:hover { background: var(--store-hover-tint); text-decoration: none; }
     .store-footer nav a:hover { background: var(--store-hover-tint); color: var(--store-ink); }
     :is(.store-purchase-card, .store-match-card, .home-explore-card):hover {
         border-color: var(--store-action);

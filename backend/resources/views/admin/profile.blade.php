@@ -37,7 +37,7 @@
             @endforeach
 
             <footer>
-                <a class="management-back" href="{{ route('admin.dashboard') }}">Cancel</a>
+                <a class="dashboard-tool" href="{{ route('admin.dashboard') }}">Cancel</a>
                 <button class="management-primary" type="submit">Save changes</button>
             </footer>
         </form>

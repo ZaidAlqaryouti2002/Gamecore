@@ -19,24 +19,24 @@
 .management-search { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .management-search input { width: min(230px, 60vw); }
 .management-card :is(button, input, select, textarea) {
-    min-height: 38px;
+    min-height: var(--admin-button-height);
     padding: 6px 10px;
     border: 1px solid var(--gamecore-border);
-    border-radius: 8px;
+    border-radius: var(--admin-button-radius);
     background: var(--gamecore-white);
     color: var(--gamecore-dark);
     font: inherit;
 }
-.management-card button { cursor: pointer; }
+.management-card button { cursor: pointer; font-weight: 600; }
 .management-card button:disabled { opacity: .55; cursor: default; }
 .management-card .management-primary { border-color: transparent; background: var(--gamecore-primary); font-weight: 700; }
 [data-status] { margin: 8px 0; color: var(--gamecore-muted); }
 [data-status]:empty { display: none; }
 .management-table-wrap { overflow-x: auto; margin-top: 12px; border-radius: 8px; }
 .management-card table { width: 100%; min-width: 460px; border-collapse: collapse; text-align: center; }
-.management-card th, .management-card td { padding: 10px 12px; vertical-align: middle; border-bottom: 1px solid var(--gamecore-border); overflow-wrap: anywhere; }
+.management-card th, .management-card td { padding: 10px 12px; vertical-align: middle; border-bottom: 1px solid var(--gamecore-border); overflow-wrap: break-word; }
 .management-card thead { background: var(--gamecore-page); color: var(--gamecore-muted); }
-.management-card thead th { font-weight: 600; text-align: center; }
+.management-card thead th { font-weight: 600; text-align: center; white-space: nowrap; }
 .management-card tr > :first-child { text-align: start; }
 .management-card thead th:last-child { width: 1%; text-align: center; white-space: nowrap; overflow-wrap: normal; }
 .management-card tr > :last-child { padding-inline: 12px; }
@@ -58,7 +58,7 @@
 .management-dialog {
     width: min(640px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
-    padding: 10px 16px 14px;
+    padding: 14px clamp(14px, 3vw, 20px) 16px;
     border: 1px solid var(--gamecore-border);
     border-radius: 12px;
     color: var(--gamecore-dark);
@@ -67,11 +67,11 @@
 .management-dialog::backdrop { background: rgb(16 13 28 / 65%); }
 .management-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
 .management-dialog h2 { margin: 0; line-height: 1.2; }
-.management-dialog [data-fields] { display: grid; gap: 8px 10px; }
+.management-dialog [data-fields] { display: grid; gap: 12px; }
 .management-dialog label { display: grid; gap: 4px; font-weight: 600; }
 .management-dialog label :is(input, select, textarea) { width: 100%; }
 .management-dialog textarea { min-height: 70px; resize: vertical; }
-.management-dialog footer { justify-content: flex-end; margin-top: 10px; }
+.management-dialog footer { justify-content: flex-end; margin-top: 18px; }
 .management-error { color: var(--gamecore-danger-text); white-space: pre-line; }
 .management-items { display: grid; gap: 8px; margin: 0; padding: 8px; border: 1px solid var(--gamecore-border); }
 .management-line { display: grid; grid-template-columns: minmax(0, 1fr) 75px auto; gap: 6px; align-items: end; }
@@ -100,22 +100,34 @@
 .management-status:is([data-state="processing"], [data-state="shipped"]) { background: var(--admin-info-bg); color: var(--admin-info-text); }
 .management-status[data-state="cancelled"] { background: var(--admin-danger-bg); color: var(--admin-status-danger); }
 
-.management-dialog .management-dialog-header { padding-bottom: 10px; border-bottom: 1px solid var(--gamecore-border); }
-.management-dialog-header > button[aria-label="Close"] {
+.management-dialog .management-dialog-header {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gamecore-border);
+}
+.management-dialog .management-dialog-header > button[aria-label="Close"] {
     display: grid;
     flex: none;
     place-items: center;
-    width: 28px;
-    min-height: 28px;
+    inline-size: 40px;
+    block-size: 40px;
+    min-block-size: 40px;
     padding: 0;
-    border-color: var(--admin-danger-border);
-    background: var(--admin-danger-bg);
-    color: var(--gamecore-danger-text);
-    font-size: 12px;
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--gamecore-muted);
+    font-size: 16px;
+    line-height: 1;
+}
+@media (pointer: coarse) {
+    .management-dialog .management-dialog-header > button[aria-label="Close"] {
+        inline-size: 44px;
+        block-size: 44px;
+    }
 }
 .management-dialog [data-fields] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.management-dialog [data-fields] > :is(label:has(textarea), fieldset) { grid-column: 1 / -1; }
-.management-dialog footer { padding-top: 8px; border-top: 1px solid var(--gamecore-border); }
+.management-dialog [data-fields] > :is(label:has(textarea, input[name="sku"]), fieldset) { grid-column: 1 / -1; }
+.management-dialog footer button { min-inline-size: 76px; padding-inline: 14px; }
 .management-delete { width: min(420px, calc(100% - 24px)); }
 .management-card .management-danger { background: #782039; border-color: transparent; color: #fff; font-weight: 700; }
 .management-back { color: var(--gamecore-accent); font-weight: 600; }
@@ -148,7 +160,6 @@
 .management-table-wrap { max-inline-size: 100%; overscroll-behavior-x: contain; }
 .management-card .management-dialog { overflow: auto; overscroll-behavior: contain; }
 .management-dialog-header > h2 { min-inline-size: 0; overflow-wrap: anywhere; }
-.management-dialog-header > button[aria-label="Close"] { min-inline-size: 44px; min-block-size: 44px; }
 
 @media (max-width: 600px) {
     .management-search { flex: 1 0 100%; }
@@ -164,18 +175,20 @@
 }
 
 @media (max-width: 600px) {
-    .management-dialog { padding-inline: 12px; }
     .management-line { grid-template-columns: minmax(0, 1fr) minmax(64px, auto) auto; }
     .management-line label:first-child { grid-column: 1 / -1; }
     .management-line label:nth-child(2) { grid-column: 2; }
     .management-line button { min-inline-size: 44px; min-block-size: 44px; }
 }
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
-.management-card button:hover { background: var(--gamecore-tint); }
+@media (hover: hover) and (pointer: fine) {
+.management-card button:where(:enabled:hover):not(:where(.management-primary, .management-danger)) { background-color: var(--gamecore-tint-hover); }
 .management-card tbody tr:hover { background: var(--gamecore-tint); }
 .management-row-actions button:hover { background: var(--gamecore-tint-hover); }
 .management-row-actions button:has(.bi-trash3):hover { background: var(--admin-danger-hover); }
-.management-dialog-header > button[aria-label="Close"]:hover { background: var(--admin-danger-close-hover); }
-.management-card .management-danger:hover { background: #992e49; }
+.management-dialog .management-dialog-header > button[aria-label="Close"]:enabled:hover {
+    background-color: var(--gamecore-tint-hover);
+    color: var(--gamecore-dark);
+}
+.management-card .management-danger:enabled:hover { background-color: #992e49; }
 }

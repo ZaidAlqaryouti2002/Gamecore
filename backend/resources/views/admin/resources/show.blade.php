@@ -13,7 +13,7 @@
     <section class="management-card" aria-labelledby="record-facts">
         <header class="management-dialog-header">
             <h2 id="record-facts">Details</h2>
-            <a class="management-back" href="{{ route('admin.'.$resource.'.index') }}">
+            <a class="dashboard-tool" href="{{ route('admin.'.$resource.'.index') }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to {{ ucfirst($resource) }}
             </a>
         </header>

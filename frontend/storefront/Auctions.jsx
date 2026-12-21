@@ -1,3 +1,4 @@
+import { releasePointerFocus } from './ProductCard.jsx';
 import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
@@ -114,7 +115,7 @@ function AuctionList() {
             <p className="store-auction-count" role="status">{results.length} {results.length === 1 ? 'auction' : 'auctions'}</p>
             {visible.length ? <div className="store-product-grid">
                 {visible.map(auction => <a className="store-panel store-product-card store-purchase-card store-auction-card"
-                    key={auction.id} href={shop(detailsUrl(auction.id))}>
+                    key={auction.id} href={shop(detailsUrl(auction.id))} onClick={releasePointerFocus}>
                     <div className="store-card-image"><ProductImage product={auction} /></div>
                     <div className="store-card-meta">
                         <span>{conditionLabel(auction.condition)}</span>

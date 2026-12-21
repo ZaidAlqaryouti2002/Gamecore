@@ -58,7 +58,7 @@
             <button type="button" data-next>Next</button>
         </nav>
         @if ($fields)
-            <dialog class="management-dialog">
+            <dialog class="management-dialog" aria-labelledby="management-dialog-title">
                 <div class="management-dialog-header">
                     <h2 id="management-dialog-title"></h2>
                     <button type="button" aria-label="Close" data-close><i class="bi bi-x-lg" aria-hidden="true"></i></button>

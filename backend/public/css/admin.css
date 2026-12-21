@@ -22,7 +22,10 @@
     --gamecore-primary: #c4c9ff;
     --gamecore-on-primary: #282829;
     --gamecore-danger-text: #ffabab;
-    --gamecore-primary-hover: #e9e7f2;
+    --admin-button-height: 38px;
+    --admin-button-radius: 8px;
+    --admin-hover-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --gamecore-primary-hover: #a8a6e8;
     --admin-success-bg: #1c352e;
     --admin-success-text: #ace9c6;
     --admin-warning-bg: #3d2d1e;
@@ -62,8 +65,7 @@ button { font: inherit; }
     box-shadow: 0 0 0 2px var(--admin-focus-glow);
 }
 
-.admin-main :is(select, textarea, input:not(:where([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"], [type="image"]))):focus,
-.dashboard-period-options label:focus-within {
+.admin-main :is(select, textarea, input:not(:where([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"], [type="image"]))):focus {
     border-color: var(--admin-focus-color);
     outline: 2px solid transparent;
     outline-offset: 0;
@@ -72,8 +74,7 @@ button { font: inherit; }
 
 @media (forced-colors: active) {
     :is(.admin-main, .admin-sidebar) :focus-visible, .admin-skip-link:focus-visible,
-    .admin-main :is(select, textarea, input):focus,
-    .dashboard-period-options label:focus-within { outline-color: Highlight; }
+    .admin-main :is(select, textarea, input):focus { outline-color: Highlight; }
 }
 
 .admin-skip-link {
@@ -278,16 +279,6 @@ button { font: inherit; }
 .dashboard-insights-button,
 .dashboard-revenue-filter-form button {
     color: var(--gamecore-on-primary);
-    transition: background-color 160ms ease, border-color 160ms ease;
-}
-@media (prefers-reduced-motion: reduce) {
-    .management-card .management-primary,
-    .dashboard-recent-heading .dashboard-tool,
-    .dashboard-insights-button,
-    .dashboard-revenue-filter-form button {
-        transition-duration: 0s;
-        transition-delay: 0s !important;
-    }
 }
 
 .admin-topbar-heading { min-inline-size: 0; overflow-wrap: anywhere; }
@@ -298,7 +289,7 @@ button { font: inherit; }
     body:has(.admin-sidebar[data-react-open="true"]) { overflow: hidden; }
 }
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
 
 
 .admin-sidebar .admin-nav-item:not([aria-current="page"]):is(:hover, :focus-visible) {
@@ -310,11 +301,11 @@ button { font: inherit; }
     .management-card .management-primary:enabled:hover,
     .dashboard-recent-heading .dashboard-tool:hover,
     .dashboard-insights-button:hover,
-    .dashboard-revenue-filter-form button:enabled:hover {
+    .dashboard-revenue-filter-form > button[type="submit"]:enabled:hover {
         background-color: var(--gamecore-primary-hover);
         border-color: transparent;
-        transition-delay: 60ms;
     }
+    .dashboard-revenue-filter-form > button[type="submit"]:enabled:hover { color: var(--gamecore-on-primary); }
 }
 
 :root[data-admin-theme="light"] {
@@ -367,4 +358,13 @@ button { font: inherit; }
 .admin-topbar:has(.dashboard-header-tools) > .admin-theme-toggle { margin-inline-start: auto; }
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
     .admin-theme-toggle:hover { background: var(--gamecore-tint-hover); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .admin-sidebar :is(.admin-nav-item, button),
+    .admin-main :is(button, .dashboard-tool, .dashboard-tool-panel a,
+        .dashboard-period-options label, .management-card tbody tr) {
+        transition: background-color var(--admin-hover-transition), border-color var(--admin-hover-transition),
+            color var(--admin-hover-transition);
+    }
 }

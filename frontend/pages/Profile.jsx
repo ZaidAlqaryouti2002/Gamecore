@@ -58,7 +58,7 @@ export default function Profile() {
                     </div>
                 ))}
                 <footer>
-                    <a className="management-back" href="/dashboard">Cancel</a>
+                    <a className="dashboard-tool" href="/dashboard">Cancel</a>
                     <button className="management-primary" type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save changes'}</button>
                 </footer>
             </form>}
