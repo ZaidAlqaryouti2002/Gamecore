@@ -140,13 +140,13 @@
         accent-color: var(--store-primary-fill);
     }
     :focus-visible { outline: 2px solid var(--store-action); outline-offset: 2px; }
-    :is(input:not([type="checkbox"]), select, textarea):focus {
+    :is(input:not([type="checkbox"]):focus, select:is(:focus-visible, :open), textarea:focus) {
         border-color: var(--store-action);
         outline: 2px solid transparent;
         box-shadow: 0 0 0 2px color-mix(in srgb, var(--store-action) 22%, transparent);
     }
     @media (forced-colors: active) {
-        :is(input:not([type="checkbox"]), select, textarea):focus { outline-color: Highlight; }
+        :is(input:not([type="checkbox"]):focus, select:is(:focus-visible, :open), textarea:focus) { outline-color: Highlight; }
     }
     .store-error { color: var(--store-error); }
     .store-skip { position: fixed; z-index: 11; padding: 12px; background: var(--store-surface); transform: translateY(-120%); }
@@ -526,7 +526,7 @@
     .store-filter-choice input, .store-remember input { width: 17px; min-height: 0; height: 17px; margin: 0; }
     .store-filter-choice small { margin-inline-start: auto; }
     .store-sort { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .store-sort select { min-width: 0; }
+    .store-sort select { min-width: 0; field-sizing: content; }
     .store-filter-group { margin-top: 6px; }
     .store-filter-group summary { cursor: pointer; padding: 5px 4px; font-weight: 650; }
     .store-filter-group summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; list-style: none; }
@@ -1091,7 +1091,7 @@
         .store-detail, .store-specs { grid-template-columns: minmax(0, 1fr); }
         .store-detail-image { max-height: min(360px, 62vh); }
         .store-catalog-actions .store-sort { flex: 1; min-inline-size: 0; }
-        .store-catalog-actions .store-sort select { flex: 1; }
+        .store-catalog-actions .store-sort select { flex: 0 1 auto; }
         .store-auction-filters > label select { max-inline-size: 100%; }
         .store-auction-filters, .store-auction-filter-actions { inline-size: 100%; }
         .store-auction-filter-actions > .store-button { min-height: 44px; }

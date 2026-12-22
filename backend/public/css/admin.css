@@ -65,7 +65,8 @@ button { font: inherit; }
     box-shadow: 0 0 0 2px var(--admin-focus-glow);
 }
 
-.admin-main :is(select, textarea, input:not(:where([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"], [type="image"]))):focus {
+.admin-main :is(select:is(:focus-visible, :open), textarea:focus,
+    input:not(:where([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"], [type="image"])):focus) {
     border-color: var(--admin-focus-color);
     outline: 2px solid transparent;
     outline-offset: 0;
@@ -74,7 +75,7 @@ button { font: inherit; }
 
 @media (forced-colors: active) {
     :is(.admin-main, .admin-sidebar) :focus-visible, .admin-skip-link:focus-visible,
-    .admin-main :is(select, textarea, input):focus { outline-color: Highlight; }
+    .admin-main :is(select:is(:focus-visible, :open), textarea:focus, input:focus) { outline-color: Highlight; }
 }
 
 .admin-skip-link {
@@ -371,4 +372,101 @@ button { font: inherit; }
 
 .admin-main :is(button, .dashboard-tool) :is(.bi-plus, .bi-plus-lg)::before {
     -webkit-text-stroke: .75px currentColor;
+}
+
+/* Keep the same select controls in the storefront and admin, including legacy views. */
+@media (forced-colors: none) {
+    :is(.admin-main, .gamecore-store) select:not([multiple], [size]) {
+        --dropdown-surface: var(--store-surface, var(--gamecore-white));
+        --dropdown-text: var(--store-ink, var(--gamecore-dark));
+        --dropdown-border: var(--store-line, var(--gamecore-border));
+        --dropdown-hover: var(--store-hover-tint, var(--gamecore-tint-hover));
+        --dropdown-selected: var(--store-tint, var(--gamecore-tint));
+        --dropdown-accent: var(--store-action, var(--gamecore-accent));
+        --dropdown-transition: var(--store-hover-transition, var(--admin-hover-transition));
+        appearance: none;
+        padding-inline-end: 34px;
+        background-image:
+            linear-gradient(45deg, transparent 42%, currentColor 43% 62%, transparent 63%),
+            linear-gradient(135deg, transparent 42%, currentColor 43% 62%, transparent 63%);
+        background-position: right 17px center, right 12px center;
+        background-size: 5px 5px;
+        background-repeat: no-repeat;
+    }
+    :is(.admin-main, .gamecore-store) select:not([multiple], [size]):dir(rtl) {
+        background-position: left 12px center, left 17px center;
+    }
+
+    @supports (appearance: base-select) and selector(::picker(select)) {
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]),
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size])::picker(select) {
+            appearance: base-select;
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) {
+            gap: 12px;
+            padding-inline-end: 15px;
+            background-image: none;
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size])::picker(select) {
+            max-block-size: min(300px, 50dvh);
+            margin-block: 4px;
+            padding: 4px;
+            overflow: auto;
+            border: 1px solid var(--dropdown-border);
+            border-radius: 10px;
+            background-color: var(--dropdown-surface);
+            color: var(--dropdown-text);
+            box-shadow: 0 8px 20px rgb(0 0 0 / 24%);
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option {
+            min-block-size: 36px;
+            gap: 12px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option:checked {
+            background-color: var(--dropdown-selected);
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option:enabled:is(:hover, :focus-visible) {
+            background-color: var(--dropdown-hover);
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option:focus-visible {
+            outline: 1px solid var(--dropdown-accent);
+            outline-offset: -1px;
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size])::picker-icon {
+            content: "";
+            inline-size: 10px;
+            block-size: 6px;
+            flex: none;
+            align-self: center;
+            margin-inline-start: auto;
+            background-color: currentColor;
+            clip-path: polygon(0 20%, 12% 0, 50% 64%, 88% 0, 100% 20%, 50% 100%);
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option:checked::checkmark {
+            content: "";
+            box-sizing: border-box;
+            inline-size: 8px;
+            block-size: 14px;
+            flex: none;
+            align-self: center;
+            order: 1;
+            margin-inline-start: auto;
+            color: var(--dropdown-accent);
+            border: solid currentColor;
+            border-width: 0 2px 2px 0;
+            transform: translateY(-1px) rotate(45deg);
+        }
+        :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option:not(:checked)::checkmark {
+            display: none;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option {
+                transition: background-color var(--dropdown-transition);
+            }
+        }
+    }
 }
