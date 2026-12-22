@@ -3,6 +3,7 @@ import AuctionDetails from './AuctionDetails.jsx';
 import AdminRecordPicker from '../components/AdminRecordPicker.jsx';
 import AdminLayout from '../components/AdminLayout.jsx';
 import DataTable from '../components/DataTable.jsx';
+import DateField from '../components/DateField.jsx';
 import NumberInput from '../components/NumberInput.jsx';
 import ResourceDialog from '../components/ResourceDialog.jsx';
 import { adminRequest } from '../adminRequest.js';
@@ -187,8 +188,8 @@ function AuctionList() {
                 <label className="management-fact-wide">Starting price (JOD)
                     <NumberInput type="number" name="starting_price" min="0.01" max="99999999.99" step="0.01" required />
                 </label>
-                <label>Starts at<input type="datetime-local" name="starts_at" required /></label>
-                <label>Ends at<input type="datetime-local" name="ends_at" required /></label>
+                <div className="gc-date-field"><DateField label="Starts at" name="starts_at" required /></div>
+                <div className="gc-date-field"><DateField label="Ends at" name="ends_at" required /></div>
                 <small className="management-fact-wide">Times are shown in {timezone}. {productMode === 'existing' && 'Scheduling reserves the product and removes it from regular checkout.'}</small>
             </ResourceDialog>}
         </section>

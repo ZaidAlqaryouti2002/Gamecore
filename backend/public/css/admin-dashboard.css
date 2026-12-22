@@ -425,6 +425,22 @@ body:has(.dashboard) {
 .dashboard-revenue-filter-form .dashboard-calendar button { min-height: 26px; padding: 2px; }
 .dashboard-revenue-filter-form .dashboard-calendar-trigger { font-size: 13px; }
 
+.gc-date-field { display: grid; align-content: start; gap: 6px; min-inline-size: 0; }
+.gc-date-value { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; pointer-events: none; }
+.gc-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-inline-size: 0; }
+.gc-date-calendar { padding: 12px; color: var(--gamecore-dark); }
+.gc-date-calendar[popover] {
+    position: fixed;
+    margin: 0;
+    inline-size: min(296px, calc(100vw - 16px));
+    overflow: auto;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+}
+.gc-date-calendar .dashboard-calendar-days button { min-inline-size: 0; min-block-size: 30px; }
+.gc-date-time { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.gc-date-time label { display: grid; gap: 4px; }
+.gc-date-time button.management-primary { min-height: 36px; padding-inline: 12px; }
+
 .dashboard-card, .dashboard-chart, .dashboard-header-tools { min-inline-size: 0; }
 .dashboard-table-wrap { max-inline-size: 100%; overscroll-behavior-x: contain; }
 .dashboard-card-heading :is(h2, h3) { overflow-wrap: anywhere; }

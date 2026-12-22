@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
 import DataTable from '../components/DataTable.jsx';
+import DateField from '../components/DateField.jsx';
 import NumberInput from '../components/NumberInput.jsx';
 import { adminRequest } from '../adminRequest.js';
 
@@ -64,8 +65,8 @@ function AuctionAction({ action, auction, onClose, onDone }) {
         </header>
         <form onSubmit={submit}>
             {action === 'schedule' && <div data-fields>
-                <label>Starts at<input type="datetime-local" name="starts_at" defaultValue={localDateTime(auction.starts_at)} required /></label>
-                <label>Ends at<input type="datetime-local" name="ends_at" defaultValue={localDateTime(auction.ends_at)} required /></label>
+                <div className="gc-date-field"><DateField label="Starts at" name="starts_at" defaultValue={localDateTime(auction.starts_at)} required /></div>
+                <div className="gc-date-field"><DateField label="Ends at" name="ends_at" defaultValue={localDateTime(auction.ends_at)} required /></div>
             </div>}
             {action === 'cancel' && <p>This auction will be cancelled and its product will be released from the auction reservation.</p>}
             {action === 'relist' && <div data-fields>
