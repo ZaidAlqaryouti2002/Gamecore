@@ -376,6 +376,38 @@ button { font: inherit; }
     -webkit-text-stroke: .75px currentColor;
 }
 
+.admin-main select:not([multiple], [size]) {
+    --dropdown-end-space: 28px;
+    --dropdown-open-end-space: 10px;
+    --dropdown-icon-gap: 8px;
+    --dropdown-option-padding: 4px 9px;
+    --dropdown-option-height: 32px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--admin-button-height);
+    padding: 4px 9px;
+    border: 1px solid var(--gamecore-border);
+    border-radius: var(--admin-button-radius);
+    background-color: var(--gamecore-white);
+    color: var(--gamecore-dark);
+    font: inherit;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.admin-main select:not([multiple], [size]):disabled { cursor: default; }
+
+.admin-main :is(.management-toolbar, .dashboard-insights-filters) select:not([multiple], [size]) {
+    field-sizing: content;
+}
+
+.admin-main :is(.management-toolbar, .dashboard-insights-filters) label:has(> select) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
 /* Keep the same select controls in the storefront and admin, including legacy views. */
 @media (forced-colors: none) {
     :is(.admin-main, .gamecore-store) select:not([multiple], [size]) {
@@ -387,7 +419,7 @@ button { font: inherit; }
         --dropdown-accent: var(--store-action, var(--gamecore-accent));
         --dropdown-transition: var(--store-hover-transition, var(--admin-hover-transition));
         appearance: none;
-        padding-inline-end: 34px;
+        padding-inline-end: var(--dropdown-end-space, 34px);
         background-image:
             linear-gradient(45deg, transparent 42%, currentColor 43% 62%, transparent 63%),
             linear-gradient(135deg, transparent 42%, currentColor 43% 62%, transparent 63%);
@@ -405,9 +437,12 @@ button { font: inherit; }
             appearance: base-select;
         }
         :is(.admin-main, .gamecore-store) select:not([multiple], [size]) {
-            gap: 12px;
-            padding-inline-end: 15px;
+            gap: var(--dropdown-icon-gap, 12px);
+            padding-inline-end: var(--dropdown-open-end-space, 15px);
             background-image: none;
+        }
+        .admin-main select:not([multiple], [size]) {
+            align-items: center;
         }
         :is(.admin-main, .gamecore-store) select:not([multiple], [size])::picker(select) {
             max-block-size: min(300px, 50dvh);
@@ -421,9 +456,9 @@ button { font: inherit; }
             box-shadow: 0 8px 20px rgb(0 0 0 / 24%);
         }
         :is(.admin-main, .gamecore-store) select:not([multiple], [size]) option {
-            min-block-size: 36px;
+            min-block-size: var(--dropdown-option-height, 36px);
             gap: 12px;
-            padding: 6px 12px;
+            padding: var(--dropdown-option-padding, 6px 12px);
             border-radius: 6px;
             white-space: normal;
             overflow-wrap: anywhere;
