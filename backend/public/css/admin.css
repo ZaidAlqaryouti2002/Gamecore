@@ -370,7 +370,9 @@ button { font: inherit; }
     }
 }
 
-.admin-main :is(button, .dashboard-tool) :is(.bi-plus, .bi-plus-lg)::before {
+.admin-main :is(button, .dashboard-tool) :is(.bi-plus, .bi-plus-lg)::before,
+:is(.admin-main, .gamecore-store) :is(button, a, .dashboard-tool)
+    :is([class*="bi-arrow-"], [class*="bi-chevron-"])::before {
     -webkit-text-stroke: .75px currentColor;
 }
 

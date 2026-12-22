@@ -176,7 +176,7 @@ function AuctionList() {
                     emptyMessage="No eligible products. Check that the product is active, used and available for auction." />}
                 <div className="auction-product-mode management-fact-wide">
                     {productMode === 'new' && <strong>New used product</strong>}
-                    <button type="button" onClick={() => setProductMode(productMode === "existing" ? "new" : "existing")}>
+                    <button type="button" className="management-primary" onClick={() => setProductMode(productMode === "existing" ? "new" : "existing")}>
                         <i className={productMode === 'existing' ? 'bi bi-plus-lg' : 'bi bi-arrow-left'} aria-hidden="true" />
                         {productMode === 'existing' ? 'Create used product' : 'Choose existing product'}
                     </button>
