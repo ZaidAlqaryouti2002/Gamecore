@@ -1,17 +1,76 @@
 .admin-sidebar[data-react-open="true"] { transform: translateX(0); visibility: visible; }
 
-.dashboard-insights-link { text-decoration: none; }
+.dashboard-insights-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.dashboard-insights-filters button:disabled { opacity: .6; cursor: default; }
 .dashboard-product-insights-lists {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 10px;
+    align-items: start;
 }
-.dashboard-product-insights-lists h3 { margin: 0 0 8px; font-size: 14px; }
+.dashboard-product-insights-lists > div {
+    padding: 10px 12px;
+    background: var(--gamecore-page);
+    border: 1px solid var(--gamecore-border);
+    border-radius: var(--dashboard-radius);
+}
+.dashboard-product-insights-lists h3 { margin: 0 0 6px; font-size: 15px; }
+.dashboard-product-insights .dashboard-insight-list { gap: 4px; }
+.dashboard-product-insights .dashboard-insight-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-weight: 650;
+    text-decoration: none;
+}
+.dashboard-insight-row:is(:hover, :focus-visible) { background: var(--gamecore-tint-hover); }
+.dashboard-insight-row strong { color: var(--gamecore-muted); font-size: 12px; white-space: nowrap; }
+.dashboard-insight-row i { color: var(--gamecore-accent); font-size: 12px; }
+.dashboard-insight-empty { padding: 6px 8px; color: var(--gamecore-muted); }
+@media (prefers-reduced-motion: no-preference) {
+    .dashboard-insight-row { transition: background-color var(--admin-hover-transition); }
+}
 @media (max-width: 600px) {
     .dashboard-product-insights-lists { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-product-insights > .dashboard-card-heading { flex-wrap: wrap; }
 }
 
-.dashboard:has(.dashboard-product-insights) > p { margin-bottom: 9px; }
+.dashboard-product-insights { padding: 12px; }
+.dashboard-product-insights > .dashboard-card-heading { align-items: center; margin-bottom: 10px; }
+.dashboard-product-totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 10px;
+    margin: 0 0 10px;
+}
+.dashboard-product-totals > div { padding: 10px 12px; border-radius: 8px; background: var(--gamecore-tint); }
+.dashboard-product-totals dt { color: var(--gamecore-muted); font-weight: 650; }
+.dashboard-product-totals dd { margin: 2px 0 0; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dashboard-sales-comparison { display: block; color: var(--gamecore-muted); font-size: 12px; }
+.dashboard-sales-change {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--gamecore-tint);
+    color: var(--gamecore-muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.dashboard-sales-change[data-direction="1"] { background: var(--admin-success-bg); color: var(--admin-success-text); }
+.dashboard-sales-change[data-direction="-1"] { background: var(--admin-danger-bg); color: var(--gamecore-danger-text); }
+.dashboard-product-performance { margin-top: 12px; padding: 12px; }
+.dashboard-product-performance h3 { margin: 0 0 8px; }
+.dashboard-product-performance .management-toolbar + p { margin-top: 10px; }
 
 :is(.dashboard, .product-details) .dashboard-insights-button {
     display: inline-flex;
@@ -35,6 +94,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+.dashboard-insights-period time { white-space: nowrap; }
 
 .management-card.product-details { padding: 10px 12px 12px; }
 .product-details .management-dialog-header {
@@ -48,15 +108,16 @@
 .product-details .management-facts > div { padding: 8px 10px; }
 
 .dashboard-insights-summary {
-    margin-block-start: 16px;
-    padding-block-start: 12px;
+    margin-block-start: 12px;
+    padding-block-start: 10px;
     border-top: 1px solid var(--gamecore-border);
 }
-.dashboard-insights-summary .dashboard-card-heading { align-items: center; flex-wrap: wrap; }
+.dashboard-insights-summary .dashboard-card-heading { align-items: center; flex-wrap: wrap; margin-bottom: 0; }
 .dashboard-insights-summary h3 { margin: 0; font-size: 16px; }
 .dashboard-insights-summary .dashboard-tool { cursor: pointer; }
 .dashboard-insights-summary .dashboard-tool:disabled { opacity: .65; cursor: wait; }
 .dashboard .dashboard-insights-summary-text {
+    margin-top: 10px;
     padding: 10px 12px;
     border-radius: 8px;
     background: var(--gamecore-tint);

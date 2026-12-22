@@ -7,18 +7,20 @@ use App\Models\Product;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rule;
 
 class ProductInsightsController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        return response()->json($this->report());
+        return response()->json($this->report($request));
     }
 
-    public function summarize(): JsonResponse
+    public function summarize(Request $request): JsonResponse
     {
-        $report = $this->report();
+        $report = $this->report($request);
         $products = $report['data'];
         $top = $products->filter(fn (array $product) => $product['units_sold'] > 0)->take(3)->values();
         $noSales = $products->filter(fn (array $product) => $product['is_active'] && $product['units_sold'] === 0)
@@ -55,21 +57,24 @@ class ProductInsightsController extends Controller
         return response()->json(['report' => $report, 'summary' => trim($summary)]);
     }
 
-    private function report(): array
+    private function report(Request $request): array
     {
+        $filters = $request->validate(['days' => ['sometimes', 'integer', Rule::in([7, 30, 90])]]);
         $today = CarbonImmutable::today('Asia/Amman');
-        $start = $today->subDays(29);
-        $from = $start->utc();
-        $until = $today->addDay()->utc();
+        $days = (int) ($filters['days'] ?? 30);
+        $start = $today->subDays($days - 1);
+        $previousStart = $start->subDays($days);
+        $salesBetween = fn (CarbonImmutable $from, CarbonImmutable $until) => fn ($items) => $items->whereHas(
+            'order',
+            fn ($orders) => $orders->where('status', 'delivered')
+                ->where('created_at', '>=', $from->utc())
+                ->where('created_at', '<', $until->utc()),
+        );
 
         $products = Product::query()
-            ->select('id', 'name', 'is_active')
-            ->withSum(['orderItems as units_sold' => fn ($items) => $items->whereHas(
-                'order',
-                fn ($orders) => $orders->where('status', 'delivered')
-                    ->where('created_at', '>=', $from)
-                    ->where('created_at', '<', $until),
-            )], 'quantity')
+            ->select('id', 'name', 'sku', 'stock', 'is_active')
+            ->withSum(['orderItems as units_sold' => $salesBetween($start, $today->addDay())], 'quantity')
+            ->withSum(['orderItems as previous_units_sold' => $salesBetween($previousStart, $start)], 'quantity')
             ->orderByDesc('units_sold')
             ->orderBy('name')
             ->orderBy('id')
@@ -77,12 +82,16 @@ class ProductInsightsController extends Controller
             ->map(fn (Product $product) => [
                 'id' => $product->id,
                 'name' => $product->name,
+                'sku' => $product->sku,
+                'stock' => (int) $product->stock,
                 'units_sold' => (int) $product->units_sold,
+                'previous_units_sold' => (int) $product->previous_units_sold,
                 'is_active' => (bool) $product->is_active,
             ]);
 
         return [
             'period' => ['start' => $start->toDateString(), 'end' => $today->toDateString()],
+            'previous_period' => ['start' => $previousStart->toDateString(), 'end' => $start->subDay()->toDateString()],
             'data' => $products,
         ];
     }

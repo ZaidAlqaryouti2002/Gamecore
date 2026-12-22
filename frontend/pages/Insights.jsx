@@ -4,9 +4,8 @@ import ProductInsights from '../components/ProductInsights.jsx';
 
 export default function Insights() {
     return (
-        <AdminLayout title="AI Insights" activePage="Dashboard" description="Review product sales and spot products with no sales.">
-            <div className="dashboard">
-                <p><a className="dashboard-tool" href="/dashboard">Back to Dashboard</a></p>
+        <AdminLayout title="Insights" description="Review product sales by period and identify products with no sales.">
+            <div className="dashboard admin-insights">
                 <ProductInsights />
             </div>
         </AdminLayout>

@@ -8,7 +8,7 @@ function csvCell(value) {
     return '"' + safe.replaceAll('"', '""') + '"';
 }
 
-function exportInsights(report) {
+export function exportInsights(report) {
     const { start, end } = report.period;
     const header = ['Product ID', 'Product name', 'Units sold', 'Active', 'Period start', 'Period end'];
     const rows = report.data.map(product => [
