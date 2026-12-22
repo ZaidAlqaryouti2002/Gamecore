@@ -1,6 +1,6 @@
 # GameCore
 
-GameCore is a gaming marketplace for buying new games, consoles, and accessories and bidding on used items. Its admin dashboard manages the catalog, auctions, orders, and reporting for the same storefront. Built as a Masterpiece project for Orange Coding Academy.
+GameCore is a gaming e-commerce platform with auctions for used items. Customers can buy new games, consoles, and accessories or bid on used items listed by the store. The admin dashboard manages the catalog, auctions, orders, and reporting. Built as a Masterpiece project for Orange Coding Academy.
 
 ![GameCore storefront showing the featured game carousel and platform shortcuts](docs/screenshots/storefront.png)
 
