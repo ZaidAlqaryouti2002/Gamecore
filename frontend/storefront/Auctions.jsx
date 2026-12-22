@@ -1,6 +1,7 @@
 import { releasePointerFocus } from './ProductCard.jsx';
 import NumberInput from '../components/NumberInput.jsx';
 import React, { useEffect, useRef, useState } from 'react';
+import ProductGallery from './ProductGallery.jsx';
 import { Button, EmptyState, Icon, Pagination, ProductImage } from './StoreControls.jsx';
 import { money, paginateCards, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
@@ -199,7 +200,7 @@ function AuctionDetails({ id, session }) {
         {!auction && !loadError && <p role="status">Loading auction…</p>}
         {auction && <>
             <div className="store-detail">
-                <div className="store-panel store-detail-image"><ProductImage product={auction} /></div>
+                <ProductGallery key={auction.id} product={auction} />
                 <section className="store-detail-main">
                     <h1>{auction.name}</h1>
                     <div className="store-product-meta">

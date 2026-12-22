@@ -33,11 +33,15 @@ class StoreAuctionController
             && $auction->product->condition !== 'used', 404);
 
         $auction = $this->payments->finalize($auction);
-        $auction->load(['product.images', 'winningBid', 'order'])->loadMax('bids', 'amount')->loadCount('bids');
+        $auction->load(['product.images' => fn ($images) => $images->orderBy('sort_order')->orderBy('id'), 'winningBid', 'order'])->loadMax('bids', 'amount')->loadCount('bids');
 
         return response()->json(['data' => $this->data($auction)
             + $this->payments->status($auction, $request->user('customer')?->id)
-            + ['description' => $auction->product->description]]);
+            + [
+                'description' => $auction->product->description,
+                'images' => $auction->product->images->pluck('image_path')->map(fn ($path) => asset($path))->values(),
+                'mediaManaged' => (bool) $auction->product->media_managed,
+            ]]);
     }
 
     public function myBids(Request $request): JsonResponse
@@ -129,7 +133,7 @@ class StoreAuctionController
     private function data(Auction $auction): array
     {
         $highest = $auction->bids_max_amount;
-        $image = $auction->product->images->firstWhere('is_primary', true);
+        $image = $auction->product->images->firstWhere('is_primary', true) ?? $auction->product->images->first();
 
         return [
             'id' => $auction->id,
