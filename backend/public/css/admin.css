@@ -368,3 +368,7 @@ button { font: inherit; }
             color var(--admin-hover-transition);
     }
 }
+
+.admin-main :is(button, .dashboard-tool) :is(.bi-plus, .bi-plus-lg)::before {
+    -webkit-text-stroke: .75px currentColor;
+}
