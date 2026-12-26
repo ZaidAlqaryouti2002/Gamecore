@@ -9,6 +9,7 @@ export default function FindMyMatch({ products }) {
     const [matches, setMatches] = useState(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
     const recommendations = matches?.flatMap(match => {
         const product = products.find(item => String(item.id) === String(match.id));
         return product && Number(product.stock) > 0 ? [{ product, reason: match.reason }] : [];
@@ -21,12 +22,15 @@ export default function FindMyMatch({ products }) {
         data.types = requestedTypes(data.request);
         setBusy(true);
         setError('');
+        setNotice('');
         setMatches(null);
         try {
-            const { data: result } = await storeRequest('product-matches', { method: 'POST', data });
+            const { data: result, notice: explanation } = await storeRequest('product-matches', { method: 'POST', data });
             setMatches(result);
+            setNotice(explanation || '');
         } catch (failure) {
-            setError(failure.fields?.request?.[0] || failure.fields?.budget?.[0] || failure.message);
+            setError(failure.status === 429 ? 'Too many requests. Try again in a minute.'
+                : failure.fields?.request?.[0] || failure.fields?.budget?.[0] || failure.message);
         } finally {
             setBusy(false);
         }
@@ -64,6 +68,6 @@ export default function FindMyMatch({ products }) {
                     <Icon name="chevron-right" />
                 </a>
             </li>)}
-        </ul> : <p className="store-match-feedback" role="status">No matching products in stock. Try a different request or budget.</p>)}
+        </ul> : <p className="store-match-feedback" role="status">{notice || 'No matching products in stock. Try a different request or budget.'}</p>)}
     </section>;
 }

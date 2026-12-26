@@ -98,7 +98,8 @@ export default function ProductComparison({ product: fixedProduct, products = []
             });
             if (!controller.signal.aborted) setSummary(data.summary);
         } catch (failure) {
-            if (!controller.signal.aborted) setError(failure.message);
+            if (!controller.signal.aborted) setError(failure.status === 429
+                ? 'Too many comparisons. Try again in a minute.' : failure.message);
         } finally {
             if (request.current === controller) {
                 request.current = null;
