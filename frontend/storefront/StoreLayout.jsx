@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BackLink, Button, Icon } from './StoreControls.jsx';
 import { accessoryTypes, categoryLinks, shop } from './storefrontData.js';
 import { submitAccountForm } from './useCustomerSession.js';
+import { desktopMedia } from '../components/desktopMedia.js';
 
 const navigation = [['Shop', 'catalog', 'grid'], ...categoryLinks, ['Deals', 'deals', 'tag'], ['Auctions', 'auctions', 'clock']];
 
@@ -13,22 +14,38 @@ function Brand() {
     </a>;
 }
 
-function NavigationLinks({ page }) {
-    return navigation.map(([label, path, icon]) => <a key={path} href={shop(path)}
-        aria-current={page === path ? 'page' : undefined}>{icon && <Icon name={icon} />}{label}</a>);
-}
-
 const categoryMenus = {
     'gaming-devices': [['PlayStation', 'platform', 'PlayStation', 'playstation'], ['Xbox', 'platform', 'Xbox', 'xbox'], ['Nintendo', 'platform', 'Nintendo', 'nintendo-switch'], ['Handheld', 'platform', 'Handheld', 'tablet-landscape']],
     games: [['PlayStation games', 'platform', 'PlayStation', 'playstation'], ['Xbox games', 'platform', 'Xbox', 'xbox'], ['Nintendo games', 'platform', 'Nintendo', 'nintendo-switch']],
     accessories: accessoryTypes.map(([type, label, icon]) => [label, 'type', type, icon]),
 };
 
+function MobileNavigation({ page, closeMenu }) {
+    return <nav className="store-mobile-nav" aria-label="Main navigation" onClick={event => {
+        if (event.target.closest('a[href]')) closeMenu();
+    }}>
+        {navigation.map(([label, path, icon]) => {
+            const entries = categoryMenus[path];
+            const current = page === path ? 'page' : undefined;
+            return entries ? <details key={path} name="store-mobile-category">
+                <summary data-current={current}>{icon && <Icon name={icon} />}{label}<Icon name="chevron-down" /></summary>
+                <div className="store-mobile-subnav">
+                    <a href={shop(path)} aria-current={current}>All {label}</a>
+                    {entries.map(([name, key, value, entryIcon]) => <a key={name}
+                        href={shop(path) + '?' + new URLSearchParams({ [key]: value })}>
+                        <Icon name={entryIcon} />{name}
+                    </a>)}
+                </div>
+            </details> : <a key={path} href={shop(path)} aria-current={current}>{icon && <Icon name={icon} />}{label}</a>;
+        })}
+    </nav>;
+}
+
 function DesktopNavigation({ page }) {
     const [expanded, setExpanded] = useState(null);
     const dismissTimer = useRef(null);
     const canHover = event => event.pointerType === 'mouse'
-        && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches;
+        && window.matchMedia(desktopMedia).matches;
 
     useEffect(() => () => clearTimeout(dismissTimer.current), []);
 
@@ -89,6 +106,31 @@ function Header({ assistant, page, count, session, lightTheme, toggleTheme }) {
     const accountPath = session === 'signed-in' ? 'profile' : 'login';
     const accountLabel = session === 'signed-in' ? 'My Account' : 'Sign In';
 
+    function closeMenu() {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+    }
+
+    useEffect(() => {
+        if (!menuOpen) return;
+        const desktop = window.matchMedia(desktopMedia);
+        const closeOnDesktop = event => { if (event.matches) setMenuOpen(false); };
+        const closeOnOutside = event => {
+            if (!header.current.contains(event.target) && !event.target.closest('dialog')) closeMenu();
+        };
+        const closeOnEscape = event => {
+            if (event.key === 'Escape' && !event.target.closest('dialog')) closeMenu();
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        document.addEventListener('pointerdown', closeOnOutside);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            desktop.removeEventListener('change', closeOnDesktop);
+            document.removeEventListener('pointerdown', closeOnOutside);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [menuOpen]);
+
     useLayoutEffect(() => {
         const element = header.current;
         const store = element.parentElement;
@@ -99,12 +141,7 @@ function Header({ assistant, page, count, session, lightTheme, toggleTheme }) {
         return () => observer.disconnect();
     }, []);
 
-    return <header ref={header} className="store-header" onKeyDown={event => {
-        if (menuOpen && event.key === 'Escape' && !event.target.closest('dialog')) {
-            setMenuOpen(false);
-            menuButton.current?.focus();
-        }
-    }}>
+    return <header ref={header} className="store-header">
         <div className="store-container store-header-inner">
             <Brand />
             <form className="store-search" role="search" action={shop('catalog')}>
@@ -126,15 +163,16 @@ function Header({ assistant, page, count, session, lightTheme, toggleTheme }) {
             </div>
         </div>
         <div className="store-container store-navigation-row" id="store-navigation" data-menu-open={menuOpen}>
-        <div className="store-help-nav">
-            <Button variant="outline" className="store-compare-nav-button" aria-haspopup="dialog"
-                onClick={() => { setMenuOpen(false); assistant.current.showModal(); }}><Icon name="headset" /> GameCore Help</Button>
-        </div>
-        <DesktopNavigation page={page} />
-        <nav className="store-mobile-nav" aria-label="Main navigation">
-            <NavigationLinks page={page} />
-        </nav>
-        <div className="store-compare-nav"><ProductComparison /></div>
+            {menuOpen && <MobileNavigation page={page} closeMenu={closeMenu} />}
+            <div className="store-help-nav">
+                <Button variant="outline" className="store-compare-nav-button" aria-haspopup="dialog"
+                    onClick={() => {
+                        if (menuOpen) closeMenu();
+                        assistant.current.showModal();
+                    }}><Icon name="headset" /> GameCore Help</Button>
+            </div>
+            <DesktopNavigation page={page} />
+            <div className="store-compare-nav"><ProductComparison /></div>
         </div>
     </header>;
 }
