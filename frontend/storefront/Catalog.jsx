@@ -107,7 +107,8 @@ export default function Catalog({ page, catalog, cart }) {
     else if (query || localSearch.trim()) {
         const relevance = new Map(results.map(product => [product.id,
             catalogSearchScore(product, query) + catalogSearchScore(product, localSearch)]));
-        results.sort((a, b) => relevance.get(b.id) - relevance.get(a.id));
+        results.sort((a, b) => relevance.get(b.id) - relevance.get(a.id)
+            || Number(Number(b.stock) > 0) - Number(Number(a.stock) > 0));
     }
     const { currentPage, pageCount, visible } = paginateCards(results, resultPage);
     const productType = page === 'catalog' || page === 'deals' ? 'products' : title.toLowerCase();
