@@ -48,6 +48,46 @@ class GameCoreXboxShowcaseSeeder extends Seeder
                     'condition' => 'new',
                 ]);
             }
+
+            $lots = [
+                ['XSX-DISC', 'Microsoft', 'Xbox Series X 1TB Disc Edition — Used', 'Xbox Series X',
+                    'Carbon Black console with one controller, an HDMI cable and a power cable. Light wear near the base. Photos show the model.',
+                    'catalog-xsx.png', '240.00', '5.00'],
+                ['SWITCH-OLED', 'Nintendo', 'Nintendo Switch OLED White Bundle — Used', 'Nintendo Switch, Handheld',
+                    'Includes two white Joy-Con controllers, a dock and an AC adapter. Small cosmetic marks on the dock. Photos show the model.',
+                    'catalog-oled.jpg', '110.00', '3.00'],
+                ['PS4-BUNDLE', 'Sony', 'PlayStation 4 with DualShock 4 — Used', 'PS4',
+                    'Original PS4 with one DualShock 4 controller, an HDMI cable and a power cable. Light scratches on the top panel. Photos show the model.',
+                    'catalog-ps4.jpg', '75.00', '2.00'],
+            ];
+
+            $startsAt = now()->toImmutable();
+            foreach ($lots as [$code, $brandName, $name, $platform, $description, $image, $price, $increment]) {
+                $brand = Brand::query()->firstOrCreate(['name' => $brandName]);
+                $product = $this->product('GC-AUCTION-48H-'.$code, $devices, $brand, $image, [
+                    'name' => $name,
+                    'platform' => $platform,
+                    'description' => $description,
+                    'price' => $price,
+                    'stock' => 1,
+                    'condition' => 'used',
+                    'auction_only' => true,
+                ]);
+
+                // Keep the original schedule and bid history when running the seeder again.
+                $product = Product::query()->lockForUpdate()->findOrFail($product->id);
+                if ($product->auctions()->exists()) {
+                    continue;
+                }
+
+                $product->auctions()->make()->forceFill([
+                    'starting_price' => $price,
+                    'min_increment' => $increment,
+                    'starts_at' => $startsAt,
+                    'ends_at' => $startsAt->addHours(48),
+                    'status' => 'open',
+                ])->save();
+            }
         }, 3);
     }
 
