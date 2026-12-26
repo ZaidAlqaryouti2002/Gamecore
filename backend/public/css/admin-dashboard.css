@@ -227,7 +227,7 @@ body:has(.dashboard) {
     gap: 6px;
     margin-inline-start: auto;
 }
-@media (min-width: 1025px) and (pointer: fine) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
     .admin-topbar:has(.dashboard-header-tools) { column-gap: 6px; }
     .admin-topbar:has(.dashboard-header-tools) > .admin-theme-toggle {
         flex-basis: 36px;
@@ -451,7 +451,7 @@ body:has(.dashboard) {
     .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (width < 1025px), (pointer: coarse) {
+@media (width < 1280px), (hover: none), (pointer: coarse) {
     .admin-topbar:has(.dashboard-header-tools) { flex-wrap: wrap; }
     .admin-topbar:has(.dashboard-header-tools) .admin-topbar-heading { flex: 1; }
     .dashboard-header-tools {
@@ -483,7 +483,7 @@ body:has(.dashboard) {
     }
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--gamecore-orange); }
 .dashboard-tool-panel :is(a, .dashboard-export-action:enabled):hover { background: var(--gamecore-tint); }
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--chart-color, var(--gamecore-orange)); }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AdminThemeToggle from './AdminThemeToggle.jsx';
+import { desktopMedia } from './desktopMedia.js';
 import { adminRequest } from '../adminRequest.js';
 import mark from '../../backend/public/assets/gc-ligature.svg';
 
@@ -19,7 +20,7 @@ export default function AdminLayout({ title, description, tools, activePage = ti
     useEffect(() => {
         if (!open) return;
         closeButton.current?.focus();
-        const desktop = window.matchMedia('(min-width: 992px)');
+        const desktop = window.matchMedia(desktopMedia);
         const handleResize = event => {
             if (event.matches) setOpen(false);
         };
@@ -73,7 +74,8 @@ export default function AdminLayout({ title, description, tools, activePage = ti
     return <>
         <a className="admin-skip-link" href="#admin-content" inert={open}>Skip to content</a>
         <aside className="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar" data-react-open={open} ref={sidebar}
-            role={open ? 'dialog' : undefined} aria-modal={open || undefined} onKeyDown={handleNavigationKeys}>
+            role={open ? 'dialog' : undefined} aria-modal={open || undefined} onKeyDown={handleNavigationKeys}
+            onClick={event => { if (open && event.target.closest('a[href]')) setOpen(false); }}>
             <div className="admin-brand">
                 <a href="/dashboard"><img src={mark} alt="" width="44" height="28" /><span>Game<span className="admin-brand-accent">Core</span></span></a>
                 <button type="button" className="admin-nav-close" aria-label="Close navigation" ref={closeButton} onClick={closeNavigation}><i className="bi bi-x-lg" /></button>

@@ -167,7 +167,7 @@
     .management-toolbar [data-filter] { max-inline-size: 100%; }
 }
 
-@media (width < 1025px), (pointer: coarse) {
+@media (width < 1280px), (hover: none), (pointer: coarse) {
     .management-toolbar :is(button, select, input), .management-pagination button, .management-dialog footer button {
         min-block-size: 44px;
     }
@@ -181,7 +181,7 @@
     .management-line button { min-inline-size: 44px; min-block-size: 44px; }
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
 .management-card button:where(:enabled:hover):not(:where(.management-primary, .management-danger)) { background-color: var(--gamecore-tint-hover); }
 .management-card tbody tr:hover { background: var(--gamecore-tint); }
 .management-row-actions button:hover { background: var(--gamecore-tint-hover); }
