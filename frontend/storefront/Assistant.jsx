@@ -1,8 +1,9 @@
 import { requestedTypes } from './requestedTypes.js';
+import { catalogSearchScore } from './catalogSearch.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from './StoreControls.jsx';
 import ProductComparison from './ProductComparison.jsx';
-import { getProducts, isAvailableDeal, money, shop } from './storefrontData.js';
+import { getProducts, money, shop } from './storefrontData.js';
 import { storeRequest } from './storeRequest.js';
 import './Assistant.css';
 
@@ -11,46 +12,59 @@ const prompts = ['Current deals', 'Games under 50 JOD', 'Compare products', 'Set
 async function respond(question, messages, productId, signal) {
     const ar = /[\u0600-\u06ff]/.test(question);
     const text = (en, arabic) => ar ? arabic : en;
-    const post = async (path, data) => (await storeRequest(path, { method: 'POST', data, signal })).data;
+    const post = (path, data) => storeRequest(path, { method: 'POST', data, signal });
     if (/\b(orders?|tracking|delivery status)\b|طلبي|طلباتي|تتبع/i.test(question)) {
-        return { answer: text('Sign in and open Orders to check your latest status.', 'سجّل دخولك وافتح طلباتك لمتابعة حالة الطلب.'),
+        return { answer: text('Open My Orders to check your latest status.', 'افتح طلباتك لمتابعة حالة الطلب.'),
             path: 'profile?section=orders', label: text('My orders', 'طلباتي') };
     }
     if (/compar|\bvs\b|قارن|مقارن|فرق بين/i.test(question)) {
+        const names = question.replace(/^(?:compare|قارن(?: لي)?|(?:شو )?الفرق بين)\s+/i, '')
+            .split(/\s+(?:vs\.?|versus|with|مع|مقابل|وبين)\s+/i);
+        if (names.length === 2) {
+            const catalog = await getProducts(signal);
+            const find = (name, options) => {
+                const ranked = options.map(product => ({ product, score: catalogSearchScore(product, name.trim()) }))
+                    .filter(match => match.score > 0).sort((a, b) => b.score - a.score);
+                return ranked[0]?.score > (ranked[1]?.score ?? 0) ? ranked[0].product : null;
+            };
+            const first = find(names[0], catalog);
+            const options = first ? catalog.filter(product => product.id !== first.id && first.comparisonGroup === product.comparisonGroup) : [];
+            const digital = /^(?:the digital (?:version|edition)|النسخة الرقمية)[؟?]?$/i.test(names[1].trim());
+            const second = find(digital && first ? first.name + ' digital' : names[1], options);
+            if (first && second) {
+                const { data } = await post('product-comparison', { ids: [first.id, second.id], priority: question });
+                return { answer: data.summary, compare: true };
+            }
+        }
         return { answer: text('Select two products of the same type to compare their specs and prices.', 'اختار منتجين من نفس النوع لمقارنة المواصفات والأسعار.'), compare: true };
     }
     if (question === 'Setup help') {
         return { answer: 'Which device are you using and what is going wrong?', setup: true };
     }
-    const deals = /\b(deals?|discounts?|offers?|sales?)\b|عروض|خصم|تخفيض/i.test(question);
-    const query = question.replace(/[٠-٩]/g, n => '٠١٢٣٤٥٦٧٨٩'.indexOf(n));
-    const amount = query.match(/(?:under|below|budget|up to|معي|أقل من|بحدود|ميزانيتي|jod)\s*(\d+(?:\.\d+)?)/i)
-        ?? query.match(/(\d+(?:\.\d+)?)\s*(?:jod|دينار|دنانير)/i);
-    const budget = amount ? Number(amount[1]) : undefined;
-    const setup = /setup|connect|compatible|work(s|ing)? with|not working|problem|trouble|issue|pairing|تشغيل|توصيل|مشكلة|بتشتغل|متوافق|مش شغال/i.test(question);
-    const shopping = budget != null || /\b(recommend|suggest|buy|shopping)\b|looking for|اقترح|بتنصح|اشتري/i.test(question);
-    if (!deals && !shopping && (setup || messages.at(-1)?.setup)) {
+    const followUp = /^(?:طيب|طب|و[اإ]ذا|وماذا|what (?:if|about)|how about|and (?:if|under)|my budget|ميزانيتي)/i.test(question);
+    const last = messages.at(-1);
+    const previous = followUp ? last?.shoppingContext : null;
+    const deals = previous?.deals || /\b(deals?|discounts?|offers?|sales?)\b|عروض|خصم|تخفيض/i.test(question);
+    const setup = /setup|connect|compatible|work(s|ing)? with|not working|problem|trouble|issue|pairing|تشغيل|توصيل|[أا]وصل|مشكلة|بتشتغل|متوافق|مش شغال|(?:شايف|اختبر).*(?:مايك|ميكروفون)/i.test(question);
+    const shopping = /\b(recommend|suggest|buy|shopping|budget|under|below|jod)\b|looking for|اقترح|بتنصح|اشتري|ميزانيتي|دينار|بحدود|بدي|معي/i.test(question);
+    if (!deals && !shopping && !previous && (setup || last?.setup)) {
         const history = messages.filter(m => m.setup).slice(-6).map(({ question, answer }) => ({ question, answer }));
-        const { answer } = await post('setup-help', { question, history, product_id: productId });
+        const { data: { answer } } = await post('setup-help', { question, history, product_id: productId });
         return { answer, setup: true };
     }
 
-    const types = requestedTypes(question);
-    const available = (await getProducts(signal)).filter(p =>
-        Number(p.stock) > 0 && (budget == null || Number(p.price) <= budget)
-        && (!types.length || types.includes(p.type)));
-    if (deals) {
-        const items = available.filter(isAvailableDeal).slice(0, 3);
-        return { answer: items.length ? text('Available deals', 'عروض متوفرة') : text('No matching deals right now.', 'ما في عروض مطابقة حالياً.'),
-            items, path: 'deals', label: text('All deals', 'كل العروض') };
-    }
-    const matches = available.length ? await post('product-matches', { request: question, budget, types }) : [];
+    const { data: matches, notice } = await post('product-matches', {
+        request: question, previous_request: previous?.query, types: requestedTypes(question), deals_only: Boolean(deals),
+    });
+    const available = matches.length ? await getProducts(signal) : [];
     const items = matches.flatMap(match => {
-        const product = available.find(p => String(p.id) === String(match.id));
+        const product = available.find(p => String(p.id) === String(match.id) && Number(p.stock) > 0);
         return product ? [{ ...product, reason: match.reason }] : [];
     });
-    return { answer: items.length ? text('In-stock picks for you', 'اقتراحات متوفرة إلك') : text('No match. Try another budget or platform.', 'جرّب ميزانية أو منصة ثانية.'),
-        items, path: 'catalog', label: text('Browse shop', 'تصفّح المتجر') };
+    const answer = items.length ? (deals ? text('Matching deals', 'عروض مطابقة') : text('In-stock picks for you', 'اقتراحات متوفرة إلك'))
+        : notice || text('No matching products in stock.', 'ما في منتجات متوفرة بتطابق طلبك.');
+    return { answer, items, path: deals ? 'deals' : 'catalog', label: deals ? text('All deals', 'كل العروض') : text('Browse shop', 'تصفّح المتجر'),
+        shoppingContext: { query: [question, previous?.query].filter(Boolean).join(' ').slice(0, 400), deals } };
 }
 
 // Fallback for browsers without native dialog light dismissal.
@@ -84,8 +98,12 @@ export default function Assistant({ dialog, productId }) {
         try {
             const reply = await respond(question, messages, productId, controller.signal);
             setMessages(old => [...old, { question, ...reply }]);
-        } catch {
-            setMessages(old => [...old, { question, answer: 'I couldn’t get an answer. Try again or visit Support.', path: 'support', label: 'Support' }]);
+        } catch (failure) {
+            const ar = /[\u0600-\u06ff]/.test(question);
+            const answer = failure.status === 429
+                ? (ar ? 'وصلت حد الأسئلة مؤقتًا. جرّب بعد دقيقة.' : 'Too many requests. Try again in a minute.')
+                : (ar ? 'ما قدرت أجيب جواب هسا. جرّب مرة ثانية أو افتح الدعم.' : 'I couldn’t get an answer. Try again or visit Support.');
+            setMessages(old => [...old, { question, answer, path: 'support', label: ar ? 'الدعم' : 'Support' }]);
         } finally {
             clearTimeout(timeout);
             request.current = null;

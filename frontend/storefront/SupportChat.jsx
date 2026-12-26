@@ -38,7 +38,8 @@ export default function SupportChat() {
             setHistory(previous => [...previous, { question: text, answer: data.answer }]);
         } catch (failure) {
             setQuestion(text);
-            setError(failure.message);
+            setError(failure.status === 429 ? (/[\u0600-\u06ff]/.test(text)
+                ? 'وصلت حد الأسئلة مؤقتًا. جرّب بعد دقيقة.' : 'Too many requests. Try again in a minute.') : failure.message);
         } finally {
             setPending('');
         }
