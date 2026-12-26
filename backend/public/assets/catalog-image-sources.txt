@@ -41,3 +41,7 @@ catalog-rare.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/
 catalog-lbp3.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9135/9135011_sd.jpg
 catalog-returnal.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6430/6430755_sd.jpg
 catalog-sm2.jpg https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6566/6566050_sd.jpg
+catalog-xsx-digital.png https://cms-assets.xboxservices.com/assets/5c/5b/5c5bf348-d948-4c48-b7cc-55aaf94f2782.png?n=642227_Hero-Gallery-0_B1_857x676.png
+catalog-xbox-shock-blue.jpg https://notbadtech.co.nz/cdn/shop/files/Xbox_Wireless_Controller_-_Shock_Blue_1.jpg?v=1749629354&width=900
+catalog-xbox-wireless-headset.webp https://image.smythstoys.com/zoom/244251.webp
+catalog-xbox-play-charge.jpg https://assets.xboxservices.com/assets/5c/f5/5cf52a15-e7b3-4c96-98ee-8255a53da383.jpg?n=090234_Super-Hero-1400_Bigshot_1920x1304.jpg
