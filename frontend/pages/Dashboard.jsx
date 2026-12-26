@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
+import AdminSignInRequired from '../components/AdminSignInRequired.jsx';
 import DashboardTools from '../components/DashboardTools.jsx';
 
 const money = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -96,13 +97,12 @@ export default function Dashboard() {
     }, [data]);
 
     const description = 'A quick overview of your store, orders, and daily tasks.';
+    if (error?.status === 401 || error?.status === 403) return <AdminSignInRequired />;
     if (!data) {
         return <AdminLayout title="Dashboard" description={description}>
             {!error ? <p role="status">Loading dashboard…</p> : <div role="alert">
                 <p>{error.message}</p>
-                {error.status === 401
-                    ? <a href="/admin/login">Sign in as admin</a>
-                    : <a href="/dashboard">Return to the default reporting period</a>}
+                <a href="/dashboard">Return to the default reporting period</a>
             </div>}
         </AdminLayout>;
     }

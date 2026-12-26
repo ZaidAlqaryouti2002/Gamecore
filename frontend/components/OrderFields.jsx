@@ -39,8 +39,9 @@ export default function OrderFields({ order, lookups }) {
                 || (name === 'status' && order?.status === 'awaiting_payment')) {
                 return <label key={name}>{label}<input name={name} value={value} readOnly /></label>;
             }
+            const choices = name === 'status' && order ? order.status_options ?? [value] : type;
             const options = type === 'users' ? lookups.users.map(user => [user.id, user.name])
-                : Array.isArray(type) ? type.map(option => [option, option]) : null;
+                : Array.isArray(choices) ? choices.map(option => [option, option]) : null;
 
             return <label key={name}>{label}
                 {options ? <select name={name} defaultValue={value} required>

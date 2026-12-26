@@ -28,7 +28,10 @@ class OrderController extends AdminResourceController
 
     public function show(Order $order): JsonResponse
     {
-        return $this->data($order->load(['items', 'statusHistory']));
+        $order->load(['items', 'statusHistory']);
+        $order->setAttribute('status_options', $this->statusOptions($order));
+
+        return $this->data($order);
     }
 
     public function store(Request $request): JsonResponse
@@ -103,13 +106,7 @@ class OrderController extends AdminResourceController
                 throw ValidationException::withMessages(['status' => 'Stripe payment updates and auction cancellations are managed through checkout.']);
             }
             if ($locked->status !== $fields['status']) {
-                $next = match ($locked->status) {
-                    'pending' => ['processing', 'cancelled'],
-                    'processing' => ['shipped', 'cancelled'],
-                    'shipped' => ['delivered'],
-                    default => [],
-                };
-                if (! in_array($fields['status'], $next, true)) {
+                if (! in_array($fields['status'], $this->statusOptions($locked), true)) {
                     throw ValidationException::withMessages(['status' => 'This order cannot move to the selected status.']);
                 }
                 if ($fields['status'] === 'cancelled') {
@@ -143,6 +140,21 @@ class OrderController extends AdminResourceController
 
             return response()->json(null, 204);
         }, 3);
+    }
+
+    private function statusOptions(Order $order): array
+    {
+        $next = match ($order->status) {
+            'pending' => ['processing', 'cancelled'],
+            'processing' => ['shipped', 'cancelled'],
+            'shipped' => ['delivered'],
+            default => [],
+        };
+        if ($order->auction_id) {
+            $next = array_filter($next, fn ($status) => $status !== 'cancelled');
+        }
+
+        return [$order->status, ...$next];
     }
 
     private function restoreStock(Order $order): void

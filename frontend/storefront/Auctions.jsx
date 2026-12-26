@@ -153,10 +153,14 @@ function AuctionDetails({ id, session }) {
                 if (controller.signal.aborted) return;
                 setAuction(data);
                 setLoadError('');
-            }).catch(failure => { if (!controller.signal.aborted) setLoadError(failure.message); });
+            }).catch(failure => {
+                if (controller.signal.aborted) return;
+                if (failure.status === 404) clearInterval(timer);
+                setLoadError(failure);
+            });
         }
-        refresh();
         const timer = setInterval(refresh, 5000);
+        refresh();
         return () => { controller.abort(); clearInterval(timer); };
     }, [path, revision, session]);
 
@@ -194,8 +198,12 @@ function AuctionDetails({ id, session }) {
     }
 
     const ended = auction && (auction.ended || Date.parse(auction.ends_at) <= now);
+    if (loadError?.status === 404) return <EmptyState title="Auction unavailable" icon="clock"
+        action={<Button href={shop('auctions')}>Browse auctions</Button>}>
+        This auction may not have started yet or may no longer be listed.
+    </EmptyState>;
     return <div className="store-product-page store-auction-detail">
-        {loadError && <p className="store-error" role="alert">{loadError} <button type="button" className="store-text-button"
+        {loadError && <p className="store-error" role="alert">{loadError.message} <button type="button" className="store-text-button"
             onClick={() => setRevision(value => value + 1)}>Try again</button></p>}
         {!auction && !loadError && <p role="status">Loading auction…</p>}
         {auction && <>

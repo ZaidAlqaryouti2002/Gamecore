@@ -9,6 +9,7 @@ use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class GameCoreDemoSeeder extends Seeder
 {
@@ -34,7 +35,10 @@ class GameCoreDemoSeeder extends Seeder
             foreach ($catalog as $categoryName => $items) {
                 $category = Category::firstOrCreate(
                     ['name' => $categoryName],
-                    Category::factory()->raw(['name' => $categoryName, 'description' => 'Browse '.strtolower($categoryName).' in the GameCore catalog.']),
+                    [
+                        'slug' => Str::slug($categoryName),
+                        'description' => 'Browse '.strtolower($categoryName).' in the GameCore catalog.',
+                    ],
                 );
 
                 foreach ($items as [$sku, $name, $description, $platform, $price]) {

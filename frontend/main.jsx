@@ -14,6 +14,8 @@ import Reviews from './pages/Reviews.jsx';
 import Insights from './pages/Insights.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Profile from './pages/Profile.jsx';
+import AdminSignInRequired from './components/AdminSignInRequired.jsx';
+import { adminRequest } from './adminRequest.js';
 
 const page = window.location.pathname.split('/')[1];
 const screens = {
@@ -38,7 +40,15 @@ if (path === '/admin/login') {
     window.location.replace('/shop');
 } else if (page === 'shop') {
     import('./storefront/Storefront.jsx').then(({ default: Storefront }) => root.render(<Storefront />));
+} else if (Object.hasOwn(screens, page)) {
+    root.render(<main className="admin-main admin-access"><p role="status">Checking admin session…</p></main>);
+    adminRequest('profile').then(() => root.render(screens[page])).catch(error => {
+        if (error.status === 401 || error.status === 403) {
+            root.render(<AdminSignInRequired />);
+        } else {
+            root.render(screens[page]);
+        }
+    });
 } else {
-    if (Object.hasOwn(screens, page)) root.render(screens[page]);
-    else window.location.replace('/shop');
+    window.location.replace('/shop');
 }

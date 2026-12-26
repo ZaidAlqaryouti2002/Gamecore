@@ -1,5 +1,41 @@
 .admin-sidebar[data-react-open="true"] { transform: translateX(0); visibility: visible; }
 
+.admin-main.admin-access {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 72px 16px 32px;
+    background: radial-gradient(ellipse at top, var(--gamecore-tint), var(--gamecore-page) 62%);
+}
+.admin-access > .admin-theme-toggle { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; }
+.admin-access-card {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: min(100%, 410px);
+    padding: clamp(20px, 5vw, 32px);
+    border: 1px solid var(--gamecore-border);
+    border-radius: 14px;
+    background: var(--gamecore-white);
+    box-shadow: var(--dashboard-shadow);
+    text-align: center;
+}
+.admin-access-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 12px;
+    background: var(--gamecore-tint);
+    color: var(--gamecore-accent);
+    font-size: 22px;
+}
+.admin-access-card h1 { margin: 0; font-size: 24px; line-height: 1.2; }
+.admin-access-card p { color: var(--gamecore-muted); }
+.admin-access-card .dashboard-tool { margin-top: 4px; }
+
 .dashboard-insights-filters {
     display: flex;
     flex-wrap: wrap;

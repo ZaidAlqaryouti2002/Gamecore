@@ -12,6 +12,7 @@ export async function storeRequest(path, { method = 'GET', data, signal } = {}) 
     const payload = await response.json();
     if (!response.ok) {
         const error = new Error(payload.message || 'Could not complete the request.');
+        error.status = response.status;
         error.fields = payload.errors ?? {};
         throw error;
     }

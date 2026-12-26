@@ -28,7 +28,8 @@ async function respond(question, messages, productId, signal) {
         ?? query.match(/(\d+(?:\.\d+)?)\s*(?:jod|دينار|دنانير)/i);
     const budget = amount ? Number(amount[1]) : undefined;
     const setup = /setup|connect|compatible|work(s|ing)? with|not working|problem|trouble|issue|pairing|تشغيل|توصيل|مشكلة|بتشتغل|متوافق|مش شغال/i.test(question);
-    if (!deals && (setup || (messages.at(-1)?.setup && budget == null && !/recommend|suggest|اقترح|بتنصح/i.test(question)))) {
+    const shopping = budget != null || /\b(recommend|suggest|buy|shopping)\b|looking for|اقترح|بتنصح|اشتري/i.test(question);
+    if (!deals && !shopping && (setup || messages.at(-1)?.setup)) {
         const history = messages.filter(m => m.setup).slice(-6).map(({ question, answer }) => ({ question, answer }));
         const { answer } = await post('setup-help', { question, history, product_id: productId });
         return { answer, setup: true };
