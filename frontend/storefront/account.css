@@ -61,6 +61,10 @@
         justify-self: end; padding: 4px 9px; border-radius: 99px;
         background: var(--store-tint); color: var(--store-ink); text-transform: capitalize;
     }
+    .customer-history-status.is-paid {
+        background: color-mix(in srgb, var(--store-success) 14%, var(--store-surface));
+        color: var(--store-success);
+    }
     .customer-history .customer-auction-actions { display: grid; justify-items: end; gap: 6px; grid-column: auto; }
     .customer-auction-actions .store-button { min-height: var(--store-button-height); border-radius: 35px; }
     .customer-auction-actions small, .customer-auction-actions time { color: var(--store-muted); font-size: 12px; }

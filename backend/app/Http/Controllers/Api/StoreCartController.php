@@ -165,7 +165,7 @@ class StoreCartController
                         'allowed_payment_method_types' => ['card'],
                         'client_reference_id' => $reference,
                         'customer_email' => $request->user()->email,
-                        'success_url' => $storefront.'/shop/profile?section=orders',
+                        'success_url' => $storefront.'/shop/profile?section=orders&checkout_session={CHECKOUT_SESSION_ID}',
                         'cancel_url' => $storefront.'/shop/checkout?payment=cancelled',
                         'expires_at' => now()->addMinutes(31)->timestamp,
                         'line_items' => [[
@@ -189,6 +189,7 @@ class StoreCartController
                         : 'Stripe could not start checkout. Your cart is unchanged.';
                     throw ValidationException::withMessages(['payment_method' => $message]);
                 }
+                $order->forceFill(['stripe_checkout_session_id' => $checkout->json('id')])->save();
             }
 
             $cart?->items()->delete();
@@ -202,6 +203,29 @@ class StoreCartController
         return response()->json(['data' => $request->user('customer')->orders()
             ->with('statusHistory:id,order_id,previous_status,status,created_at')
             ->latest()->paginate(15, ['id', 'total', 'status', 'created_at', 'auction_id', 'payment_status', 'tracking_number'])]);
+    }
+
+    public function confirmCheckout(Request $request): JsonResponse
+    {
+        $input = $request->validate(['session_id' => ['required', 'string', 'max:255', 'regex:/\Acs_test_[A-Za-z0-9_]+\z/']]);
+        $order = $request->user('customer')->orders()->whereNull('auction_id')
+            ->where('stripe_checkout_session_id', $input['session_id'])->firstOrFail();
+        $key = config('services.stripe.secret');
+        if ($order->status === 'awaiting_payment' && $order->payment_status === 'pending'
+            && is_string($key) && str_starts_with($key, 'sk_test_')) {
+            try {
+                $response = Http::withToken($key)->timeout(5)
+                    ->get('https://api.stripe.com/v1/checkout/sessions/'.$input['session_id']);
+                if ($response->successful() && $response->json('payment_status') === 'paid') {
+                    StripeCheckoutWebhook::confirmStorePayment($order->stripe_checkout_reference, $response->json());
+                    $order->refresh();
+                }
+            } catch (ConnectionException) {
+                // Order history remains available while Stripe is unreachable.
+            }
+        }
+
+        return response()->json(['data' => $order->only(['id', 'payment_status'])]);
     }
 
     private function lockCart(Request $request): Cart

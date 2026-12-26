@@ -329,16 +329,19 @@ function AccountHistory({ section }) {
     const [page, setPage] = useState(1);
     const [error, setError] = useState('');
     const isOrders = section === 'orders';
-
-    const hasPendingAuctions = isOrders && history?.data.some(record => record.auction_id && record.status === 'awaiting_payment');
+    const checkoutSession = isOrders ? new URLSearchParams(window.location.search).get('checkout_session') : null;
+    const hasPendingPayments = isOrders && history?.data.some(record => record.status === 'awaiting_payment');
 
     useEffect(() => {
         const controller = new AbortController();
-        storeRequest(isOrders ? 'orders?page=' + page : 'bids', { signal: controller.signal })
+        const confirmPayment = checkoutSession
+            ? storeRequest('checkout/confirm', { method: 'POST', data: { session_id: checkoutSession }, signal: controller.signal }).catch(() => {})
+            : Promise.resolve();
+        confirmPayment.then(() => storeRequest(isOrders ? 'orders?page=' + page : 'bids', { signal: controller.signal }))
             .then(({ data }) => setHistory(isOrders ? data : { data }))
             .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
         return () => controller.abort();
-    }, [isOrders, page]);
+    }, [isOrders, page, checkoutSession]);
 
     useEffect(() => {
         if (!isOrders) return;
@@ -348,9 +351,9 @@ function AccountHistory({ section }) {
             storeRequest('orders?page=' + page, { signal: controller.signal })
                 .then(({ data }) => { if (!controller.signal.aborted) setHistory(data); })
                 .catch(() => {});
-        }, hasPendingAuctions ? 5000 : 15000);
+        }, hasPendingPayments ? 5000 : 15000);
         return () => { controller.abort(); clearInterval(timer); };
-    }, [isOrders, hasPendingAuctions, page]);
+    }, [isOrders, hasPendingPayments, page]);
 
     function goToPage(next) {
         setError('');
@@ -374,8 +377,9 @@ function AccountHistory({ section }) {
                     </div>
                     <strong>{money(isOrders ? record.total : record.amount)}</strong>
                     <div className="customer-auction-actions">
-                        <span className="customer-history-status">{isOrders && record.auction_id && record.payment_status === 'paid'
-                            ? 'Paid · ' + record.status.replaceAll('_', ' ') : record.status.replaceAll('_', ' ')}</span>
+                        {isOrders && record.payment_status === 'paid' && <span className="customer-history-status is-paid">Paid</span>}
+                        {(!isOrders || record.payment_status !== 'paid' || record.status !== 'pending') &&
+                            <span className="customer-history-status">{record.status.replaceAll('_', ' ')}</span>}
                         {!isOrders && record.payment_status === 'due' && <>
                             <Button href={shop('checkout?auction=' + record.id)}>Pay for auction</Button>
                             <small>Pay by <time dateTime={record.payment_due_at}>{paymentDeadline.format(new Date(record.payment_due_at))}</time></small>

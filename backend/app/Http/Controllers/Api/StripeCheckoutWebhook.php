@@ -19,6 +19,26 @@ class StripeCheckoutWebhook
         return (int) round($totalInJod * 141);
     }
 
+    public static function confirmStorePayment(string $reference, array $session): void
+    {
+        DB::transaction(function () use ($reference, $session) {
+            $order = Order::query()->where('stripe_checkout_reference', $reference)->whereNull('auction_id')->lockForUpdate()->first();
+            if (! $order || $order->status !== 'awaiting_payment' || $order->payment_status !== 'pending') {
+                return;
+            }
+
+            abort_unless(($session['client_reference_id'] ?? null) === $reference
+                && ($session['livemode'] ?? null) === false
+                && ($session['payment_status'] ?? null) === 'paid'
+                && ($session['currency'] ?? null) === self::CURRENCY
+                && ($session['amount_total'] ?? null) === self::sandboxAmount((float) $order->total)
+                && (! $order->stripe_checkout_session_id || $order->stripe_checkout_session_id === ($session['id'] ?? null)), 400);
+
+            // Checkout already reserved the stock for this order.
+            $order->forceFill(['payment_status' => 'paid', 'status' => 'pending'])->save();
+        }, 3);
+    }
+
     public function __invoke(Request $request): JsonResponse
     {
         $secret = config('services.stripe.webhook_secret');
@@ -52,25 +72,22 @@ class StripeCheckoutWebhook
                 return response()->json(['received' => true]);
             }
 
-            DB::transaction(function () use ($type, $session, $reference) {
+            if ($type === 'checkout.session.completed') {
+                self::confirmStorePayment($reference, $session);
+
+                return response()->json(['received' => true]);
+            }
+
+            DB::transaction(function () use ($reference) {
                 $order = Order::query()->where('stripe_checkout_reference', $reference)->whereNull('auction_id')->lockForUpdate()->first();
                 if (! $order || $order->status !== 'awaiting_payment' || $order->payment_status !== 'pending') {
                     return;
                 }
 
-                if ($type === 'checkout.session.expired') {
-                    foreach ($order->items()->orderBy('product_id')->get() as $item) {
-                        Product::query()->whereKey($item->product_id)->increment('stock', $item->quantity);
-                    }
-                    $order->forceFill(['payment_status' => 'failed', 'status' => 'cancelled'])->save();
-
-                    return;
+                foreach ($order->items()->orderBy('product_id')->get() as $item) {
+                    Product::query()->whereKey($item->product_id)->increment('stock', $item->quantity);
                 }
-
-                abort_unless(($session['payment_status'] ?? null) === 'paid'
-                    && ($session['currency'] ?? null) === self::CURRENCY
-                    && ($session['amount_total'] ?? null) === self::sandboxAmount((float) $order->total), 400);
-                $order->forceFill(['payment_status' => 'paid', 'status' => 'pending'])->save();
+                $order->forceFill(['payment_status' => 'failed', 'status' => 'cancelled'])->save();
             }, 3);
         }
 

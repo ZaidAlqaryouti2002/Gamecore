@@ -104,6 +104,7 @@ Route::prefix('store')->group(function () {
             Route::patch('profile', [StoreAccountController::class, 'update']);
             Route::post('cart/claim', [StoreCartController::class, 'claim'])->block();
             Route::post('checkout', [StoreCartController::class, 'checkout']);
+            Route::post('checkout/confirm', [StoreCartController::class, 'confirmCheckout'])->middleware('throttle:20,1');
             Route::get('bids', [StoreAuctionController::class, 'myBids']);
             Route::post('auctions/{auction}/checkout', [StoreAuctionController::class, 'checkout'])->middleware('throttle:10,1');
             Route::get('orders', [StoreCartController::class, 'orders']);
