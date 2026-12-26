@@ -324,6 +324,54 @@ function ProfileDetails({ customer, onSaved, initials }) {
 const orderDate = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium' });
 const paymentDeadline = new Intl.DateTimeFormat('en-JO', { dateStyle: 'medium', timeStyle: 'short' });
 
+function CustomerOrder({ order }) {
+    const paid = order.payment_status === 'paid';
+    const payment = paid ? 'Paid' : order.payment_status === 'failed' ? 'Payment failed'
+        : order.payment_status === 'pending' ? (order.payment_method === 'cod' ? 'Cash on delivery' : 'Awaiting payment')
+            : order.payment_status.replaceAll('_', ' ');
+    const shipping = { awaiting_payment: 'Not shipped', pending: 'Awaiting processing', awaiting_pickup: 'Awaiting pickup' }[order.status]
+        ?? order.status.replaceAll('_', ' ');
+
+    return <li className="customer-order">
+        <div className="customer-order-heading">
+            <div>
+                <h3>{order.auction_id ? 'Auction order' : 'Order'} #GC-{order.id}</h3>
+                {order.created_at && <time dateTime={order.created_at}>{orderDate.format(new Date(order.created_at))}</time>}
+            </div>
+            <div className="customer-order-total"><span>Total</span><strong>{money(order.total)}</strong></div>
+        </div>
+        <dl className="customer-order-statuses">
+            <div><dt>Payment</dt><dd><span className={'customer-history-status' + (paid ? ' is-paid' : '')}>{payment}</span></dd></div>
+            <div><dt>Shipping</dt><dd><span className="customer-history-status">{shipping}</span></dd></div>
+        </dl>
+        {order.items?.length ? <ul className="customer-order-products" aria-label="Products">
+            {order.items.map(item => <li key={item.id}>
+                <span>{item.product_name} <small>× {item.quantity}</small></span>
+                <strong>{money(Number(item.unit_price) * item.quantity)}</strong>
+            </li>)}
+        </ul> : <p className="customer-order-muted">Product details are unavailable.</p>}
+        <details className="customer-order-details">
+            <summary>Order details &amp; tracking <Icon name="chevron-down" /></summary>
+            <div className="customer-order-detail-body">
+                <dl className="customer-order-breakdown">
+                    <div><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
+                    <div><dt>Delivery</dt><dd>{money(order.shipping_fee)}</dd></div>
+                    <div><dt>Tracking number</dt><dd>{order.tracking_number || 'Not available yet'}</dd></div>
+                </dl>
+                {!!order.status_history?.length && <div className="customer-order-timeline">
+                    <h4>Status history</h4>
+                    <ol>{order.status_history.map(event => <li key={event.id}>
+                        <span>{event.status.replaceAll('_', ' ')}</span>
+                        {event.created_at && <time dateTime={event.created_at}>{paymentDeadline.format(new Date(event.created_at))}</time>}
+                    </li>)}</ol>
+                </div>}
+                {order.auction_id && order.status === 'awaiting_payment' &&
+                    <Button variant="outline" href={shop('auctions/' + order.auction_id)}>View auction</Button>}
+            </div>
+        </details>
+    </li>;
+}
+
 function AccountHistory({ section }) {
     const [history, setHistory] = useState(null);
     const [page, setPage] = useState(1);
@@ -367,38 +415,25 @@ function AccountHistory({ section }) {
         action={<Button href={shop(isOrders ? 'catalog' : 'auctions')}>{isOrders ? 'Browse Products' : 'Browse Auctions'}</Button>} />;
 
     return <>
-        <ul className="customer-history">
+        {isOrders ? <ul className="customer-orders">
+            {history.data.map(order => <CustomerOrder key={order.id} order={order} />)}
+        </ul> : <ul className="customer-history">
             {history.data.map(record => (
                 <li key={record.id}>
                     <div>
-                        {isOrders ? <strong>{record.auction_id ? 'Auction order' : 'Order'} #GC-{record.id}</strong> :
-                            <a href={shop('auctions/' + encodeURIComponent(record.id))}>{record.name}</a>}
-                        {isOrders && record.created_at && <time dateTime={record.created_at}>{orderDate.format(new Date(record.created_at))}</time>}
+                        <a href={shop('auctions/' + encodeURIComponent(record.id))}>{record.name}</a>
                     </div>
-                    <strong>{money(isOrders ? record.total : record.amount)}</strong>
+                    <strong>{money(record.amount)}</strong>
                     <div className="customer-auction-actions">
-                        {isOrders && record.payment_status === 'paid' && <span className="customer-history-status is-paid">Paid</span>}
-                        {(!isOrders || record.payment_status !== 'paid' || record.status !== 'pending') &&
-                            <span className="customer-history-status">{record.status.replaceAll('_', ' ')}</span>}
-                        {!isOrders && record.payment_status === 'due' && <>
+                        <span className="customer-history-status">{record.status.replaceAll('_', ' ')}</span>
+                        {record.payment_status === 'due' && <>
                             <Button href={shop('checkout?auction=' + record.id)}>Pay for auction</Button>
                             <small>Pay by <time dateTime={record.payment_due_at}>{paymentDeadline.format(new Date(record.payment_due_at))}</time></small>
                         </>}
-                        {isOrders && record.auction_id && record.status === 'awaiting_payment' && <Button variant="outline" href={shop('auctions/' + record.auction_id)}>View auction</Button>}
                     </div>
-                    {isOrders && (record.tracking_number || !!record.status_history?.length) && <div className="customer-order-updates">
-                        {record.tracking_number && <p><strong>Tracking number</strong><span>{record.tracking_number}</span></p>}
-                        {!!record.status_history?.length && <details className="customer-order-timeline">
-                            <summary>Status history</summary>
-                            <ol>{record.status_history.map(event => <li key={event.id}>
-                                <span>{event.status.replaceAll('_', ' ')}</span>
-                                {event.created_at && <time dateTime={event.created_at}>{paymentDeadline.format(new Date(event.created_at))}</time>}
-                            </li>)}</ol>
-                        </details>}
-                    </div>}
                 </li>
             ))}
-        </ul>
+        </ul>}
         {isOrders && history.last_page > 1 && <nav className="customer-history-pages" aria-label="Order pages">
             <Button variant="outline" disabled={page === 1} onClick={() => goToPage(page - 1)}>Previous</Button>
             <span>Page {page} of {history.last_page}</span>

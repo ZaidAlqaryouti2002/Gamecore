@@ -201,8 +201,11 @@ class StoreCartController
     public function orders(Request $request): JsonResponse
     {
         return response()->json(['data' => $request->user('customer')->orders()
-            ->with('statusHistory:id,order_id,previous_status,status,created_at')
-            ->latest()->paginate(15, ['id', 'total', 'status', 'created_at', 'auction_id', 'payment_status', 'tracking_number'])]);
+            ->with(['items:id,order_id,product_name,unit_price,quantity', 'statusHistory:id,order_id,previous_status,status,created_at'])
+            ->latest()->paginate(15, [
+                'id', 'subtotal', 'shipping_fee', 'total', 'status', 'created_at',
+                'auction_id', 'payment_method', 'payment_status', 'tracking_number',
+            ])]);
     }
 
     public function confirmCheckout(Request $request): JsonResponse

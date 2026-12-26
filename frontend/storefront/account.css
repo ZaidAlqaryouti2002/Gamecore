@@ -108,20 +108,50 @@
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {@scope (.gamecore-store) {
     .customer-account-sidebar nav button[aria-pressed="false"]:hover { background: var(--store-tint); }
     .customer-history a:hover { color: var(--store-action); }
+    .customer-order-details summary:hover { background: var(--store-tint); }
 }
 }
 
 @scope (.gamecore-store) {
-    .customer-history > li > .customer-order-updates {
-        grid-column: 1 / -1;
-        display: grid;
-        gap: 8px;
-        min-width: 0;
+    .customer-orders, .customer-order-products { list-style: none; padding: 0; margin: 0; }
+    .customer-orders, .customer-order { display: grid; gap: 12px; }
+    .customer-order {
+        padding: clamp(12px, 2vw, 18px);
+        border: 1px solid var(--store-line);
+        border-radius: 12px;
     }
-    .customer-order-updates > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
-    .customer-order-updates > p > span { overflow-wrap: anywhere; }
-    .customer-order-timeline { padding: 6px 10px; border: 1px solid var(--store-line); border-radius: 8px; }
-    .customer-order-timeline summary { padding-block: 4px; font-weight: 650; cursor: pointer; }
-    .customer-order-timeline ol { display: grid; gap: 4px; margin: 6px 0 2px; padding-inline-start: 20px; }
+    .customer-order-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: start; gap: 8px 16px; }
+    .customer-order-heading h3, .customer-order-timeline h4 { margin: 0; font-size: 16px; }
+    .customer-order-heading time, .customer-order-total span, .customer-order-muted, .customer-order-timeline time {
+        color: var(--store-muted); font-size: 13px;
+    }
+    .customer-order-total { display: grid; margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; }
+    .customer-order-statuses { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+    .customer-order-statuses > div { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .customer-order dt { color: var(--store-muted); font-size: 13px; }
+    .customer-order dd, .customer-order-muted { margin: 0; }
+    .customer-order-statuses .customer-history-status { display: inline-block; font-size: 13px; }
+    .customer-order-products { border-top: 1px solid var(--store-line); }
+    .customer-order-products > li {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;
+        align-items: baseline; padding-block: 8px; font-size: 14px;
+    }
+    .customer-order-products > li + li { border-top: 1px solid var(--store-line); }
+    .customer-order-products small { color: var(--store-muted); white-space: nowrap; }
+    .customer-order-details { border: 1px solid var(--store-line); border-radius: 8px; }
+    .customer-order-details summary {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        min-height: 44px; padding: 8px 10px; border-radius: inherit; list-style: none;
+        font-size: 14px; font-weight: 650; cursor: pointer;
+    }
+    .customer-order-details summary::-webkit-details-marker { display: none; }
+    .customer-order-details[open] summary i { rotate: 180deg; }
+    .customer-order-detail-body { display: grid; gap: 12px; border-top: 1px solid var(--store-line); padding: 12px 10px; }
+    .customer-order-detail-body .store-button { justify-self: start; }
+    .customer-order-breakdown { display: grid; gap: 6px; margin: 0; }
+    .customer-order-breakdown > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+    .customer-order-breakdown dd { font-weight: 650; }
+    .customer-order-timeline ol { display: grid; gap: 6px; margin: 6px 0 0; padding-inline-start: 20px; }
+    .customer-order-timeline time { display: block; }
     .customer-order-timeline li > span { text-transform: capitalize; }
 }
