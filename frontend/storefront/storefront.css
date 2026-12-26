@@ -803,7 +803,7 @@
     .store-checkout-details { display: grid; gap: 12px; min-width: 0; }
     .store-checkout-panel { min-width: 0; padding: var(--store-panel-padding); }
     .store-checkout-panel h2 { font-size: var(--store-panel-heading-size); margin-bottom: 10px; }
-    .store-checkout-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .store-checkout-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
     .store-checkout-fields .store-field input { min-height: 44px; }
     .store-payment-options { display: grid; gap: 8px; }
     .store-checkout-method {

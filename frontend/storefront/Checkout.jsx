@@ -6,8 +6,16 @@ import { cartRows, deliveryFee } from './cartSummary.js';
 
 const sandboxUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
+const deliveryFields = [
+    { name: 'recipient_name', label: 'Full name', maxLength: 100, autoComplete: 'shipping name', error: 'Enter your full name.' },
+    { name: 'phone', label: 'Phone number', type: 'tel', maxLength: 20, autoComplete: 'shipping tel', error: 'Enter your phone number.' },
+    { name: 'city', label: 'City', maxLength: 80, autoComplete: 'shipping address-level2', error: 'Enter your city.' },
+    { name: 'shipping_address', label: 'Street address', maxLength: 255, autoComplete: 'shipping street-address', error: 'Enter your street address.' },
+];
+
 export default function Checkout({ catalog, cart, session }) {
     const [order, setOrder] = useState(null);
+    const [deliveryErrors, setDeliveryErrors] = useState({});
     const params = new URLSearchParams(window.location.search);
     const buy = params.get('buy');
     const auctionId = params.get('auction');
@@ -69,7 +77,15 @@ export default function Checkout({ catalog, cart, session }) {
     async function submit(event) {
         event.preventDefault();
         if (!canCheckout || busy || pending.current) return;
-        const values = Object.fromEntries(new FormData(event.currentTarget));
+        const form = event.currentTarget;
+        const values = Object.fromEntries(new FormData(form));
+        const missing = deliveryFields.filter(({ name }) => !values[name]?.trim());
+        setDeliveryErrors(Object.fromEntries(missing.map(({ name, error }) => [name, error])));
+        if (missing.length) {
+            requestAnimationFrame(() => form.elements.namedItem(missing[0].name)?.focus());
+            return;
+        }
+
         if (!direct) {
             cart.checkout(values, result => {
                 if (result.checkout_url) window.location.assign(result.checkout_url);
@@ -99,15 +115,26 @@ export default function Checkout({ catalog, cart, session }) {
         </BackLink>
         <h1>{auctionCheckout ? 'Auction checkout' : 'Checkout'}</h1>
         <CheckoutContent {...(auctionCheckout ? {} : { catalog })}>
-            <form className="store-checkout-layout" onSubmit={submit}>
+            <form className="store-checkout-layout" onSubmit={submit} noValidate>
                 <div className="store-checkout-details">
                     <section className="store-panel store-checkout-panel" aria-labelledby="checkout-delivery">
                         <h2 id="checkout-delivery">Delivery details</h2>
                         <div className="store-checkout-fields">
-                            <label className="store-field">Full name<input required name="recipient_name" maxLength={100} autoComplete="shipping name" /></label>
-                            <label className="store-field">Phone number<input required name="phone" type="tel" maxLength={20} autoComplete="shipping tel" /></label>
-                            <label className="store-field">City<input required name="city" maxLength={80} autoComplete="shipping address-level2" /></label>
-                            <label className="store-field">Street address<input required name="shipping_address" maxLength={255} autoComplete="shipping street-address" /></label>
+                            {deliveryFields.map(({ name, label, type, maxLength, autoComplete }) => {
+                                const id = 'checkout-' + name;
+                                const message = deliveryErrors[name];
+                                return <div className="store-field" key={name}>
+                                    <label htmlFor={id}>{label}</label>
+                                    <input id={id} name={name} type={type} maxLength={maxLength} autoComplete={autoComplete} required
+                                        aria-invalid={message ? true : undefined} aria-describedby={message ? id + '-error' : undefined}
+                                        onChange={event => {
+                                            if (message && event.target.value.trim()) {
+                                                setDeliveryErrors(errors => ({ ...errors, [name]: undefined }));
+                                            }
+                                        }} />
+                                    {message && <small className="store-error" id={id + '-error'} role="alert">{message}</small>}
+                                </div>;
+                            })}
                         </div>
                     </section>
                     <section className="store-panel store-checkout-panel" aria-labelledby="checkout-payment">
