@@ -29,10 +29,8 @@ const googleFeedback = {
     cancelled: 'Google sign-in was cancelled. You can try again.',
     failed: 'Could not sign in with Google. Please try again.',
     unverified: 'Use a Google account with a verified email address.',
-    existing: 'This email already has a GameCore account. Sign in with your password, then connect Google in My Profile.',
+    existing: 'This email already has a GameCore account. Sign in with your email and password.',
     unavailable: 'Google sign-in is unavailable for this account.',
-    link_failed: 'Could not connect Google. Use the Google account with your GameCore email address.',
-    linked: 'Google is connected to your account.',
 };
 
 export function AccountForm({ register, session }) {
@@ -144,17 +142,17 @@ const accountSections = [
     ['bids', 'My Bids', 'clock'],
 ];
 
-export function CustomerProfile({ session, cart }) {
+export function CustomerProfile({ session }) {
     return <div className="customer-account">
         <h1>My Profile</h1>
         {session === 'loading' && <p role="status">Checking your session…</p>}
         {session === 'unavailable' && <EmptyState title="Account unavailable">Your session could not be verified. Try refreshing the page.</EmptyState>}
         {session === 'guest' && <EmptyState title="Sign in to view your account" action={<Button href={shop('login')}>Sign In</Button>} />}
-        {session === 'signed-in' && <SignedInAccount cart={cart} />}
+        {session === 'signed-in' && <SignedInAccount />}
     </div>;
 }
 
-function SignedInAccount({ cart }) {
+function SignedInAccount() {
     const [customer, setCustomer] = useState(null);
     const [error, setError] = useState('');
     const [section, setSection] = useState(() => {
@@ -186,7 +184,6 @@ function SignedInAccount({ cart }) {
                 ))}
             </nav>
             <div className="customer-account-actions">
-                <Button href={shop('cart')} variant="outline"><Icon name="cart3" /> View Cart ({cart.count})</Button>
                 <SignOut />
             </div>
         </aside>
@@ -195,23 +192,16 @@ function SignedInAccount({ cart }) {
             <div hidden={section !== 'profile'}>
                 {error && <p role="alert" className="store-error">{error}</p>}
                 {!customer && !error && <p role="status">Loading profile…</p>}
-                {customer && <>
-                    <ProfileDetails initials={initials} customer={customer} onSaved={setCustomer} />
-                    <GoogleConnection connected={customer.google_connected} />
-                </>}
+                {customer && <ProfileDetails initials={initials} customer={customer} onSaved={setCustomer} />}
             </div>
             {section !== 'profile' && <AccountHistory key={section} section={section} />}
         </section>
     </div>;
 }
 
-function GoogleConnection({ connected }) {
-    const status = new URLSearchParams(window.location.search).get('google');
-    return <div className="store-google-signin">
-        {connected ? <p><Icon name="google" /> Google connected</p>
-            : <Button href="/api/store/auth/google?link=1" variant="outline"><Icon name="google" /> Connect Google</Button>}
-        {Object.hasOwn(googleFeedback, status) && <p role="status">{googleFeedback[status]}</p>}
-    </div>;
+function profileValues(customer) {
+    const [, first_name = '', last_name = ''] = customer.name.trim().match(/^(\S+)\s*([\s\S]*)$/) ?? [];
+    return { first_name, last_name, email: customer.email };
 }
 
 function ProfileDetails({ customer, onSaved, initials }) {
@@ -236,7 +226,7 @@ function ProfileDetails({ customer, onSaved, initials }) {
     }
 
     function reset() {
-        setValues({ name: customer.name, email: customer.email });
+        setValues(profileValues(customer));
         setPhoto(null);
         setRemove(false);
         setFields({});
@@ -244,17 +234,22 @@ function ProfileDetails({ customer, onSaved, initials }) {
         setMessage('');
     }
 
-    const [values, setValues] = useState({ name: customer.name, email: customer.email });
+    const saved = profileValues(customer);
+    const [values, setValues] = useState(() => saved);
     const [fields, setFields] = useState({});
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const changed = Boolean(photo) || remove || values.name !== customer.name || values.email !== customer.email;
+    const nameChanged = values.first_name !== saved.first_name || values.last_name !== saved.last_name;
+    const changed = Boolean(photo) || remove || nameChanged || values.email !== customer.email;
 
     function change(event) {
         const { name, value } = event.target;
         setValues(previous => ({ ...previous, [name]: value }));
         setFields(previous => ({ ...previous, [name]: undefined }));
+        if (name === 'first_name' || name === 'last_name') {
+            setFields(previous => ({ ...previous, first_name: undefined }));
+        }
         setMessage('');
     }
 
@@ -268,6 +263,10 @@ function ProfileDetails({ customer, onSaved, initials }) {
         setFields({});
         try {
             const body = new FormData(form);
+            body.delete('first_name');
+            body.delete('last_name');
+            const name = [values.first_name.trim(), values.last_name.trim()].filter(Boolean).join(' ');
+            body.set('name', nameChanged ? name : customer.name);
             body.set('_method', 'PATCH');
             if (photo) body.set('photo', photo.file);
             if (remove) body.set('remove_photo', '1');
@@ -275,13 +274,13 @@ function ProfileDetails({ customer, onSaved, initials }) {
             setPhoto(null);
             setRemove(false);
             onSaved(data);
-            setValues({ name: data.name, email: data.email });
+            setValues(profileValues(data));
             setMessage('Profile updated.');
         } catch (failure) {
             const errors = failure.fields ?? {};
-            setFields(errors);
+            setFields({ ...errors, first_name: errors.name });
             if (errors.name || errors.email) {
-                form.elements.namedItem(errors.name ? 'name' : 'email').focus();
+                form.elements.namedItem(errors.name ? 'first_name' : 'email').focus();
             } else setError(errors.photo?.[0] || failure.message);
         } finally {
             setBusy(false);
@@ -307,8 +306,10 @@ function ProfileDetails({ customer, onSaved, initials }) {
             </div>
         </div>
         <div className="profile-fields">
-            <Field icon="person" name="name" label="Full name" value={values.name} onChange={change}
-                readOnly={busy} required minLength={2} maxLength={80} autoComplete="name" error={fields.name?.[0]} />
+            <Field icon="person" name="first_name" label="First name" value={values.first_name} onChange={change}
+                readOnly={busy} required maxLength={80} autoComplete="given-name" error={fields.first_name?.[0]} />
+            <Field icon="person" name="last_name" label="Last name" value={values.last_name} onChange={change}
+                readOnly={busy} maxLength={80} autoComplete="family-name" />
             <Field icon="envelope" name="email" label="Email address" type="email" value={values.email} onChange={change}
                 readOnly={busy} required maxLength={254} autoComplete="email" error={fields.email?.[0]} />
         </div>

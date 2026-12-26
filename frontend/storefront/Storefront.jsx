@@ -48,7 +48,7 @@ export default function Storefront() {
         case 'cart': content = <ShoppingCart catalog={catalog} cart={cart} />; break;
         case 'login': content = <AccountForm session={session} />; break;
         case 'register': content = <AccountForm register session={session} />; break;
-        case 'profile': content = <CustomerProfile session={session} cart={cart} />; break;
+        case 'profile': content = <CustomerProfile session={session} />; break;
         case 'about': content = <About />; break;
         case 'support': content = <Support />; break;
         default: content = <EmptyState title="Page unavailable" action={<Button href={shop()}>Back to Home</Button>} />;
