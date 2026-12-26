@@ -69,7 +69,10 @@
     font-weight: 650;
     text-decoration: none;
 }
-.dashboard-insight-row:is(:hover, :focus-visible) { background: var(--gamecore-tint-hover); }
+.dashboard-insight-row:focus-visible { background: var(--gamecore-tint-hover); }
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .dashboard-insight-row:hover { background: var(--gamecore-tint-hover); }
+}
 .dashboard-insight-row strong { color: var(--gamecore-muted); font-size: 12px; white-space: nowrap; }
 .dashboard-insight-row i { color: var(--gamecore-accent); font-size: 12px; }
 .dashboard-insight-empty { padding: 6px 8px; color: var(--gamecore-muted); }

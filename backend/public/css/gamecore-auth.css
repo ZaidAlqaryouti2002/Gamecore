@@ -189,7 +189,7 @@ button { cursor: pointer; }
   .password-field { min-inline-size: 0; }
 }
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
 a:hover { color: var(--action); }
 .back-to-store:hover { background: var(--glow); border-color: var(--action); }
 
@@ -217,12 +217,12 @@ a:hover { color: var(--action); }
 :root[data-admin-theme="light"] .auth-theme-admin .auth-submit { color: var(--gamecore-on-primary); }
 :root[data-admin-theme="light"] .auth-theme-admin .auth-panel { box-shadow: 0 3px 10px -3px rgb(25 35 65 / 8%); }
 :root[data-admin-theme="light"] .auth-theme-admin .auth-message { background: var(--admin-danger-bg); color: var(--gamecore-danger-text); }
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
   :root[data-admin-theme="light"] .auth-theme-admin .password-toggle:hover { background: var(--gamecore-tint); }
   :root[data-admin-theme="light"] .auth-theme-admin .auth-submit:hover { background-color: var(--gamecore-primary-hover); }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .auth-layout :is(.back-to-store, .password-toggle, .auth-submit) {
         transition: background-color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1)),
             border-color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1)), color var(--auth-hover-transition, 280ms cubic-bezier(0.4, 0, 0.2, 1));

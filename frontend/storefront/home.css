@@ -269,7 +269,7 @@
     }
 }
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {@scope (.store-home) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {@scope (.store-home) {
 .slide-product-target:is(:hover, :focus-visible) img { filter: brightness(1.08); }
 .campaign-product-link:is(:hover, :focus-visible) { color: var(--glow); }
 .campaign-controls .store-icon-button:hover { background: var(--store-primary); }

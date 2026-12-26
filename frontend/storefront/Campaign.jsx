@@ -7,6 +7,7 @@ import accessoriesScene from './assets/campaign-accessories-scene.webp';
 import ps5Slim from './assets/campaign-ps5-slim.webp';
 import hyperx from './assets/campaign-hyperx.webp';
 import { Button, Icon } from './StoreControls.jsx';
+import { desktopMedia } from '../components/desktopMedia.js';
 import { shop } from './storefrontData.js';
 
 export const campaignArt = { 'gaming-devices': consoles, games, accessories };
@@ -23,7 +24,7 @@ const campaigns = [
 ];
 
 const rotationDelay = 8000;
-const rotationMedia = '(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const rotationMedia = desktopMedia + ' and (prefers-reduced-motion: no-preference)';
 
 export default function Campaign({ products }) {
     const [active, setActive] = useState(0);

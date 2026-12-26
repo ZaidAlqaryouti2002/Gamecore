@@ -41,13 +41,20 @@
 .gc-steppers > span:last-child::before {
     transform: translateY(-2px) rotate(45deg);
 }
-.gc-number .gc-steppers > span:is(:hover, :active) {
+.gc-number .gc-steppers > span:active {
     color: var(--store-action, currentColor);
     background: color-mix(in srgb, currentColor 13%, transparent);
 }
 .gc-number > input:is(:disabled, :read-only) + .gc-steppers { display: none; }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .gc-number .gc-steppers > span:hover {
+        color: var(--store-action, currentColor);
+        background: color-mix(in srgb, currentColor 13%, transparent);
+    }
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .gc-number .gc-steppers > span {
         transition: color var(--store-hover-transition, var(--admin-hover-transition)),
             background-color var(--store-hover-transition, var(--admin-hover-transition));

@@ -46,7 +46,7 @@
     @media (max-height: 440px) {
         .gc-prompts { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; flex-shrink: 0; }
     }
-    @media (hover: hover) and (pointer: fine) {
+    @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
         .gc-reply > a:hover { color: var(--store-ink); }
         .gc-prompts button:enabled:hover, .gc-chat > header button:hover { background-color: var(--store-hover-tint); }
         .gc-launch:hover, .gc-chat > form button:enabled:hover { background-color: var(--store-primary-fill-hover); }

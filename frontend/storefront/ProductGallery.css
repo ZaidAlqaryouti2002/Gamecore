@@ -36,7 +36,7 @@
         position: absolute; bottom: 8px; right: 8px; background: var(--store-surface);
         color: var(--store-action); border-radius: 16px; padding: 4px 9px; font-size: 12px;
     }
-    @media (hover: hover) and (pointer: fine) {
+    @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
         .gallery-control:hover { background-color: var(--store-hover-tint); color: var(--store-action); }
         .gallery-thumbs button:hover { border-color: var(--store-action); }
     }
