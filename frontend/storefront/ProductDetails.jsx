@@ -55,7 +55,7 @@ function Product({ product, products, cart }) {
                                 setMessage('Added to your cart.');
                             }}><Icon name="cart3" /> Add to Cart</Button>
                             <Button variant="outline" href={shop('checkout?buy=' + encodeURIComponent(product.id))}>
-                                <Icon name="credit-card" /> Pay with Stripe
+                                <Icon name="credit-card" /> Pay with card
                             </Button>
                         </div>
                         {(message || !remaining) && <p role="status">{remaining ? message : 'All available units are in your cart.'}</p>}
