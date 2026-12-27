@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             GameCoreShowcaseSeeder::class,
             GameCoreHandheldSeeder::class,
             GameCoreXboxShowcaseSeeder::class,
+            GameCorePricingSeeder::class,
         ]);
     }
 }
