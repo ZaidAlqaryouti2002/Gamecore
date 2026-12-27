@@ -10,8 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AdminAuctionController
@@ -67,47 +65,27 @@ class AdminAuctionController
     public function store(Request $request): JsonResponse
     {
         $fields = $request->validate([
-            'product_id' => ['required_without:new_product', 'prohibits:new_product', 'integer'],
-            'new_product' => ['required_without:product_id', 'array:name,sku,category_id,description,platform,cover'],
-            'new_product.name' => ['required_with:new_product', 'string', 'max:255'],
-            'new_product.sku' => ['required_with:new_product', 'string', 'max:255', 'unique:products,sku'],
-            'new_product.category_id' => ['required_with:new_product', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
-            'new_product.description' => ['required_with:new_product', 'string', 'max:10000'],
-            'new_product.platform' => ['nullable', 'string', 'max:255'],
-            'new_product.cover' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
-            'cost_price' => ['required', 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
+            'product_id' => ['required', 'integer'],
+            'new_product' => ['prohibited'],
             'starting_price' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,99999999.99'],
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
             'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at', 'after:now'],
         ]);
 
-        $uploadedPath = null;
-        try {
-            $auction = DB::transaction(function () use ($fields, &$uploadedPath) {
-                $product = isset($fields['new_product'])
-                    ? $this->createAuctionProduct($fields['new_product'], $fields['starting_price'], $uploadedPath)
-                    : $this->lockEligibleProduct($fields['product_id']);
+        $auction = DB::transaction(function () use ($fields) {
+            $product = $this->lockEligibleProduct($fields['product_id']);
 
-                $product->cost_price = $fields['cost_price'];
-                $product->save();
+            $auction = $product->auctions()->make()->forceFill([
+                'starting_price' => $fields['starting_price'],
+                'min_increment' => 1,
+                'starts_at' => Carbon::parse($fields['starts_at'])->setTimezone(config('app.timezone')),
+                'ends_at' => Carbon::parse($fields['ends_at'])->setTimezone(config('app.timezone')),
+                'status' => 'open',
+            ]);
+            $auction->save();
 
-                $auction = $product->auctions()->make()->forceFill([
-                    'starting_price' => $fields['starting_price'],
-                    'min_increment' => 1,
-                    'starts_at' => Carbon::parse($fields['starts_at'])->setTimezone(config('app.timezone')),
-                    'ends_at' => Carbon::parse($fields['ends_at'])->setTimezone(config('app.timezone')),
-                    'status' => 'open',
-                ]);
-                $auction->save();
-
-                return $auction;
-            });
-        } catch (\Throwable $failure) {
-            if ($uploadedPath !== null) {
-                Storage::disk('local')->delete($uploadedPath);
-            }
-            throw $failure;
-        }
+            return $auction;
+        });
 
         return response()->json(['data' => $auction], 201);
     }
@@ -119,33 +97,6 @@ class AdminAuctionController
             throw ValidationException::withMessages([
                 'product_id' => 'Choose an available used product that has not been sold or reserved in an auction.',
             ]);
-        }
-
-        return $product;
-    }
-
-    private function createAuctionProduct(array $fields, string|int|float $price, ?string &$uploadedPath): Product
-    {
-        $file = $fields['cover'] ?? null;
-        unset($fields['cover']);
-
-        $product = new Product;
-        $product->forceFill($fields + [
-            'condition' => 'used',
-            'is_active' => true,
-            'auction_only' => true,
-            'media_managed' => true,
-            'price' => $price,
-            'stock' => 1,
-        ])->save();
-
-        if ($file) {
-            $path = $file->store('product-media', 'local');
-            if (! $path) {
-                throw ValidationException::withMessages(['new_product.cover' => 'The cover image could not be stored. Try again.']);
-            }
-            $uploadedPath = $path;
-            $product->images()->make()->forceFill(['image_path' => 'api/'.$path, 'is_primary' => true, 'sort_order' => 0])->save();
         }
 
         return $product;
