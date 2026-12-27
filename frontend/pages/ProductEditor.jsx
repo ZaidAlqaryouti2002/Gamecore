@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AdminLayout from '../components/AdminLayout.jsx';
 import NumberInput from '../components/NumberInput.jsx';
+import AdminRecordPicker from '../components/AdminRecordPicker.jsx';
 import { adminRequest } from '../adminRequest.js';
 import ProductGallery from '../storefront/ProductGallery.jsx';
 import { Price } from '../storefront/StoreControls.jsx';
@@ -55,12 +56,13 @@ function ProductFields({ product, categories, brands, names }) {
         const required = !type?.startsWith('optional');
         let control;
         if (name === 'brand') {
-            return <label key={name}>{label}
-                <select name="brand_id" defaultValue={product?.brand_id ?? brands.find(brand => brand.name === product?.brand)?.id ?? ''}>
-                    <option value="">No brand</option>
-                    {brands.map(brand => <option key={brand.id} value={brand.id}>{brand.name}</option>)}
-                </select>
-            </label>;
+            const noBrand = { id: '', name: 'No brand' };
+            const current = product?.brand_id != null
+                ? brands.find(brand => String(brand.id) === String(product.brand_id))
+                : brands.find(brand => brand.name === product?.brand);
+            return <AdminRecordPicker key={name} label={label} name="brand_id" items={brands}
+                initialItem={current ?? null} emptyChoice={noBrand} triggerPlaceholder="Choose brand"
+                placeholder="Search brands…" emptyMessage="No brands available." />;
         }
         if (type === 'categories') {
             control = <select name={name} defaultValue={value} required><option value="">Choose category</option>

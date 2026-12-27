@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { adminRequest } from '../adminRequest.js';
 
 export default function AdminRecordPicker({
-    label, name, endpoint, detailKey, placeholder, emptyMessage, initialItem = null, defaultOpen = false, searchOnFocus = false, onSelect,
+    label, name, endpoint, items, emptyChoice, triggerPlaceholder, detailKey, placeholder, emptyMessage, initialItem = null, defaultOpen = false, searchOnFocus = false, onSelect,
 }) {
     const [item, setItem] = useState(initialItem);
     const [open, setOpen] = useState(defaultOpen);
@@ -13,10 +13,12 @@ export default function AdminRecordPicker({
     const search = query.trim();
     const params = new URLSearchParams({ search, page });
     const request = endpoint + '?' + params;
-    const result = response?.request === request ? response : null;
+    const result = items ? {
+        data: { data: items.filter(row => row.name.toLowerCase().includes(search.toLowerCase())) },
+    } : response?.request === request ? response : null;
 
     useEffect(() => {
-        if (!open) return;
+        if (!open || items) return;
         const controller = new AbortController();
         const timer = window.setTimeout(() => {
             adminRequest(request, { signal: controller.signal }).then(data => {
@@ -28,11 +30,13 @@ export default function AdminRecordPicker({
             });
         }, search ? 200 : 0);
         return () => { window.clearTimeout(timer); controller.abort(); };
-    }, [request, open, search, page, retry]);
+    }, [request, open, search, page, retry, items]);
 
     function choose(row, button) {
         setItem(row);
         setOpen(false);
+        setQuery('');
+        setPage(1);
         onSelect?.(row);
         const picker = button.closest('fieldset');
         requestAnimationFrame(() => picker?.querySelector('[data-picker-toggle]')?.focus());
@@ -40,19 +44,23 @@ export default function AdminRecordPicker({
 
     const results = result?.data;
     const showInput = open || (searchOnFocus && !item);
-    return <fieldset className="admin-record-picker" data-picker-open={open || undefined}
+    return <fieldset className={'admin-record-picker' + (triggerPlaceholder ? ' admin-record-select' : '')} data-picker-open={open || undefined}
         onBlur={event => {
-            if (searchOnFocus && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+            if ((searchOnFocus || items) && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
         }}>
         <legend>{label}</legend>
         <input type="hidden" name={name} value={item?.id ?? ''} />
-        {item && <div className="admin-record-selected">
+        {triggerPlaceholder && <button type="button" data-picker-toggle className="admin-record-trigger"
+            aria-label={label + ': ' + (item?.name ?? triggerPlaceholder)} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <span>{item?.name ?? triggerPlaceholder}</span><i className="bi bi-chevron-down" aria-hidden="true" />
+        </button>}
+        {!triggerPlaceholder && item && <div className="admin-record-selected">
             <div><strong>{item.name}</strong>{item[detailKey] && <small>{item[detailKey]}</small>}</div>
             <button type="button" data-picker-toggle aria-expanded={open} onClick={() => setOpen(!open)}>
                 {open ? 'Close search' : 'Change'}
             </button>
         </div>}
-        {!item && !showInput && <button type="button" data-picker-toggle className="admin-record-trigger" aria-expanded={false}
+        {!triggerPlaceholder && !item && !showInput && <button type="button" data-picker-toggle className="admin-record-trigger" aria-expanded={false}
             onClick={() => setOpen(true)}><i className="bi bi-search" aria-hidden="true" /> Choose {label.toLowerCase()}</button>}
         {showInput && <label className="management-search admin-record-search">
                 <i className="bi bi-search" aria-hidden="true" />
@@ -64,10 +72,10 @@ export default function AdminRecordPicker({
                     onChange={event => { setQuery(event.target.value); setPage(1); setOpen(true); }}
                     onKeyDown={event => {
                         if (event.key === 'Enter') event.preventDefault();
-                        if (event.key === 'Escape' && searchOnFocus && open) {
+                        if (event.key === 'Escape' && (searchOnFocus || items) && open) {
                             event.preventDefault();
                             setOpen(false);
-                            if (item) event.currentTarget.closest("fieldset")?.querySelector("[data-picker-toggle]")?.focus();
+                            event.currentTarget.closest("fieldset")?.querySelector("[data-picker-toggle]")?.focus();
                         }
                     }} />
             </label>}
@@ -80,8 +88,8 @@ export default function AdminRecordPicker({
             {results?.data.length === 0 && <p className="admin-record-message" role="status">
                 {search ? 'No matches found.' : emptyMessage}
             </p>}
-            {!!results?.data.length && <ul className="admin-record-results" aria-label={label + ' search results'}>
-                {results.data.map(row => <li key={row.id}>
+            {(emptyChoice || !!results?.data.length) && <ul className="admin-record-results" aria-label={label + ' search results'}>
+                {[...(emptyChoice ? [emptyChoice] : []), ...(results?.data ?? [])].map(row => <li key={row.id}>
                     <button type="button" onClick={event => choose(row, event.currentTarget)}>
                         <strong>{row.name}</strong>{row[detailKey] && <small>{row[detailKey]}</small>}
                     </button>
