@@ -10,7 +10,6 @@
 .slides { position: relative; height: clamp(370px, 32vw, 470px); }
 .slide {
     --glow: var(--store-primary-fill);
-    --slide-action-inset: 18px;
     --slide-bg: #281b32;
     position: absolute; inset: 0; display: grid; align-items: center; isolation: isolate;
     background: var(--slide-bg); opacity: 1; transition: opacity 400ms ease-in-out;
@@ -64,7 +63,17 @@
 }
 .slide h1 em { font-style: normal; color: var(--glow); }
 .slide-description { max-width: 29ch; color: #f4edf1; margin-bottom: var(--s4); }
-.slide .store-button { position: relative; left: -12px; min-height: 44px; gap: 8px; padding-inline: var(--slide-action-inset); border-radius: 35px; font-weight: 800; }
+.slide .store-button {
+    min-height: 44px;
+    gap: var(--s2);
+    padding: 10px var(--s4);
+    border-radius: 35px;
+    font-weight: 800;
+}
+.slide .store-button .bi { font-size: 16px; line-height: 1; display: inline-flex; }
+@media (min-width: 621px) {
+    .slide .store-button { margin-inline-start: -6px; }
+}
 .campaign-product-action { margin-top: 4px; }
 .campaign-product-link {
     display: inline-flex; align-items: center; gap: 8px;

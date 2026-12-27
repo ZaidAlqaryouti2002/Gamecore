@@ -8,7 +8,7 @@ import ps5Slim from './assets/campaign-ps5-slim.webp';
 import hyperx from './assets/campaign-hyperx.webp';
 import { Button, Icon } from './StoreControls.jsx';
 import { desktopMedia } from '../components/desktopMedia.js';
-import { shop } from './storefrontData.js';
+import { categoryLinks, shop } from './storefrontData.js';
 
 export const campaignArt = { 'gaming-devices': consoles, games, accessories };
 
@@ -76,6 +76,7 @@ export default function Campaign({ products }) {
                 const productHref = featured && shop('product/' + encodeURIComponent(featured.id));
                 const visible = active === index;
                 const heroArt = campaignHeroArt[path];
+                const icon = categoryLinks.find(([, slug]) => slug === path)?.[2];
                 return <article key={path} className={'slide slide-' + path} aria-roledescription="slide"
                     aria-label={`${index + 1} of ${campaigns.length}: ${label}`} aria-hidden={!visible || undefined} inert={!visible}>
                     <div className="slide-visual">
@@ -90,7 +91,10 @@ export default function Campaign({ products }) {
                         <p className="slide-label"><span /> {label}</p>
                         <h1>{title}<br /><em>{accent}</em></h1>
                         <p className="slide-description">{description}</p>
-                        <Button href={shop(path)}>Shop {label.toLowerCase()}</Button>
+                        <Button href={shop(path)}>
+                            {icon && <Icon name={icon} />}
+                            Shop {label.toLowerCase()}
+                        </Button>
                         {productHref && <div className="campaign-product-action">
                             <a className="campaign-product-link" href={productHref}>
                                 View {productLabel}
