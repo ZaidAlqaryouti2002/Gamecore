@@ -72,16 +72,6 @@ function ProductFields({ product, categories, brands, names }) {
             control = <select name={name} defaultValue={product && !Number(product.is_active) ? '0' : '1'}>
                 <option value="1">Yes</option><option value="0">No</option>
             </select>;
-        } else if (type === 'condition') {
-            if (!product || Number(product.auction_only)) {
-                return <div key={name} className="management-facts management-fact-wide">
-                    <div><strong>{label}</strong> <span className="management-status">{product ? "Used · auction only" : "New"}</span></div>
-                    <input type="hidden" name={name} value={product ? "used" : "new"} />
-                </div>;
-            }
-            control = <select name={name} defaultValue={product.condition ?? "new"} required>
-                <option value="new">New</option><option value="used">Used</option>
-            </select>;
         } else if (type === 'textarea') {
             return <div key={name} className="management-items" style={{ gridColumn: '1 / -1' }}>
                 <label>{label}<textarea name={name} defaultValue={value} required maxLength={10000} /></label>
@@ -156,7 +146,7 @@ function Preview({ data, returnToEditor, light }) {
                         {data.platform && <div className="store-product-meta"><span>{data.platform}</span></div>}
                         <div className="store-panel store-product-offer">
                             <div className="store-product-offer-top">
-                                {data.price == null ? <p>Price pending</p> : <Price product={data} />}
+                                {data.price == null ? <p>{data.auction_only === '1' ? 'Auction only' : 'Price pending'}</p> : <Price product={data} />}
                             </div>
                             <p className={'store-product-availability' + (data.stock > 0 ? ' is-in-stock' : '')}>
                                 {data.stock > 0 ? 'In stock · ' + data.stock + ' available' : 'Out of stock'}
@@ -179,6 +169,9 @@ function Preview({ data, returnToEditor, light }) {
 export default function ProductEditor({ id }) {
     const [options, setOptions] = useState(null);
     const [product, setProduct] = useState(null);
+    const [condition, setCondition] = useState('new');
+    const [auctionOnly, setAuctionOnly] = useState(false);
+    const auctionSale = condition === 'used' && auctionOnly;
     const [photos, setPhotos] = useState([]);
     const [cover, setCover] = useState(null);
     const [mediaDirty, setMediaDirty] = useState(false);
@@ -207,6 +200,8 @@ export default function ProductEditor({ id }) {
                 key: 'existing:' + image.id, url: image.url, cover: image.cover,
             }));
             setProduct(current);
+            setCondition(current?.condition ?? 'new');
+            setAuctionOnly(Boolean(Number(current?.auction_only)));
             setPhotos(images);
             setCover((images.find(image => image.cover) ?? images[0])?.key ?? null);
             setOptions({ categories: categories.data, brands: brands.data });
@@ -270,7 +265,7 @@ export default function ProductEditor({ id }) {
     function openPreview() {
         const values = Object.fromEntries(new FormData(form.current));
         const image = photos.find(photo => photo.key === cover)?.url;
-        const price = values.price === '' ? null : Number(values.price);
+        const price = values.price ? Number(values.price) : null;
         setPreview({
             id: 'preview',
             ...values,
@@ -328,7 +323,23 @@ export default function ProductEditor({ id }) {
                         <section className="management-card product-editor-section">
                             <h2>Product details</h2>
                             <div className="product-editor-grid">
-                                <ProductFields product={product} {...options} names={['category_id', 'name', 'sku', 'description', 'brand', 'platform', 'condition']} />
+                                <ProductFields product={product} {...options} names={['category_id', 'name', 'sku', 'description', 'brand', 'platform']} />
+                                <label>Condition
+                                    <select name="condition" value={condition} onChange={event => {
+                                        setCondition(event.target.value);
+                                        if (event.target.value === 'new') setAuctionOnly(false);
+                                    }}>
+                                        <option value="new">New</option>
+                                        <option value="used">Used</option>
+                                    </select>
+                                </label>
+                                {condition === 'used' ? <label>Sale method
+                                    <select name="auction_only" value={auctionOnly ? '1' : '0'}
+                                        onChange={event => setAuctionOnly(event.target.value === '1')}>
+                                        <option value="0">Fixed price</option>
+                                        <option value="1">Auction only</option>
+                                    </select>
+                                </label> : <input type="hidden" name="auction_only" value="0" />}
                             </div>
                         </section>
                         <ProductMedia photos={photos} cover={cover} onFiles={addPhotos} onMove={movePhoto} onRemove={removePhoto}
@@ -337,7 +348,7 @@ export default function ProductEditor({ id }) {
                         <section className="management-card product-editor-section">
                             <h2>Pricing and inventory</h2>
                             <div className="product-editor-grid">
-                                <ProductFields product={product} {...options} names={['price', 'cost_price', 'sale_price', 'stock']} />
+                                <ProductFields product={product} {...options} names={auctionSale ? ['cost_price', 'stock'] : ['price', 'cost_price', 'sale_price', 'stock']} />
                             </div>
                         </section>
                         {error && <p className="management-error" role="alert">{error}</p>}

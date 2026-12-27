@@ -83,6 +83,10 @@ class ProductController extends AdminResourceController
         try {
             $product = DB::transaction(function () use ($product, $fields, $media, &$uploaded, &$removed) {
                 $record = $product->exists ? Product::query()->lockForUpdate()->findOrFail($product->id) : $product;
+                if ($record->exists && ($fields['condition'] ?? $record->condition) !== 'used'
+                    && $record->auctions()->blocksStorePurchase()->exists()) {
+                    throw ValidationException::withMessages(['condition' => 'This product must stay used while it is reserved for an auction.']);
+                }
                 $record->forceFill($fields)->save();
 
                 if ($media !== null) {
@@ -196,6 +200,8 @@ class ProductController extends AdminResourceController
         $publication = $request->validate(['publication' => ['sometimes', Rule::in(['draft', 'published'])]])['publication'] ?? null;
         $draft = $publication === 'draft';
         $required = $draft ? 'nullable' : 'required';
+        $condition = $request->input('condition', $product->condition ?? 'new');
+        $auctionOnly = $condition === 'used' && $request->boolean('auction_only', (bool) $product->auction_only);
         $category = Rule::exists('categories', 'id');
         if ($publication === 'published') {
             $category->where('is_active', true);
@@ -209,10 +215,11 @@ class ProductController extends AdminResourceController
             'brand_id' => ['sometimes', 'nullable', 'integer', 'exists:brands,id'],
             'brand' => ['nullable', 'string', 'max:255'],
             'platform' => ['nullable', 'string', 'max:255'],
-            'condition' => ['sometimes', 'required', Rule::in(! $product->exists ? ['new'] : ($product->auction_only ? ['used'] : ['new', 'used']))],
-            'price' => [$required, 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
+            'condition' => ['sometimes', 'required', Rule::in(['new', 'used'])],
+            'auction_only' => ['sometimes', 'boolean'],
+            'price' => [Rule::excludeIf($auctionOnly), $required, 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
             'cost_price' => [$required, 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
-            'sale_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'lt:price'],
+            'sale_price' => [Rule::excludeIf($auctionOnly), 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'lt:price'],
             'stock' => [$required, 'integer', 'between:0,4294967295'],
             'is_active' => [$publication === null ? 'required' : 'sometimes', 'boolean'],
         ]);
@@ -221,6 +228,12 @@ class ProductController extends AdminResourceController
             $values['is_active'] = ! $draft;
             $values['description'] = $values['description'] ?? '';
             $values['stock'] = $values['stock'] ?? 0;
+        }
+
+        $values['auction_only'] = $auctionOnly;
+        if ($auctionOnly) {
+            $values['price'] = 0;
+            $values['sale_price'] = null;
         }
 
         if (array_key_exists('brand_id', $values)) {

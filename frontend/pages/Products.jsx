@@ -93,7 +93,8 @@ function ProductDetails({ id }) {
                         <ProductPhotos key={product.id} product={product} />
                         <div className="admin-product-summary">
                             <ProductFacts title="Pricing and inventory" fields={[
-                                ['Price', price(product.price)], ['Cost price', price(product.cost_price)], ['Sale price', price(product.sale_price)], ['Stock', product.stock],
+                                ['Sale method', Number(product.auction_only) ? 'Auction only' : 'Fixed price'],
+                                ['Price', Number(product.auction_only) ? null : price(product.price)], ['Cost price', price(product.cost_price)], ['Sale price', price(product.sale_price)], ['Stock', product.stock],
                                 ['Status', <span className="management-status" data-state={active ? 'active' : 'pending'}>{active ? 'Active' : 'Draft'}</span>],
                             ]} />
                             <ProductFacts title="Catalog" fields={[
