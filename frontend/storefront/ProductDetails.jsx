@@ -1,6 +1,7 @@
 import ProductGallery from './ProductGallery.jsx';
 import { ProductGrid } from './ProductCard.jsx';
 import ProductComparison from './ProductComparison.jsx';
+import ProductReviews from './ProductReviews.jsx';
 import React, { useState } from 'react';
 import { Button, CatalogStatus, EmptyState, Icon, Price, Quantity } from './StoreControls.jsx';
 import { categoryLabel, discount, shop, productOptions } from './storefrontData.js';
@@ -80,6 +81,8 @@ function Product({ product, products, cart }) {
                 <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
             </section>}
         </div>
+
+        <ProductReviews productId={product.id} />
 
         {related.length > 0 && <section className="store-product-related" aria-labelledby="related-products-title">
             <div className="store-product-section-heading">

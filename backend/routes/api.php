@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\StoreAccountController;
 use App\Http\Controllers\Api\StoreAuctionController;
 use App\Http\Controllers\Api\StoreCartController;
 use App\Http\Controllers\Api\StoreCatalogController;
+use App\Http\Controllers\Api\StoreReviewController;
 use App\Models\Brand;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Models\Product;
@@ -95,6 +96,7 @@ Route::prefix('store')->group(function () {
         Route::get('cart', [StoreCartController::class, 'show']);
         Route::put('cart/{product}', [StoreCartController::class, 'update'])->block();
         Route::get('session', [StoreAccountController::class, 'session']);
+        Route::get('products/{product}/reviews', [StoreReviewController::class, 'index']);
         Route::get('auth/google', [\App\Http\Controllers\Auth\StoreGoogleController::class, 'redirect'])
             ->middleware('throttle:20,1');
         Route::get('auctions/{auction}', [StoreAuctionController::class, 'show']);
@@ -108,6 +110,7 @@ Route::prefix('store')->group(function () {
             Route::get('bids', [StoreAuctionController::class, 'myBids']);
             Route::post('auctions/{auction}/checkout', [StoreAuctionController::class, 'checkout'])->middleware('throttle:10,1');
             Route::get('orders', [StoreCartController::class, 'orders']);
+            Route::post('products/{product}/reviews', [StoreReviewController::class, 'store'])->middleware('throttle:10,1,store-reviews');
             Route::post('auctions/{auction}/bids', [StoreAuctionController::class, 'bid'])->middleware('throttle:30,1');
         });
     });
