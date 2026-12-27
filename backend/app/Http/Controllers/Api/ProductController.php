@@ -30,6 +30,7 @@ class ProductController extends AdminResourceController
 
         return response()->json(['data' => [
             ...$product->attributesToArray(),
+            'cost_price' => $product->cost_price,
             'category' => $product->category,
             'image_urls' => $product->images->sortByDesc('is_primary')->pluck('image_path')->filter()->map(fn ($path) => $this->imageUrl($path))->values(),
             'media' => $product->images->map(fn ($image) => [
@@ -210,6 +211,7 @@ class ProductController extends AdminResourceController
             'platform' => ['nullable', 'string', 'max:255'],
             'condition' => ['sometimes', 'required', Rule::in(! $product->exists ? ['new'] : ($product->auction_only ? ['used'] : ['new', 'used']))],
             'price' => [$required, 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
+            'cost_price' => [$required, 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
             'sale_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'lt:price'],
             'stock' => [$required, 'integer', 'between:0,4294967295'],
             'is_active' => [$publication === null ? 'required' : 'sometimes', 'boolean'],

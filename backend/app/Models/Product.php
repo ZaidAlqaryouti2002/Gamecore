@@ -12,6 +12,8 @@ class Product extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['cost_price'];
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

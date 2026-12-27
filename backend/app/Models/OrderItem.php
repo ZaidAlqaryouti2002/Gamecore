@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderItem extends Model
 {
+    protected $hidden = ['unit_cost'];
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

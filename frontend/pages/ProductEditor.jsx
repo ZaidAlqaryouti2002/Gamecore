@@ -335,7 +335,7 @@ export default function ProductEditor({ id }) {
                         <section className="management-card product-editor-section">
                             <h2>Pricing and inventory</h2>
                             <div className="product-editor-grid">
-                                <ProductFields product={product} {...options} names={['price', 'sale_price', 'stock']} />
+                                <ProductFields product={product} {...options} names={['price', 'cost_price', 'sale_price', 'stock']} />
                             </div>
                         </section>
                         {error && <p className="management-error" role="alert">{error}</p>}

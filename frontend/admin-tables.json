@@ -123,6 +123,11 @@
                 "money"
             ],
             [
+                "cost_price",
+                "Cost price (JOD)",
+                "money"
+            ],
+            [
                 "sale_price",
                 "Sale price",
                 "optional-money"
