@@ -217,7 +217,7 @@ class StoreCartController
             'order_ids' => ['required_without:session_id', 'array', 'list', 'min:1', 'max:15'],
             'order_ids.*' => ['required', 'integer', 'distinct', 'min:1'],
         ]);
-        $orders = $request->user('customer')->orders()->whereNull('auction_id')
+        $orders = $request->user('customer')->orders()
             ->where('payment_method', 'stripe')->whereNotNull('stripe_checkout_session_id');
         if (isset($input['order_ids'])) {
             $confirmed = [];
@@ -253,7 +253,11 @@ class StoreCartController
                 $response = Http::withToken($key)->timeout(4)
                     ->get('https://api.stripe.com/v1/checkout/sessions/'.$order->stripe_checkout_session_id);
                 if ($response->successful() && $response->json('payment_status') === 'paid') {
-                    StripeCheckoutWebhook::confirmStorePayment($order->stripe_checkout_reference, $response->json());
+                    if ($order->auction_id) {
+                        app(\App\Services\AuctionPayments::class)->receive($order, $response->json());
+                    } else {
+                        StripeCheckoutWebhook::confirmStorePayment($order->stripe_checkout_reference, $response->json());
+                    }
                     $order->refresh();
                 }
             } catch (ConnectionException) {

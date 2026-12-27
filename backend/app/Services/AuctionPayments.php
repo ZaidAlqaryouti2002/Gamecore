@@ -126,7 +126,7 @@ class AuctionPayments
                 'allowed_payment_method_types' => ['card'],
                 'client_reference_id' => $reference,
                 'customer_email' => $email,
-                'success_url' => $storefront.'/shop/profile?section=orders',
+                'success_url' => $storefront.'/shop/profile?section=orders&checkout_session={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $storefront.'/shop/checkout?auction='.$auction->id.'&payment=cancelled',
                 'line_items' => [[
                     'quantity' => 1,
@@ -138,7 +138,8 @@ class AuctionPayments
                 ]],
             ];
             if ($auction->payment_due_at->gt(now()->addMinutes(31))) {
-                $parameters['expires_at'] = $auction->payment_due_at->timestamp;
+                // Leave room for clock differences at Stripe's 24-hour session limit.
+                $parameters['expires_at'] = min($auction->payment_due_at->timestamp, now()->addMinutes(1435)->timestamp);
             }
             $session = $stripe->asForm()->post(self::SESSIONS, $parameters)->throw()->json();
             abort_unless(is_string($session['id'] ?? null) && is_string($session['url'] ?? null), 502);

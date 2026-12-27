@@ -377,7 +377,7 @@ async function loadOrders(page, signal) {
     const path = 'orders?page=' + page;
     const { data } = await storeRequest(path, { signal });
     const orderIds = data.data.filter(order => order.status === 'awaiting_payment'
-        && order.payment_method === 'stripe' && !order.auction_id).map(order => order.id);
+        && order.payment_method === 'stripe').map(order => order.id);
     if (!orderIds.length) return data;
 
     const confirmation = await storeRequest('checkout/confirm', {
