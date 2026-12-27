@@ -127,6 +127,7 @@ export default function AuctionDetails({ id }) {
     const facts = auction && [
         ['Status', label(auction.can_change_schedule ? 'scheduled' : auction.status)],
         ['Starting price', money(auction.starting_price)],
+        ['Cost price', money(auction.cost_price)],
         ['Highest bid', money(auction.highest_bid)],
         ['Bids', auction.bids_count],
         ['Starts', date(auction.starts_at)],

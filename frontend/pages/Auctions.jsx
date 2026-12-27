@@ -33,7 +33,7 @@ const columns = [
 
 function auctionValues(values, mode) {
     const toTimestamp = value => new Date(value).toISOString().replace('.000Z', '+00:00');
-    const schedule = { starting_price: values.starting_price, starts_at: toTimestamp(values.starts_at), ends_at: toTimestamp(values.ends_at) };
+    const schedule = { cost_price: values.cost_price, starting_price: values.starting_price, starts_at: toTimestamp(values.starts_at), ends_at: toTimestamp(values.ends_at) };
     if (mode === 'existing') return { ...schedule, product_id: values.product_id };
 
     const data = new FormData();
@@ -185,7 +185,11 @@ function AuctionList() {
                 {productMode === 'new' && <NewAuctionProduct categories={categories} />}
                 {productMode === "new" && categoryError && <p className="management-error management-fact-wide" role="alert">{categoryError}</p>}
                 {productMode === "new" && categories?.length === 0 && <p className="management-fact-wide">Add or activate a category before creating an auction product.</p>}
-                <label className="management-fact-wide">Starting price (JOD)
+                <label>Cost price (JOD)
+                    <NumberInput key={productMode + product?.id} type="number" name="cost_price" min="0" max="99999999.99"
+                        defaultValue={productMode === 'existing' ? product?.cost_price ?? '' : ''} step="0.01" required />
+                </label>
+                <label>Starting price (JOD)
                     <NumberInput type="number" name="starting_price" min="0.01" max="99999999.99" step="0.01" required />
                 </label>
                 <div className="gc-date-field"><DateField label="Starts at" name="starts_at" required /></div>

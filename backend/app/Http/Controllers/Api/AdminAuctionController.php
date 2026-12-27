@@ -59,7 +59,9 @@ class AdminAuctionController
                 ->orWhere('sku', 'like', '%'.$search.'%'));
         }
 
-        return response()->json($products->orderBy('name')->orderBy('id')->paginate(8, ['id', 'name', 'sku']));
+        return response()->json($products->orderBy('name')->orderBy('id')
+            ->paginate(8, ['id', 'name', 'sku', 'cost_price'])
+            ->through(fn (Product $product) => $product->makeVisible('cost_price')));
     }
 
     public function store(Request $request): JsonResponse
@@ -73,6 +75,7 @@ class AdminAuctionController
             'new_product.description' => ['required_with:new_product', 'string', 'max:10000'],
             'new_product.platform' => ['nullable', 'string', 'max:255'],
             'new_product.cover' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
+            'cost_price' => ['required', 'numeric', 'decimal:0,2', 'between:0,99999999.99'],
             'starting_price' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,99999999.99'],
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
             'ends_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'after:starts_at', 'after:now'],
@@ -84,6 +87,9 @@ class AdminAuctionController
                 $product = isset($fields['new_product'])
                     ? $this->createAuctionProduct($fields['new_product'], $fields['starting_price'], $uploadedPath)
                     : $this->lockEligibleProduct($fields['product_id']);
+
+                $product->cost_price = $fields['cost_price'];
+                $product->save();
 
                 $auction = $product->auctions()->make()->forceFill([
                     'starting_price' => $fields['starting_price'],
@@ -148,11 +154,12 @@ class AdminAuctionController
     public function show(Auction $auction, AuctionPayments $payments): JsonResponse
     {
         $auction = $payments->finalize($auction);
-        $auction->load(['product:id,name,sku,condition,is_active', 'winningBid.user:id,name', 'order:id,auction_id,payment_status,status']);
+        $auction->load(['product:id,name,sku,condition,is_active,cost_price', 'winningBid.user:id,name', 'order:id,auction_id,payment_status,status']);
         $auction->loadCount('bids')->loadMax('bids', 'amount');
 
         return response()->json(['data' => [
             'id' => $auction->id,
+            'cost_price' => $auction->product->cost_price,
             'product' => $auction->product->only(['id', 'name', 'sku']),
             'starting_price' => $auction->starting_price,
             'highest_bid' => $auction->bids_max_amount,
