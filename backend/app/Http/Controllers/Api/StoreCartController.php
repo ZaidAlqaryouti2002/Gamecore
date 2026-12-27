@@ -138,6 +138,7 @@ class StoreCartController
                 $lines[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
+                    'unit_cost' => $product->cost_price,
                     'unit_price' => $price,
                     'quantity' => $item->quantity,
                 ];

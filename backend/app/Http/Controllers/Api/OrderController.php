@@ -61,6 +61,7 @@ class OrderController extends AdminResourceController
                 $lines[] = (new OrderItem)->forceFill([
                     'product_id' => $product->id,
                     'product_name' => $product->name,
+                    'unit_cost' => $product->cost_price,
                     'unit_price' => $price / 100,
                     'quantity' => $item['quantity'],
                 ]);

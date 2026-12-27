@@ -112,6 +112,7 @@ class AuctionPayments
                 $order->items()->make()->forceFill([
                     'product_id' => $auction->product_id,
                     'product_name' => $auction->product->name,
+                    'unit_cost' => $auction->product->cost_price,
                     'unit_price' => $winner->amount,
                     'quantity' => 1,
                 ])->save();
