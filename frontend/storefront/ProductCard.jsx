@@ -23,7 +23,7 @@ export default function ProductCard({ product, cart }) {
         </a>
         <div className="store-card-meta">
             <span>{subtitle}</span>
-            <span>{stock > 0 ? stock + ' in stock' : 'Out of stock'}</span>
+            <span>{stock > 0 ? 'In stock' : 'Out of stock'}</span>
         </div>
         <h3><a href={href} onClick={releasePointerFocus}>{product.name}</a></h3>
         <div className="store-card-bottom">

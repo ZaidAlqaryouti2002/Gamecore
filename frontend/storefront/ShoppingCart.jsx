@@ -25,7 +25,7 @@ export default function ShoppingCart({ catalog, cart }) {
                                 <small>{product?.brand}</small>
                                 <h3>{product ? <a href={shop('product/' + encodeURIComponent(product.id))}>{product.name}</a>  : (name ?? 'Unavailable item')}</h3>
                                 <p>{!product ? 'No longer listed · Qty ' + quantity : stock <= 0 ? 'Out of stock' : money(product.price) + ' each'}</p>
-                                {stock > 0 && quantity > stock && <p>Only {stock} available. The total reflects current stock.</p>}
+                                {stock > 0 && quantity > stock && <p>Quantity adjusted to current availability. The total has been updated.</p>}
                             </div>
                             {stock > 0 && <Quantity value={current} max={stock} onChange={value => cart.updateQuantity(id, value, stock)} label={product.name + ' quantity'} />}
                             <button type="button" className="store-text-button" onClick={() => cart.updateQuantity(id, 0, stock)}
