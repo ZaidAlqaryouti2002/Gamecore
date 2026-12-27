@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Cart;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -210,15 +212,46 @@ class StoreCartController
 
     public function confirmCheckout(Request $request): JsonResponse
     {
-        $input = $request->validate(['session_id' => ['required', 'string', 'max:255', 'regex:/\Acs_test_[A-Za-z0-9_]+\z/']]);
-        $order = $request->user('customer')->orders()->whereNull('auction_id')
-            ->where('stripe_checkout_session_id', $input['session_id'])->firstOrFail();
+        $input = $request->validate([
+            'session_id' => ['required_without:order_ids', 'prohibits:order_ids', 'string', 'max:255', 'regex:/\Acs_test_[A-Za-z0-9_]+\z/'],
+            'order_ids' => ['required_without:session_id', 'array', 'list', 'min:1', 'max:15'],
+            'order_ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+        ]);
+        $orders = $request->user('customer')->orders()->whereNull('auction_id')
+            ->where('payment_method', 'stripe')->whereNotNull('stripe_checkout_session_id');
+        if (isset($input['order_ids'])) {
+            $confirmed = [];
+            $attempts = 0;
+            foreach ($orders->whereKey($input['order_ids'])->where('status', 'awaiting_payment')
+                ->where('payment_status', 'pending')->latest('id')->get() as $order) {
+                if (! Cache::add('store:checkout:confirm:'.$order->id, true, 25)) {
+                    continue;
+                }
+                if ($this->syncCheckoutOrder($order)) {
+                    $confirmed[] = $order->id;
+                }
+                if (++$attempts === 3) {
+                    break;
+                }
+            }
+
+            return response()->json(['data' => ['confirmed' => $confirmed]]);
+        }
+
+        $order = $orders->where('stripe_checkout_session_id', $input['session_id'])->firstOrFail();
+        $this->syncCheckoutOrder($order);
+
+        return response()->json(['data' => $order->only(['id', 'payment_status'])]);
+    }
+
+    private function syncCheckoutOrder(Order $order): bool
+    {
         $key = config('services.stripe.secret');
         if ($order->status === 'awaiting_payment' && $order->payment_status === 'pending'
             && is_string($key) && str_starts_with($key, 'sk_test_')) {
             try {
-                $response = Http::withToken($key)->timeout(5)
-                    ->get('https://api.stripe.com/v1/checkout/sessions/'.$input['session_id']);
+                $response = Http::withToken($key)->timeout(4)
+                    ->get('https://api.stripe.com/v1/checkout/sessions/'.$order->stripe_checkout_session_id);
                 if ($response->successful() && $response->json('payment_status') === 'paid') {
                     StripeCheckoutWebhook::confirmStorePayment($order->stripe_checkout_reference, $response->json());
                     $order->refresh();
@@ -228,7 +261,7 @@ class StoreCartController
             }
         }
 
-        return response()->json(['data' => $order->only(['id', 'payment_status'])]);
+        return $order->payment_status === 'paid';
     }
 
     private function lockCart(Request $request): Cart

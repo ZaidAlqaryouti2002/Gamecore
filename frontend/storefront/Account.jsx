@@ -373,6 +373,19 @@ function CustomerOrder({ order }) {
     </li>;
 }
 
+async function loadOrders(page, signal) {
+    const path = 'orders?page=' + page;
+    const { data } = await storeRequest(path, { signal });
+    const orderIds = data.data.filter(order => order.status === 'awaiting_payment'
+        && order.payment_method === 'stripe' && !order.auction_id).map(order => order.id);
+    if (!orderIds.length) return data;
+
+    const confirmation = await storeRequest('checkout/confirm', {
+        method: 'POST', data: { order_ids: orderIds }, signal,
+    }).catch(() => null);
+    return confirmation?.data.confirmed.length ? (await storeRequest(path, { signal })).data : data;
+}
+
 function AccountHistory({ section }) {
     const [history, setHistory] = useState(null);
     const [page, setPage] = useState(1);
@@ -386,8 +399,9 @@ function AccountHistory({ section }) {
         const confirmPayment = checkoutSession
             ? storeRequest('checkout/confirm', { method: 'POST', data: { session_id: checkoutSession }, signal: controller.signal }).catch(() => {})
             : Promise.resolve();
-        confirmPayment.then(() => storeRequest(isOrders ? 'orders?page=' + page : 'bids', { signal: controller.signal }))
-            .then(({ data }) => setHistory(isOrders ? data : { data }))
+        confirmPayment.then(async () => isOrders ? loadOrders(page, controller.signal)
+            : { data: (await storeRequest('bids', { signal: controller.signal })).data })
+            .then(result => { if (!controller.signal.aborted) setHistory(result); })
             .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
         return () => controller.abort();
     }, [isOrders, page, checkoutSession]);
@@ -397,8 +411,8 @@ function AccountHistory({ section }) {
         const controller = new AbortController();
         const timer = setInterval(() => {
             if (document.visibilityState === 'hidden') return;
-            storeRequest('orders?page=' + page, { signal: controller.signal })
-                .then(({ data }) => { if (!controller.signal.aborted) setHistory(data); })
+            loadOrders(page, controller.signal)
+                .then(result => { if (!controller.signal.aborted) setHistory(result); })
                 .catch(() => {});
         }, hasPendingPayments ? 5000 : 15000);
         return () => { controller.abort(); clearInterval(timer); };
