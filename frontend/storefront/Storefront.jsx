@@ -54,7 +54,7 @@ export default function Storefront() {
         default: content = <EmptyState title="Page unavailable" action={<Button href={shop()}>Back to Home</Button>} />;
     }
 
-    return <StoreLayout page={page} count={cart.count} session={session}>
+    return <StoreLayout catalog={needsCatalog ? catalog : null} page={page} count={cart.count} session={session}>
         {cart.error && !cart.addedProduct && page !== 'checkout' && <p role="alert" className="store-error">{cart.error}</p>}
         {content}
         <CartConfirmation cart={cart} products={catalog.products} />

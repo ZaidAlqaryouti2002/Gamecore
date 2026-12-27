@@ -1,3 +1,4 @@
+import ProductSearch from './ProductSearch.jsx';
 import Assistant from './Assistant.jsx';
 import ProductComparison from './ProductComparison.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -99,7 +100,7 @@ function ThemeButton({ lightTheme, toggleTheme }) {
     </button>;
 }
 
-function Header({ assistant, page, count, session, lightTheme, toggleTheme }) {
+function Header({ catalog, assistant, page, count, session, lightTheme, toggleTheme }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButton = useRef(null);
     const header = useRef(null);
@@ -144,11 +145,7 @@ function Header({ assistant, page, count, session, lightTheme, toggleTheme }) {
     return <header ref={header} className="store-header">
         <div className="store-container store-header-inner">
             <Brand />
-            <form className="store-search" role="search" action={shop('catalog')}>
-                <input type="search" name="q" aria-label="Search products" placeholder="Smart search · e.g. games under 60 JOD"
-                    defaultValue={new URLSearchParams(window.location.search).get('q') || ''} />
-                <button type="submit" aria-label="Submit product search"><Icon name="search" /></button>
-            </form>
+            <ProductSearch catalog={catalog} onSearchFocus={() => setMenuOpen(false)} />
             <div className="store-header-actions">
                 <button type="button" className="store-icon-button store-mobile-menu-button" ref={menuButton}
                     aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}
@@ -219,7 +216,7 @@ export function SignOut() {
         {error && <p className="store-error" role="alert">{error}</p>}</>;
 }
 
-export default function StoreLayout({ page, count, session, children }) {
+export default function StoreLayout({ catalog, page, count, session, children }) {
     const assistant = useRef(null);
     const isAuth = page === "login" || page === "register";
 
@@ -247,7 +244,7 @@ export default function StoreLayout({ page, count, session, children }) {
             <BackLink href={shop()}>Back to home</BackLink>
             <Brand />
             <ThemeButton lightTheme={lightTheme} toggleTheme={toggleTheme} />
-        </header> : <Header assistant={assistant} page={page} count={count} session={session} lightTheme={lightTheme} toggleTheme={toggleTheme} />}
+        </header> : <Header catalog={catalog} assistant={assistant} page={page} count={count} session={session} lightTheme={lightTheme} toggleTheme={toggleTheme} />}
         <main id="store-main" className={isAuth ? "store-container store-main store-auth-main" : "store-container store-main"} tabIndex={-1}>{children}</main>
         {!isAuth && <Assistant dialog={assistant} productId={page === 'product' ? window.location.pathname.split('/')[3] : undefined} />}
         {!isAuth && page !== "support" && <Footer />}
