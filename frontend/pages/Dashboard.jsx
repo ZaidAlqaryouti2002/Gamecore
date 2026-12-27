@@ -6,7 +6,8 @@ import DashboardTools from '../components/DashboardTools.jsx';
 const money = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function Status({ value }) {
-    return <span className={'dashboard-status dashboard-status--' + value}>{value[0].toUpperCase() + value.slice(1)}</span>;
+    const label = value.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    return <span className={'dashboard-status dashboard-status--' + value}>{label}</span>;
 }
 
 function DashboardCard({ id, title, description, icon, action, className = '', children }) {
