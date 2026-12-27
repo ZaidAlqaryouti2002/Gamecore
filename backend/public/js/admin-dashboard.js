@@ -10,14 +10,21 @@ function initialiseChart() {
     const card = chart.closest('.dashboard-revenue');
     const total = card.querySelector('[data-chart-total]');
     const note = card.querySelector('[data-chart-note]');
-    const unavailable = metric === 'profit';
+    const profit = metric === 'profit';
+    const missing = Number(chart.dataset.missing);
+    const unavailable = profit && missing > 0 && !Number(chart.dataset.known);
     chart.querySelector('[data-chart-empty]').hidden = !unavailable;
     chart.querySelector('.dashboard-chart-values').hidden = metric !== 'revenue';
     card.querySelectorAll('[data-chart-metric]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.chartMetric === metric));
     });
     note.textContent = metric === 'orders' ? 'Orders placed, across all statuses.'
-        : unavailable ? 'Gross profit by order date.' : 'Delivered orders by order date, including delivery fees.';
+        : 'Delivered orders by order date, including delivery fees.';
+    if (profit) {
+        note.textContent = 'Delivered sales minus product costs, excluding delivery fees.';
+        if (missing) note.textContent += ' Excluded ' + missing + ' units without recorded costs.';
+        else if (!Number(chart.dataset.known)) note.textContent = 'No delivered items in this period.';
+    }
     total.innerHTML = total.dataset.revenue;
     if (metric === 'orders') total.textContent = Number(total.dataset.orders).toLocaleString('en');
     if (unavailable) {
@@ -26,10 +33,17 @@ function initialiseChart() {
         return;
     }
     const series = Array.from(chart.querySelectorAll('[data-cents]'), item => ({
-        value: metric === 'orders' ? Number(item.dataset.orders) : Number(item.dataset.cents) / 100,
+        value: metric === 'orders' ? Number(item.dataset.orders) : Number(profit ? item.dataset.profit : item.dataset.cents) / 100,
         axis: item.dataset.axis,
         label: item.dataset.label,
     }));
+    if (profit) {
+        const sum = series.reduce((total, point) => total + point.value, 0);
+        total.textContent = sum.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ';
+        const currency = document.createElement('small');
+        currency.textContent = 'JOD';
+        total.append(currency);
+    }
     const money = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
     const scaleLabel = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
     const svgNode = (name, attributes, content) => {
@@ -45,22 +59,28 @@ function initialiseChart() {
         const right = width - 5;
         const bottom = height - 22;
         const plotHeight = bottom - 12;
-        const rawStep = Math.max(...series.map(point => point.value), 1) / 4;
+        const values = series.map(point => point.value);
+        const low = Math.min(0, ...values);
+        const high = Math.max(0, ...values);
+        const rawStep = Math.max(high - low, 1) / 4;
         const magnitude = 10 ** Math.floor(Math.log10(rawStep));
         const step = metric === 'orders' ? Math.ceil(rawStep) : [1, 2, 2.5, 5, 10].find(unit => unit * magnitude >= rawStep) * magnitude;
-        const axisLabels = Array.from({ length: 5 }, (_, tick) => scaleLabel.format(tick * step));
+        const minimum = Math.floor(low / step) * step;
+        const ticks = Math.max(4, Math.ceil((high - minimum) / step));
+        const zero = bottom + minimum / (ticks * step) * plotHeight;
+        const axisLabels = Array.from({ length: ticks + 1 }, (_, tick) => scaleLabel.format(minimum + tick * step));
         const left = Math.max(...axisLabels.map(label => label.length)) * 7 + 6;
         const points = series.map((point, index) => ({
             ...point,
             x: series.length === 1 ? (left + right) / 2 : left + (right - left) * index / (series.length - 1),
-            y: bottom - point.value / (4 * step) * plotHeight,
+            y: bottom - (point.value - minimum) / (ticks * step) * plotHeight,
         }));
 
-        svg.setAttribute('aria-label', metric === 'orders' ? 'Order trend' : 'Revenue trend in JOD');
+        svg.setAttribute('aria-label', metric === 'orders' ? 'Order trend' : profit ? 'Gross profit trend in JOD' : 'Revenue trend in JOD');
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
         const nodes = [];
-        for (let tick = 0; tick <= 4; tick++) {
-            const y = bottom - tick * plotHeight / 4;
+        for (let tick = 0; tick <= ticks; tick++) {
+            const y = bottom - tick * plotHeight / ticks;
             nodes.push(svgNode('line', { x1: left, x2: right, y1: y, y2: y, class: 'dashboard-chart-grid' }));
             nodes.push(svgNode('text', { x: 0, y: y + 4 }, axisLabels[tick]));
         }
@@ -75,7 +95,7 @@ function initialiseChart() {
                 const mid = (previous.x + current.x) / 2;
                 line += ` C ${mid},${previous.y} ${mid},${current.y} ${current.x},${current.y}`;
             }
-            nodes.push(svgNode('path', { d: `${line} L ${last.x},${bottom} L ${first.x},${bottom} Z`, class: 'dashboard-chart-area' }));
+            nodes.push(svgNode('path', { d: `${line} L ${last.x},${zero} L ${first.x},${zero} Z`, class: 'dashboard-chart-area' }));
             nodes.push(svgNode('path', { d: line, class: 'dashboard-chart-line' }));
         }
 

@@ -33,17 +33,17 @@ function SummaryTable({ columns, rows }) {
 function Overview({ preview, revenue, orders }) {
     const tabs = <div className="dashboard-metric-switch" role="group" aria-label="Chart metric">
         {['Revenue', 'Orders', 'Profit'].map(label => (
-            <button key={label} type="button" data-chart-metric={label.toLowerCase()} aria-pressed={label === 'Revenue'}>{label}</button>
+            <button key={label} type="button" data-chart-metric={label.toLowerCase()} aria-pressed={label === 'Revenue'}>{label === 'Profit' ? 'Gross Profit' : label}</button>
         ))}
     </div>;
     return <DashboardCard id="revenue-title" className="dashboard-revenue" title="Overview" description={preview.range} action={tabs}>
         <p className="dashboard-revenue-total" data-chart-total data-orders={orders}>{money.format(revenue)} <small>JOD</small></p>
         <p className="dashboard-chart-note" data-chart-note>Delivered orders by order date, including delivery fees.</p>
-        <div className="dashboard-chart" data-revenue-chart>
-            <p className="dashboard-chart-empty" data-chart-empty hidden>Profit needs recorded product costs.</p>
+        <div className="dashboard-chart" data-revenue-chart data-known={preview.costedUnits} data-missing={preview.missingCostUnits}>
+            <p className="dashboard-chart-empty" data-chart-empty hidden>No recorded costs for delivered items in this period.</p>
             <svg role="group" aria-label="Revenue trend in JOD" />
             <ul className="dashboard-chart-values" aria-label="Revenue by date range in JOD">
-                {preview.chart.map(bucket => <li key={bucket.date} data-cents={bucket.cents} data-label={bucket.date} data-axis={bucket.axis} data-orders={bucket.orders}>
+                {preview.chart.map(bucket => <li key={bucket.date} data-cents={bucket.cents} data-profit={bucket.profitCents} data-label={bucket.date} data-axis={bucket.axis} data-orders={bucket.orders}>
                     {bucket.date}: {money.format(bucket.cents / 100)} JOD
                 </li>)}
             </ul>

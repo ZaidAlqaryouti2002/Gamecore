@@ -67,7 +67,7 @@ class DashboardController extends Controller
 
         $daily = [];
         for ($day = $start; $day <= $end; $day = $day->addDay()) {
-            $daily[$day->toDateString()] = ['date' => $day, 'cents' => 0, 'orders' => 0];
+            $daily[$day->toDateString()] = ['date' => $day, 'cents' => 0, 'orders' => 0, 'profit' => 0, 'known' => 0, 'missing' => 0];
         }
 
         $rangeOrders = Order::query()
@@ -86,6 +86,22 @@ class DashboardController extends Controller
             }
         }
 
+        // Use the sale-time costs, even if the product has since been edited.
+        $sales = (clone $rangeOrders)->where('orders.status', 'delivered')
+            ->join('order_items', 'order_items.order_id', '=', 'orders.id')
+            ->select(['orders.created_at', 'order_items.unit_price', 'order_items.unit_cost', 'order_items.quantity'])
+            ->cursor();
+        foreach ($sales as $sale) {
+            $key = $sale->created_at->copy()->timezone($today->timezone)->toDateString();
+            if ($sale->unit_cost === null) {
+                $daily[$key]['missing'] += $sale->quantity;
+                continue;
+            }
+            $daily[$key]['known'] += $sale->quantity;
+            $margin = (int) round($sale->unit_price * 100) - (int) round($sale->unit_cost * 100);
+            $daily[$key]['profit'] += $margin * $sale->quantity;
+        }
+
         $buckets = $period === 'year'
             ? collect($daily)->groupBy(fn ($day) => $day['date']->format('Y-m'))->map->all()
             : array_chunk($daily, (int) ceil($length / 7));
@@ -98,6 +114,7 @@ class DashboardController extends Controller
                 'date' => count($days) === 1 ? $first->format('d M') : $first->format('d M').' – '.$last->format('d M'),
                 'axis' => $period === 'year' ? $first->format('M') : $first->format('d M'),
                 'cents' => array_sum(array_column($days, 'cents')),
+                'profitCents' => array_sum(array_column($days, 'profit')),
                 'orders' => array_sum(array_column($days, 'orders')),
             ];
         }
@@ -176,6 +193,8 @@ class DashboardController extends Controller
                 'today' => $today->toDateString(),
                 'range' => $start->format('d M Y').' – '.$end->format('d M Y'),
                 'chart' => $chart,
+                'costedUnits' => array_sum(array_column($daily, 'known')),
+                'missingCostUnits' => array_sum(array_column($daily, 'missing')),
                 'metrics' => $dashboardMetrics,
                 'revenue' => $revenueTotal,
                 'orders' => array_sum($statusCounts),
