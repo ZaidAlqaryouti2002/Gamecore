@@ -27,6 +27,10 @@
     color: var(--gamecore-dark);
     font: inherit;
 }
+.management-card :is(input, textarea, button:where(.admin-record-trigger, .gc-date-trigger)) {
+    background-color: var(--admin-field);
+    border-color: var(--admin-field-border);
+}
 .management-card button { cursor: pointer; font-weight: 600; }
 .management-card button:disabled { opacity: .55; cursor: default; }
 .management-card .management-primary { border-color: transparent; background: var(--gamecore-primary); font-weight: 700; }
@@ -184,8 +188,8 @@
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
 .management-card button:where(:enabled:hover):not(:where(.management-primary, .management-danger)) { background-color: var(--gamecore-tint-hover); }
 .management-card tbody tr:hover { background: var(--gamecore-tint); }
-.management-row-actions button:hover { background: var(--gamecore-tint-hover); }
-.management-row-actions button:has(.bi-trash3):hover { background: var(--admin-danger-hover); }
+.management-row-actions button:enabled:hover { background: var(--gamecore-tint-hover); }
+.management-row-actions button:enabled:has(.bi-trash3):hover { background: var(--admin-danger-hover); }
 .management-dialog .management-dialog-header > button[aria-label="Close"]:enabled:hover {
     background-color: var(--gamecore-tint-hover);
     color: var(--gamecore-dark);

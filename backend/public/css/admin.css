@@ -8,35 +8,37 @@
 :root {
     --sidebar-width: 240px;
     --topbar-height: 72px;
-    --gamecore-dark: #f5f2fc;
+    --gamecore-dark: #f6f8fc;
     --gamecore-orange: #ffffff;
-    --gamecore-page: #100d1c;
-    --gamecore-border: #3b3452;
-    --gamecore-white: #1c172d;
-    --gamecore-chrome: #171126;
-    --gamecore-muted: #c2bad4;
-    --gamecore-accent: #c4c9ff;
-    --gamecore-tint: #251d38;
-    --gamecore-tint-hover: #302647;
+    --gamecore-page: #302e40;
+    --gamecore-border: #566174;
+    --gamecore-white: #3d3b52;
+    --gamecore-chrome: #37354a;
+    --gamecore-muted: #d0d7e5;
+    --gamecore-accent: #cfc4ff;
+    --gamecore-tint: #484967;
+    --gamecore-tint-hover: #b7a7ff30;
+    --admin-field: #353347;
+    --admin-field-border: #8995ab;
     --gamecore-blue: #243882;
-    --gamecore-primary: #c4c9ff;
-    --gamecore-on-primary: #282829;
-    --gamecore-danger-text: #ffabab;
+    --gamecore-primary: #c2b5ff;
+    --gamecore-on-primary: #211b36;
+    --gamecore-danger-text: #ffc3c5;
     --admin-button-height: 38px;
     --admin-button-radius: 8px;
     --admin-hover-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-    --gamecore-primary-hover: #a8a6e8;
-    --admin-success-bg: #1c352e;
+    --gamecore-primary-hover: #d7ceff;
+    --admin-success-bg: #245048;
     --admin-success-text: #ace9c6;
-    --admin-warning-bg: #3d2d1e;
+    --admin-warning-bg: #55432c;
     --admin-warning-text: #ffdb93;
-    --admin-info-bg: #222e52;
+    --admin-info-bg: #344874;
     --admin-info-text: #bfd0ff;
-    --admin-danger-bg: #402333;
+    --admin-danger-bg: #5b3546;
     --admin-status-danger: #ffb5b5;
-    --admin-danger-border: #694055;
-    --admin-danger-hover: #482638;
-    --admin-danger-close-hover: #573044;
+    --admin-danger-border: #85536a;
+    --admin-danger-hover: #60364b;
+    --admin-danger-close-hover: #724059;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -306,7 +308,7 @@ button { font: inherit; }
 .admin-logout:is(:hover, :focus-visible) { background: var(--gamecore-tint-hover); }
     .management-card .management-primary:enabled:hover,
     .dashboard-recent-heading .dashboard-tool:hover,
-    .dashboard-insights-button:hover,
+    .dashboard-insights-button:not(:disabled):hover,
     .dashboard-revenue-filter-form > button[type="submit"]:enabled:hover {
         background-color: var(--gamecore-primary-hover);
         border-color: transparent;
@@ -325,6 +327,8 @@ button { font: inherit; }
     --gamecore-accent: #243882;
     --gamecore-tint: #f0f3fb;
     --gamecore-tint-hover: #e3eafd;
+    --admin-field: var(--gamecore-white);
+    --admin-field-border: var(--gamecore-border);
     --gamecore-primary: #243882;
     --gamecore-on-primary: #ffffff;
     --gamecore-primary-hover: #354b9d;
@@ -369,7 +373,7 @@ button { font: inherit; }
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .admin-sidebar :is(.admin-nav-item, button),
     .admin-main :is(button, .dashboard-tool, .dashboard-tool-panel a,
-        .dashboard-period-options label, .management-card tbody tr) {
+        .dashboard-period-options label, .management-card tbody tr, .dashboard-table tbody tr) {
         transition: background-color var(--admin-hover-transition), border-color var(--admin-hover-transition),
             color var(--admin-hover-transition);
     }
@@ -391,9 +395,9 @@ button { font: inherit; }
     max-inline-size: 100%;
     min-block-size: var(--admin-button-height);
     padding: 4px 9px;
-    border: 1px solid var(--gamecore-border);
+    border: 1px solid var(--admin-field-border);
     border-radius: var(--admin-button-radius);
-    background-color: var(--gamecore-white);
+    background-color: var(--admin-field);
     color: var(--gamecore-dark);
     font: inherit;
     font-weight: 400;
@@ -401,6 +405,27 @@ button { font: inherit; }
 }
 
 .admin-main select:not([multiple], [size]):disabled { cursor: default; }
+
+:root:not([data-admin-theme="light"]) .admin-main {
+    min-height: 100vh;
+    background: radial-gradient(ellipse 920px 650px at 57% 5%, #403b55, transparent 100%), var(--gamecore-page);
+    .admin-topbar { background: transparent; }
+
+    :is(input, textarea)::placeholder { color: var(--gamecore-muted); opacity: 1; }
+    :is(input, select, textarea):disabled {
+        background-color: var(--gamecore-page);
+        color: var(--gamecore-muted);
+        border-color: var(--gamecore-border);
+    }
+    @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+        :is(input, select, textarea):enabled:hover:not(:focus, [aria-invalid="true"]) {
+            border-color: var(--gamecore-accent);
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        :is(input, select, textarea) { transition: border-color var(--admin-hover-transition); }
+    }
+}
 
 .admin-main :is(.management-toolbar, .dashboard-insights-filters) select:not([multiple], [size]) {
     field-sizing: content;

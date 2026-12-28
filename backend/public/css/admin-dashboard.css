@@ -1,6 +1,6 @@
 :root {
-    --dashboard-shadow: 0 4px 16px rgb(6 4 12 / 22%);
-    --dashboard-menu-shadow: 0 8px 24px rgb(6 4 12 / 45%);
+    --dashboard-shadow: 0 3px 12px rgb(11 9 24 / 16%);
+    --dashboard-menu-shadow: 0 8px 24px rgb(11 9 24 / 32%);
 }
 :root[data-admin-theme="light"] {
     --dashboard-shadow: 0 1px 3px rgb(25 35 65 / 6%);
@@ -424,6 +424,14 @@ body:has(.dashboard) {
 .dashboard-custom-dates .dashboard-calendar { grid-column: 1 / -1; }
 .dashboard-revenue-filter-form .dashboard-calendar button { min-height: 26px; padding: 2px; }
 .dashboard-revenue-filter-form .dashboard-calendar-trigger { font-size: 13px; }
+:root:not([data-admin-theme="light"]) .dashboard-custom-dates {
+    .dashboard-calendar-trigger, input[type="date"] {
+        background-color: var(--admin-field);
+        border-color: var(--admin-field-border);
+        color: var(--gamecore-dark);
+    }
+    .dashboard-calendar button:not([aria-pressed="true"]) { color: var(--gamecore-dark); }
+}
 
 .gc-date-field { display: grid; align-content: start; gap: 6px; min-inline-size: 0; }
 .gc-date-value { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; pointer-events: none; }
@@ -489,8 +497,17 @@ body:has(.dashboard) {
 .dashboard-chart-point:is(:hover, :focus) { fill: var(--chart-color, var(--gamecore-orange)); }
 .dashboard-period-options label:is(:hover, :has(:checked)) { background: var(--gamecore-tint); }
 .dashboard-calendar button:enabled:hover { background-color: var(--gamecore-tint); }
+:root:not([data-admin-theme="light"]) .dashboard-calendar button[aria-pressed="true"]:enabled:hover,
+:root:not([data-admin-theme="light"]) .gc-date-time button.management-primary:enabled:hover {
+    background-color: var(--gamecore-primary-hover);
+    color: var(--gamecore-on-primary);
+}
+:root:not([data-admin-theme="light"]) .dashboard-table tbody tr:hover { background: var(--gamecore-tint); }
+:root:not([data-admin-theme="light"]) .dashboard-custom-dates .dashboard-calendar-trigger:enabled:hover {
+    background-color: var(--gamecore-tint-hover);
+}
 .dashboard-tool:not(:disabled):where(:not(.dashboard-insights-button, .dashboard-recent-heading *)):hover { background-color: var(--gamecore-tint-hover); }
 .dashboard-metric-switch button[aria-pressed='false']:hover { background-color: var(--gamecore-tint-hover); }
 .dashboard-metric-switch button[aria-pressed='true']:hover { background-color: var(--gamecore-primary-hover); }
-:is(.dashboard, .product-details) .dashboard-insights-button:hover { background-color: var(--gamecore-primary-hover); }
+:is(.dashboard, .product-details) .dashboard-insights-button:not(:disabled):hover { background-color: var(--gamecore-primary-hover); }
 }
