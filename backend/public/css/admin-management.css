@@ -163,7 +163,7 @@
 .profile-identity::before {
     content: "";
     display: block;
-    height: 100px;
+    height: 78px;
     margin-inline: -20px;
     background:
         url("../assets/gc-ligature.svg") right 16px top 14px / 38px auto no-repeat,
@@ -173,7 +173,7 @@
 .profile-avatar {
     display: grid;
     place-items: center;
-    margin: -42px auto 12px;
+    margin: -42px auto 8px;
     width: 84px;
     aspect-ratio: 1;
     border: 4px solid var(--gamecore-white);
@@ -191,7 +191,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 16px 0 6px;
+    margin: 12px 0 6px;
 }
 .profile-upload {
     position: relative;
@@ -211,7 +211,7 @@
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
     .profile-upload:hover { background: var(--gamecore-tint-hover); }
 }
-.profile-identity p:not(.management-error) { margin: 5px 0 14px; color: var(--gamecore-muted); }
+.profile-identity p:not(.management-error) { margin: 5px 0 12px; color: var(--gamecore-muted); }
 .profile-role {
     display: inline-flex;
     align-items: center;
