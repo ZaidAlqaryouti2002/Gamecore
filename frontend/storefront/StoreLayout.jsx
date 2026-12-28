@@ -1,3 +1,4 @@
+import { saveTheme, watchTheme } from '../../backend/public/js/admin-theme.js';
 import ProductSearch from './ProductSearch.jsx';
 import Assistant from './Assistant.jsx';
 import ProductComparison from './ProductComparison.jsx';
@@ -220,22 +221,13 @@ export default function StoreLayout({ catalog, page, count, session, children })
     const assistant = useRef(null);
     const isAuth = page === "login" || page === "register";
 
-    const [lightTheme, setLightTheme] = useState(() => {
-        try {
-            return window.localStorage.getItem('gamecore.store.theme') === 'light';
-        } catch {
-            return false;
-        }
-    });
+    const [lightTheme, setLightTheme] = useState(() => document.documentElement.dataset.adminTheme !== 'dark');
+
+    useEffect(() => watchTheme(setLightTheme), []);
 
     function toggleTheme() {
-        const next = !lightTheme;
-        setLightTheme(next);
-        try {
-            window.localStorage.setItem('gamecore.store.theme', next ? 'light' : 'dark');
-        } catch {
-            // The theme can still be changed when browser storage is unavailable.
-        }
+        saveTheme(!lightTheme);
+        setLightTheme(!lightTheme);
     }
 
     return <div className={isAuth ? "gamecore-store store-auth-page" : "gamecore-store"} data-store-theme={lightTheme ? "light" : "dark"}>

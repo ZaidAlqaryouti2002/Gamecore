@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
+import AdminThemeToggle from '../components/AdminThemeToggle.jsx';
+import '../../backend/public/css/gamecore-auth.css';
 import { adminRequest } from '../adminRequest.js';
 
 export default function Login() {
@@ -6,11 +8,10 @@ export default function Login() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         let mounted = true;
         document.title = 'Admin Sign In | GameCore';
         document.body.classList.add('auth-theme-soft', 'auth-theme-admin');
-        import('../../backend/public/css/gamecore-auth.css');
         adminRequest('profile').then(() => {
             if (mounted) window.location.replace('/dashboard');
         }).catch(() => {});
@@ -39,6 +40,7 @@ export default function Login() {
         <a className="skip-link" href="#account-form">Skip to sign in</a>
         <main className="auth-layout">
             <section className="auth-panel" aria-labelledby="auth-title">
+                <AdminThemeToggle />
                 <header className="auth-heading"><span className="auth-brand">GameCore</span><h1 id="auth-title"><i className="bi bi-shield-lock" aria-hidden="true"></i> Admin sign in</h1><p>Sign in to manage GameCore.</p></header>
                 <form id="account-form" onSubmit={signIn}>
                     <div className="form-field">

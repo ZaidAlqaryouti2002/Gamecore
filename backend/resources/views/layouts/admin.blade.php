@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    @include('layouts.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') | GameCore Admin</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets/gc-favicon.svg') }}">
