@@ -11,7 +11,9 @@ const groups = [
 
 export const AdminProfileContext = React.createContext(null);
 
-export default function AdminLayout({ title, description, tools, activePage = title, children }) {
+export default function AdminLayout({ title, description, tools, activePage = title, children, profile }) {
+    const currentAdmin = React.useContext(AdminProfileContext);
+    const photo = (profile ?? currentAdmin)?.photo;
     const [open, setOpen] = useState(false);
     const toggle = useRef(null);
     const sidebar = useRef(null);
@@ -70,7 +72,9 @@ export default function AdminLayout({ title, description, tools, activePage = ti
 
     const link = ([name, icon]) => (
         <a key={name} className="admin-nav-item" href={'/' + name.toLowerCase()} aria-current={activePage === name ? 'page' : undefined}>
-            <i className={'bi bi-' + icon} aria-hidden="true" />
+            {name === 'Profile' && photo
+                ? <img className="admin-nav-avatar" src={photo} alt="" />
+                : <i className={'bi bi-' + icon} aria-hidden="true" />}
             {name}
         </a>
     );

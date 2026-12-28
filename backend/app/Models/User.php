@@ -8,11 +8,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function adminPhotoPath(): string
+    {
+        return 'admin-photos/'.$this->getKey().'.img';
+    }
+
+    public function adminPhotoUrl(): ?string
+    {
+        return Storage::disk('local')->exists($this->adminPhotoPath())
+            ? '/api/admin/profile/photo?v='.bin2hex(random_bytes(6))
+            : null;
+    }
 
     /**
      * The attributes that are mass assignable.

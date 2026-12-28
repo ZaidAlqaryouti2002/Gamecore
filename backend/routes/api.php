@@ -27,6 +27,7 @@ Route::prefix('admin')->middleware('web')->group(function () {
 Route::prefix('admin')->middleware(['web', 'auth', 'admin'])->group(function () {
     Route::get('csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store'));
     Route::get('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'show']);
+    Route::get('profile/photo', [\App\Http\Controllers\Admin\ProfileController::class, 'photo']);
     Route::patch('profile', \App\Http\Controllers\Admin\ProfileController::class);
     Route::post('logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy']);
     Route::get('dashboard', \App\Http\Controllers\Admin\DashboardController::class);

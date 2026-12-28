@@ -183,6 +183,34 @@
     font-size: 26px;
     font-weight: 800;
 }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.profile-avatar { grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 84px; }
+.profile-photo-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 6px;
+}
+.profile-upload {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    min-height: var(--admin-button-height);
+    border: 1px solid var(--gamecore-border);
+    border-radius: var(--admin-button-radius);
+    font-weight: 600;
+    overflow: hidden;
+}
+.profile-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.profile-upload:focus-within { outline: 2px solid var(--gamecore-accent); }
+.profile-identity small { color: var(--gamecore-muted); font-size: 12px; }
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .profile-upload:hover { background: var(--gamecore-tint-hover); }
+}
 .profile-identity p:not(.management-error) { margin: 5px 0 14px; color: var(--gamecore-muted); }
 .profile-role {
     display: inline-flex;

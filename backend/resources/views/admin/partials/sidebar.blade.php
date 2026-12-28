@@ -47,7 +47,11 @@
     <div class="admin-sidebar-bottom">
         <a class="admin-nav-item" href="{{ route('admin.profile') }}"
            @if (request()->routeIs('admin.profile')) aria-current="page" @endif>
-            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            @if ($photo = request()->user()->adminPhotoUrl())
+                <img class="admin-nav-avatar" src="{{ $photo }}" alt="">
+            @else
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+            @endif
             Profile
         </a>
         <form method="POST" action="{{ route('admin.logout') }}">

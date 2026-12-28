@@ -163,6 +163,14 @@ button { font: inherit; }
     text-decoration: none;
 }
 
+.admin-nav-avatar {
+    width: 28px;
+    height: 28px;
+    margin-inline: -4px;
+    border-radius: 50%;
+    object-fit: cover;
+    outline: 1px solid var(--gamecore-border);
+}
 .admin-nav-item .bi { flex: 0 0 20px; font-size: 18px; line-height: 1; text-align: center; }
 .admin-nav-item[aria-disabled="true"] { color: var(--gamecore-muted); }
 .admin-nav-item[aria-current="page"] {
