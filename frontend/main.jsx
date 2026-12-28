@@ -13,6 +13,7 @@ import Categories from './pages/Categories.jsx';
 import Reviews from './pages/Reviews.jsx';
 import Insights from './pages/Insights.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import { AdminProfileContext } from './components/AdminLayout.jsx';
 import Profile from './pages/Profile.jsx';
 import AdminSignInRequired from './components/AdminSignInRequired.jsx';
 import { adminRequest } from './adminRequest.js';
@@ -42,7 +43,9 @@ if (path === '/admin/login') {
     import('./storefront/Storefront.jsx').then(({ default: Storefront }) => root.render(<Storefront />));
 } else if (Object.hasOwn(screens, page)) {
     root.render(<main className="admin-main admin-access"><p role="status">Checking admin session…</p></main>);
-    adminRequest('profile').then(() => root.render(screens[page])).catch(error => {
+    adminRequest('profile').then(({ data }) => root.render(
+        <AdminProfileContext.Provider value={data}>{screens[page]}</AdminProfileContext.Provider>
+    )).catch(error => {
         if (error.status === 401 || error.status === 403) {
             root.render(<AdminSignInRequired />);
         } else {

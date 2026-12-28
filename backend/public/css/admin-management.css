@@ -144,20 +144,90 @@
 @media (max-width: 520px) {
     .management-dialog [data-fields] { grid-template-columns: minmax(0, 1fr); }
 }
-.admin-profile { max-width: 640px; }
-.admin-profile h2 i { margin-inline-end: 4px; color: var(--gamecore-accent); }
-.admin-profile-form { display: grid; gap: 12px; }
-.admin-profile-form label { display: block; margin-bottom: 4px; font-weight: 600; }
-.admin-profile-form input { display: block; width: 100%; }
+.admin-content:has(> .admin-profile) { padding: 0 7px 16px; }
+.admin-profile {
+    display: grid;
+    grid-template-columns: minmax(260px, 30%) minmax(0, 1fr);
+    gap: 14px;
+    max-width: 1200px;
+    margin-inline: auto;
+}
+.admin-profile > section { min-width: 0; padding: 20px; }
+.admin-profile h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+.admin-profile .profile-identity {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: center;
+    padding-top: 0;
+}
+.profile-identity::before {
+    content: "";
+    display: block;
+    height: 100px;
+    margin-inline: -20px;
+    background:
+        url("../assets/gc-ligature.svg") right 16px top 14px / 38px auto no-repeat,
+        repeating-linear-gradient(130deg, transparent 0 25px, #ffffff13 25px 26px),
+        linear-gradient(115deg, #243882, #6354ac 65%, #484180);
+}
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    margin: -42px auto 12px;
+    width: 84px;
+    aspect-ratio: 1;
+    border: 4px solid var(--gamecore-white);
+    border-radius: 50%;
+    background: var(--gamecore-tint);
+    color: var(--gamecore-accent);
+    font-size: 26px;
+    font-weight: 800;
+}
+.profile-identity p:not(.management-error) { margin: 5px 0 14px; color: var(--gamecore-muted); }
+.profile-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 5px 11px;
+    color: var(--gamecore-accent);
+    background: var(--gamecore-tint);
+    font-size: 13px;
+    font-weight: 700;
+}
+.profile-details h2 { padding-bottom: 14px; border-bottom: 1px solid var(--gamecore-border); }
+.admin-profile-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+.admin-profile-form > :is(div:first-of-type, footer, p) { grid-column: 1 / -1; }
+.admin-profile-form label { display: block; margin-bottom: 5px; font-weight: 600; }
+.admin-profile-form input { display: block; width: 100%; min-height: 42px; }
+.admin-profile-form input[aria-invalid="true"] { border-color: var(--admin-status-danger); }
 .admin-profile-form footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
-    padding-top: 12px;
+    gap: 8px;
+    padding-top: 16px;
     border-top: 1px solid var(--gamecore-border);
 }
-.admin-profile-success { margin: 0 0 12px; color: var(--admin-success-text); }
+.admin-profile-form footer :is(button, a) { display: inline-flex; align-items: center; gap: 5px; padding-inline: 14px; }
+.admin-profile-success { margin-right: auto; color: var(--admin-success-text); font-weight: 600; }
+@media (max-width: 840px) {
+    .admin-profile { grid-template-columns: minmax(0, 1fr); }
+    .admin-profile > section { padding-inline: 14px; }
+    .profile-identity::before { height: 72px; margin-inline: -14px; }
+    .profile-avatar { width: 70px; height: 70px; margin-top: -35px; margin-bottom: 8px; font-size: 22px; }
+}
+@media (max-width: 580px) {
+    .admin-profile-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .admin-profile-success { width: 100%; }
+    .admin-profile-form footer :is(button, a) { min-height: 44px; padding-inline: 10px; }
+}
 
 .management-card, .management-items, .management-dialog [data-fields] > *,
 .management-dialog label :is(input, select, textarea), .management-line > * { min-inline-size: 0; }

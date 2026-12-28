@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import AdminLayout from '../components/AdminLayout.jsx';
+import React, { useState } from 'react';
+import AdminLayout, { AdminProfileContext } from '../components/AdminLayout.jsx';
 import { adminRequest } from '../adminRequest.js';
 
 const fields = [
@@ -9,18 +9,12 @@ const fields = [
 ];
 
 export default function Profile() {
-    const [profile, setProfile] = useState(null);
+    const admin = React.useContext(AdminProfileContext);
+    const [saved, setSaved] = useState(admin);
+    const [profile, setProfile] = useState(admin);
     const [error, setError] = useState(null);
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        adminRequest('profile', { signal: controller.signal })
-            .then(result => setProfile(result.data))
-            .catch(failure => { if (failure.name !== 'AbortError') setError(failure); });
-        return () => controller.abort();
-    }, []);
 
     async function save(event) {
         event.preventDefault();
@@ -32,6 +26,7 @@ export default function Profile() {
         try {
             const result = await adminRequest('profile', { method: 'PATCH', data });
             setProfile(result.data);
+            setSaved(result.data);
             setMessage('Profile updated.');
         } catch (failure) {
             setError(failure);
@@ -40,28 +35,51 @@ export default function Profile() {
         }
     }
 
+    const initials = saved?.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+    const changed = fields.some(([key]) => (profile?.[key] ?? '') !== (saved?.[key] ?? ''));
+
+    function reset() {
+        setProfile(saved);
+        setError(null);
+        setMessage('');
+    }
+
     return <AdminLayout title="My Profile" activePage="Profile" description="Manage your administrator account details.">
-        <section className="management-card admin-profile" aria-labelledby="admin-account-title">
-            <h2 id="admin-account-title"><i className="bi bi-person-circle" aria-hidden="true" /> Account details</h2>
-            {message && <p className="admin-profile-success" role="status">{message}</p>}
-            {error && <p className="management-error" role="alert">{error.message} {error.status === 401 && <a href="/admin/login">Sign in as admin</a>}</p>}
-            {!profile && !error && <p role="status">Loading profile...</p>}
-            {profile && <form className="admin-profile-form" onSubmit={save}>
-                {fields.map(([name, label, type, autoComplete, maxLength]) => (
-                    <div key={name}>
-                        <label htmlFor={'profile-' + name}>{label}</label>
-                        <input id={'profile-' + name} name={name} type={type} autoComplete={autoComplete}
-                            maxLength={maxLength} required={name !== 'phone'} value={profile[name] ?? ''}
-                            aria-invalid={Boolean(error?.fields?.[name])}
-                            onChange={event => setProfile({ ...profile, [name]: event.target.value })} />
-                        {error?.fields?.[name] && <p className="management-error">{error.fields[name][0]}</p>}
-                    </div>
-                ))}
-                <footer>
-                    <a className="dashboard-tool" href="/dashboard">Cancel</a>
-                    <button className="management-primary" type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save changes'}</button>
-                </footer>
-            </form>}
-        </section>
+        {profile && <div className="admin-profile">
+            <section className="management-card profile-identity" aria-label="Administrator profile">
+                <span className="profile-avatar" aria-hidden="true">{initials}</span>
+                <h2>{saved.name}</h2>
+                <p>{saved.email}</p>
+                <span className="profile-role"><i className="bi bi-shield-check" aria-hidden="true" />Administrator</span>
+            </section>
+            <section className="management-card profile-details" aria-labelledby="admin-account-title">
+                <h2 id="admin-account-title">Account details</h2>
+                <form className="admin-profile-form" onSubmit={save}>
+                    {fields.map(([name, label, type, autoComplete, maxLength]) => (
+                        <div key={name}>
+                            <label htmlFor={'profile-' + name}>{label}</label>
+                            <input id={'profile-' + name} name={name} type={type} autoComplete={autoComplete}
+                                maxLength={maxLength} required={name !== 'phone'} value={profile[name] ?? ''} readOnly={saving}
+                                aria-invalid={Boolean(error?.fields?.[name])}
+                                aria-describedby={error?.fields?.[name] ? name + '-error' : undefined}
+                                onChange={event => {
+                                    setProfile({ ...profile, [name]: event.target.value });
+                                    setMessage('');
+                                    if (error?.fields?.[name]) setError({ ...error, fields: { ...error.fields, [name]: null } });
+                                }} />
+                            {error?.fields?.[name] && <p id={name + '-error'} role="alert" className="management-error">{error.fields[name][0]}</p>}
+                        </div>
+                    ))}
+                    {error && !Object.keys(error.fields ?? {}).length && <p className="management-error" role="alert">{error.message} {error.status === 401 && <a href="/admin/login">Sign in as admin</a>}</p>}
+                    <footer>
+                        {message && <span className="admin-profile-success" role="status">{message}</span>}
+                        <button type="button" disabled={!changed || saving} onClick={reset}>Reset</button>
+                        <button className="management-primary" type="submit" disabled={!changed || saving}>
+                            <i className="bi bi-check2" aria-hidden="true" />{saving ? 'Saving...' : 'Save changes'}
+                        </button>
+                    </footer>
+                </form>
+            </section>
+        </div>}
     </AdminLayout>;
 }
